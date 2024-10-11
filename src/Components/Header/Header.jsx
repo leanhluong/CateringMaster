@@ -6,7 +6,7 @@ import logoImage from '/logo.png';
 export const Header = () => {
 	return (
 		<header className={`${styles['header-wrapper']}`}>
-			<div className='header-content'>
+			<div className='header-content container'>
 				<img
 					className='logo'
 					src={logoImage}
