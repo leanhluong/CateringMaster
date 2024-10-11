@@ -1,4 +1,4 @@
 # React + Vite
 
-pnpm install
+pnpm install <br/>
 pnpm dev
