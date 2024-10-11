@@ -8,7 +8,7 @@ export const Navigation = () => {
 	return (
 		<div
 			className='d-flex'
-			style={{ gap: 12 }}
+			style={{ gap: 8 }}
 		>
 			<Link
 				className='navigation-item'

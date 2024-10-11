@@ -32,6 +32,21 @@
 					background-color: var(--bs-red);
 				}
 			}
+
+			.login-link {
+				&:hover {
+					color: var(--bs-red);
+					text-decoration: underline;
+				}
+			}
+
+			.cart-button {
+				background-color: transparent;
+				border: 0;
+				i {
+					color: #fff;
+				}
+			}
 		}
 	}
 }
