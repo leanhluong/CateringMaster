@@ -1,0 +1,24 @@
+* {
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+}
+
+p {
+	margin: 0;
+}
+
+@media (min-width: 1400px) {
+	.container {
+		max-width: 1400px;
+	}
+}
+
+
+.btn {
+	color: #fff;
+}
+
+a {
+	text-decoration: none;
+}
