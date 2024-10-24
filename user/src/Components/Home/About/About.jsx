@@ -5,7 +5,7 @@ import image from '/home/about/1.jpg';
 
 export const About = () => {
 	return (
-		<div className='container'>
+		<div className='container mt-5'>
 			<div
 				className='d-flex'
 				style={{ gap: 40 }}
