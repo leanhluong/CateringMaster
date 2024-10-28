@@ -1,9 +1,9 @@
 "use client"
 
 import { ReactNode, useState } from 'react';
-import Header from '../components/Header';
-import Sidebar from '../components/Sidebar';
-import Footer from '../components/Footer';
+import Header from '../../../components/Header';
+import Sidebar from '../../../components/Sidebar';
+import Footer from '../../../components/Footer';
 import clsx from 'clsx';
 
 const AdminLayout = ({ children }: { children: ReactNode }) => {
