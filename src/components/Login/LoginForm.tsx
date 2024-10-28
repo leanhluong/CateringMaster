@@ -1,6 +1,9 @@
-'use client'
+"use client";
 
 import { Button, Checkbox, Form, FormProps, Input } from "antd";
+import Link from "next/link";
+import styles from "./styles.module.scss";
+import { GoogleOutlined } from "@ant-design/icons";
 
 interface FormValues {
   username?: string;
@@ -19,46 +22,62 @@ export const LoginForm = () => {
     console.log("Failed:", errorInfo);
   };
   return (
-    <Form
-      name="basic"
-      labelCol={{ span: 8 }}
-      wrapperCol={{ span: 16 }}
-      style={{ maxWidth: 600 }}
-      initialValues={{ remember: true }}
-      onFinish={onFinish}
-      onFinishFailed={onFinishFailed}
-      autoComplete="off"
-    >
-      <Form.Item<FormValues>
-        label="Username"
-        name="username"
-        rules={[{ required: true, message: "Please input your username!" }]}
+    <div>
+      <Form
+        name="basic"
+        onFinish={onFinish}
+        onFinishFailed={onFinishFailed}
+        className={`${styles["login-wrapper"]} w-[400px]`}
       >
-        <Input />
-      </Form.Item>
+        <Form.Item<FormValues>
+          name="username"
+          rules={[{ required: true, message: "Please input your username!" }]}
+          className="w-full dasdas123"
+        >
+          <Input placeholder="User name" className="w-full 123123" />
+        </Form.Item>
 
-      <Form.Item<FormValues>
-        label="Password"
-        name="password"
-        rules={[{ required: true, message: "Please input your password!" }]}
-      >
-        <Input.Password />
-      </Form.Item>
+        <Form.Item<FormValues>
+          name="password"
+          rules={[{ required: true, message: "Please input your password!" }]}
+        >
+          <Input.Password placeholder="Password" />
+        </Form.Item>
 
-      <Form.Item<FormValues>
-        name="remember"
-        valuePropName="checked"
-        wrapperCol={{ offset: 8, span: 16 }}
-      >
-        <Checkbox>Remember me</Checkbox>
-      </Form.Item>
+        <div className="flex justify-between w-full px-10">
+          <Form.Item<FormValues>
+            name="remember"
+            valuePropName="checked"
+            wrapperCol={{ offset: 8, span: 16 }}
+          >
+            <Checkbox>Remember me</Checkbox>
+          </Form.Item>
+          <Link href="/forgot-password">Forgot Password?</Link>
+        </div>
 
-      <Form.Item wrapperCol={{ offset: 8, span: 16 }}>
-        <Button type="primary" htmlType="submit">
-          Submit
+        <Button
+          type="primary"
+          htmlType="submit"
+          className="w-full uppercase text-link"
+        >
+          Sign in
         </Button>
-      </Form.Item>
-    </Form>
+      </Form>
+
+      <div className="mt-8 text-center">
+        <p>
+          Not a member?{" "}
+          <Link href={"/register"} className="text-link">
+            Register
+          </Link>
+        </p>
+        <div className="mt-6">
+          <p>
+            or sign up with:
+            <GoogleOutlined />
+          </p>
+        </div>
+      </div>
+    </div>
   );
-  return <div>LoginForm</div>;
 };
