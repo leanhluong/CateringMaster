@@ -1,8 +1,5 @@
 const MenuItem = () => {
-
-    return (
-        <>menu detail</>
-    )
-}
+	return <>menu detail</>;
+};
 
 export default MenuItem;

@@ -1,11 +1,11 @@
-import { LoginForm } from "../../components/Login";
+import { LoginForm } from '../../components/Login';
 
 const Login = () => {
-  return (
-    <div className="container mx-auto h-full flex items-center justify-center">
-      <LoginForm />
-    </div>
-  );
+	return (
+		<div className='container mx-auto flex h-full items-center justify-center'>
+			<LoginForm />
+		</div>
+	);
 };
 
 export default Login;
