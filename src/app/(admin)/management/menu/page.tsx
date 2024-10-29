@@ -47,7 +47,7 @@ const Menu = () => {
 
 	const handleEdit = (food: FoodItem) => {
 		setCurrentFood(food);
-		form.setFieldsValue(food); // Đặt giá trị cho form từ món ăn hiện tại
+		form.setFieldsValue(food);
 		setIsModalVisible(true);
 	};
 
@@ -56,9 +56,9 @@ const Menu = () => {
 	};
 
 	const handleAdd = () => {
-		setCurrentFood(null); // Reset thông tin món ăn
-		form.resetFields(); // Reset form
-		setIsModalVisible(true); // Mở modal để thêm món ăn mới
+		setCurrentFood(null);
+		form.resetFields();
+		setIsModalVisible(true);
 	};
 
 	const handleItemsPerPageChange = (value: number) => {
