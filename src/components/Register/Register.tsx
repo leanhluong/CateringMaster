@@ -3,10 +3,12 @@
 import { Button, Form, FormProps, Input } from 'antd';
 import Image from 'next/image';
 import styles from './styles.module.scss';
+import Link from 'next/link';
 
 interface FormValues {
 	username?: string;
 	password?: string;
+	repassword?: string;
 	remember?: string;
 }
 export const Register = () => {
@@ -54,6 +56,13 @@ export const Register = () => {
 					<Input.Password placeholder='Password' />
 				</Form.Item>
 
+				<Form.Item<FormValues>
+					name='repassword'
+					rules={[{ required: true, message: 'Please input your Re-password!' }]}
+				>
+					<Input.Password placeholder='Re-Password' />
+				</Form.Item>
+
 				<Button
 					type='primary'
 					htmlType='submit'
@@ -62,6 +71,18 @@ export const Register = () => {
 					Sign up
 				</Button>
 			</Form>
+
+			<div className='mt-8 text-center'>
+					<p>
+						You are member?{' '}
+						<Link
+							href={'/login'}
+							className='text-link'
+						>
+							Login
+						</Link>
+					</p>
+				</div>
 		</div>
 	);
 };

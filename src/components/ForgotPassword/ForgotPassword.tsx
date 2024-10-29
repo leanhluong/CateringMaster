@@ -25,7 +25,7 @@ export const ForgotPassword = () => {
 						fill
 					/>
 				</div>
-				<p className='text-center font-semibold'>Please login to your account</p>
+				<p className='text-center font-semibold'>Please enter your Email</p>
 			</div>
 			<Form
 				onFinish={onFinish}
