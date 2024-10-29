@@ -1,4 +1,6 @@
-import { Header } from '@/components/User/Header';
+import { Header } from '../../components/User/Header';
+import { Footer } from '../../components/User/Footer';
+
 import React, { ReactNode } from 'react';
 
 const layout = ({ children }: { children: ReactNode }) => {
@@ -6,6 +8,8 @@ const layout = ({ children }: { children: ReactNode }) => {
 		<>
 			<Header />
 			{children}
+			<Footer />
+
 		</>
 	);
 };
