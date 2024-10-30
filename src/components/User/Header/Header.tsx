@@ -19,16 +19,6 @@ export const Header = () => {
 		},
 	];
 
-	const menuThucDonItems: MenuProps['items'] = [
-		{
-			key: '1',
-			label: <Link href="/menu/item-1">Thực đơn 1</Link>,
-		},
-		{
-			key: '2',
-			label: <Link href="/menu/item-2">Thực đơn 2</Link>,
-		},
-	];
 
 	const menuNgonNguItems: MenuProps['items'] = [
 		{
@@ -65,11 +55,9 @@ export const Header = () => {
 							Dịch vụ <DownOutlined />
 						</Link>
 					</Dropdown>
-					<Dropdown menu={{ items: menuThucDonItems }}>
-						<Link href="/menu"  className="text-black hover:text-yellow-500">
-							Thực đơn <DownOutlined />
-						</Link>
-					</Dropdown>
+					<Link href="/menu"  className="text-black hover:text-yellow-500">
+						Thực đơn 
+					</Link>
 					<Link className="text-black hover:text-yellow-500" href="/news">Tin tức</Link>
 					<Link className="text-black hover:text-yellow-500" href="/clients">Khách hàng</Link>
 					<Link className="text-black hover:text-yellow-500" href="/contact">Liên hệ</Link>
