@@ -20,12 +20,17 @@
 		const [isLoading, setIsLoading] = useState(false);
 		
 		const onFinish: FormProps<FormValues>['onFinish'] = async (values) => {
-			// setIsLoading(true);
-			console.log('Success:', values);
-			const payload = { email: values.email, password: values.password, isRememberPassword: values.remember };
-			const responseData = await login(payload)
-			console.log(responseData)
-			// setIsLoading(false)
+			try {
+				setIsLoading(true);
+				console.log('Success:', values);
+				const payload = { email: values.email, password: values.password, isRememberPassword: values.remember };
+				const responseData = await login(payload)
+				console.log(responseData)
+			} catch(error){
+				console.log("ERROR: ",error)
+			} finally{
+				setIsLoading(false)
+			}
 		};
 
 		const onFinishFailed: FormProps<FormValues>['onFinishFailed'] = (errorInfo) => {
