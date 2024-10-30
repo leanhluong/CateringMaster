@@ -48,7 +48,7 @@ export const Header = () => {
 				<div className="flex items-center">
 					<div className="relative aspect-square h-full w-14">
 						<Image
-							src={'/images/user/logo.jpg'}
+							src={'/images/user/header/logo.jpg'}
 							fill
 							alt="Logo"
 							className="object-contain"

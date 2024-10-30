@@ -18,7 +18,7 @@ export const ContactForm = () => {
 
 	return (
 		<div className="container mx-auto mt-8 p-6">
-			<img src="/images/user/nencontact.jpg" alt="Contact Image" className="h-full w-full mb-6" />
+			<img src="/images/user/contact/nencontact.jpg" alt="Contact Image" className="h-full w-full mb-6" />
 
 			<h2 className="text-center font-semibold text-3xl mb-8"> LIÊN HỆ VỚI CHÚNG TÔI</h2>
 
