@@ -1,8 +1,7 @@
 'use client';
 
-import Image from 'next/image';
+import { MailOutlined, PhoneOutlined } from '@ant-design/icons';
 import { Button, Form, FormProps, Input } from 'antd';
-import { EnvironmentOutlined, MailOutlined, PhoneOutlined } from '@ant-design/icons';
 
 interface ContactFormValues {
 	name?: string;

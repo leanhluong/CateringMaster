@@ -8,7 +8,7 @@ const layout = ({ children }: { children: ReactNode }) => {
 	return (
 		<>
 			<Header />
-			{children}
+			<div className='mt-14'>{children}</div>
 			<Footer />
 			<FloatingContactButtons />
 		</>
