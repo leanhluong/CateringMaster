@@ -4,13 +4,7 @@ import { FacebookOutlined, InstagramOutlined, TikTokOutlined, EnvironmentOutline
 
 export const Footer = () => {
   return (
-    <footer className="bg-gray-800 text-white pt-8"
-            style={{
-            backgroundImage: 'url("/images/nencontact.jpg")',
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-            backgroundRepeat: 'no-repeat',
-                  }}>
+    <footer className="bg-gray-800 text-white pt-8">
       <div className="container mx-auto flex flex-wrap justify-between">
         <div className="w-full md:w-1/3 mb-6">
           <h3 className="text-lg font-semibold">Về chúng tôi</h3>

@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Image from 'next/image';
+import styles from './styles.module.scss';
 import Link from 'next/link';
 import { MenuProps, Dropdown, Button } from 'antd';
 import { DownOutlined, ShoppingCartOutlined, UserOutlined, GlobalOutlined } from '@ant-design/icons';
@@ -41,7 +42,7 @@ export const Header = () => {
 	];
 
 	return (
-		<div className="bg-while h-14 flex items-center">
+		<div className={`${styles['fixed-header']}`}>
 			<div className="container mx-auto flex items-center justify-between">
 				
 				<div className="flex items-center">
