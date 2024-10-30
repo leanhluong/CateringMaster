@@ -28,10 +28,10 @@ export const Contact = () => {
 						flex: 7,
 					}}
 				>
-					<h3>Tư Vấn Đặt Nấu Tiệc Tại Nhà Online</h3>
+					<h3>Tư Vấn Đặt Dịch Vụ Cơm Công Nghiệp Online</h3>
 					<p className='mt-1'>
-						Nếu khách hàng muốn đặt tiệc thì hãy liên hệ ngay cho Naifood qua hotline 0784.06.06.68. Hoặc điền thông tin
-						tiệc của mình dưới form này. Nhân viên của Naifood sẽ liên hệ và tư vấn ngay cho khách hàng!!!
+						Nếu khách hàng muốn đặt dịch vụ thì hãy liên hệ ngay cho An Anh qua hotline 0784.06.06.68. Hoặc điền thông tin
+						tiệc của mình dưới form này. Nhân viên của An Anh sẽ liên hệ và tư vấn ngay cho khách hàng!!!
 					</p>
 
 					<div className='mt-3 flex'>

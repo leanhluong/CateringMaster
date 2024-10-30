@@ -11,33 +11,32 @@ export const About = () => {
 				<div className='flex-1'>
 					<div className='relative pt-[65%]'>
 						<Image
-							src={'/images/user/home/carousels/1.jpeg'}
+							src={'/images/logo.png'}
 							alt=''
 							fill
 						/>
 					</div>
 				</div>
 				<div className='flex-1'>
-					<SectionTitle title={'Ve chung toi'} />
+					<SectionTitle title={'Về Chúng Tôi'} />
 					<p>
-						Tràng An Catering hoạt động theo 4 giá trị cốt lõi: SANG TRỌNG – CHUYÊN NGHIỆP – TINH TẾ – VĂN MINH. Chúng
+						An Anh Catering hoạt động theo 4 giá trị cốt lõi: SANG TRỌNG - CHUYÊN NGHIỆP - TINH TẾ - VĂN MINH. Chúng
 						tôi không ngừng đổi mới và nâng cao chất lượng dịch vụ từ không gian cho đến cung cách phục vụ để mỗi bữa
 						tiệc, mỗi sự kiện đều diễn ra hoàn hảo, vui vẻ và mang lại đầy đủ ý nghĩa.
 					</p>
 					<p style={{ margin: '10px 0' }}>
-						Với thông điệp “Enjoy Happy Time” – Tràng An Catering là lựa chọn hoàn hảo cho bữa tiệc của gia đình bạn để
-						tận hưởng hạnh phúc trọn vẹn.
+						Với thông điệp “Enjoy Happy Time” – An Anh Catering là lựa chọn hoàn hảo cho bữa ăn.
 					</p>
 					<Button
                     type='primary'
 					>
 						<Link
-							href={'/'}
+							href={'/introduction'}
 							style={{
 								color: '#fff',
 							}}
 						>
-							Tim hieu them
+							Tìm hiểu thêm
 						</Link>
 					</Button>
 				</div>
