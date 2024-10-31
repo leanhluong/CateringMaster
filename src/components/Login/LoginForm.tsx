@@ -1,12 +1,14 @@
-	'use client';
+'use client';
 
-	import { Button, Checkbox, Form, FormProps, Input } from 'antd';
-	import Link from 'next/link';
-	import styles from './styles.module.scss';
-	import { GoogleOutlined } from '@ant-design/icons';
-	import Image from 'next/image';
-	import { useState } from 'react';
-	import { login } from '@/api/login';
+import { Button, Checkbox, Form, FormProps, Input } from 'antd';
+import Link from 'next/link';
+import styles from './styles.module.scss';
+import { GoogleOutlined } from '@ant-design/icons';
+import Image from 'next/image';
+import { useState } from 'react';
+import { login } from '@/api/login';
+import { useRouter } from 'next/navigation';
+
 
 
 	interface FormValues {
@@ -18,7 +20,8 @@
 
 	export const LoginForm = () => {
 		const [isLoading, setIsLoading] = useState(false);
-		
+		const router = useRouter();
+
 		const onFinish: FormProps<FormValues>['onFinish'] = async (values) => {
 			try {
 				setIsLoading(true);
@@ -26,6 +29,9 @@
 				const payload = { email: values.email, password: values.password, isRememberPassword: values.remember };
 				const responseData = await login(payload)
 				console.log(responseData)
+				if (responseData?.success) {
+					router.push('/home');
+				}
 			} catch(error){
 				console.log("ERROR: ",error)
 			} finally{
