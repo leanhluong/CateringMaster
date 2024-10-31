@@ -1,11 +1,5 @@
 import React from 'react';
 
-const customersData = [
-  { id: 1, name: 'Nguyễn Văn A', email: 'nguyenvana@example.com', phone: '0987 654 321' },
-  { id: 2, name: 'Trần Thị B', email: 'tranthib@example.com', phone: '0912 345 678' },
-  { id: 3, name: 'Lê Văn C', email: 'levanc@example.com', phone: '0901 234 567' },
-];
-
 const Cliens = () => {
 	return (
     <div className="min-h-screen bg-gray-100 flex items-center justify-center">
@@ -15,21 +9,16 @@ const Cliens = () => {
           <table className="min-w-full bg-white border border-gray-300">
             <thead>
               <tr className="text-left text-gray-700 border-b">
-                <th className="p-4 font-semibold">ID</th>
-                <th className="p-4 font-semibold">Name</th>
-                <th className="p-4 font-semibold">Email</th>
-                <th className="p-4 font-semibold">Phone</th>
+                <th className="p-4 font-semibold">Company Name</th>
+                <th className="p-4 font-semibold">Address</th>
               </tr>
             </thead>
             <tbody>
-              {customersData.map((customer) => (
-                <tr key={customer.id} className="border-b hover:bg-gray-100 transition duration-300">
-                  <td className="p-4">{customer.id}</td>
-                  <td className="p-4">{customer.name}</td>
-                  <td className="p-4">{customer.email}</td>
-                  <td className="p-4">{customer.phone}</td>
+              
+                <tr className="border-b hover:bg-gray-100 transition duration-300">
+                  <td className="p-4">name</td>
+                  <td className="p-4">123</td>
                 </tr>
-              ))}
             </tbody>
           </table>
         </div>

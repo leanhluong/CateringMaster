@@ -58,7 +58,7 @@ export const Header = () => {
 					<Link href="/menu"  className="text-black hover:text-yellow-500">
 						Thực đơn 
 					</Link>
-					<Link className="text-black hover:text-yellow-500" href="/news">Tin tức</Link>
+					<Link className="text-black hover:text-yellow-500" href="/blogs">Tin tức</Link>
 					<Link className="text-black hover:text-yellow-500" href="/clients">Khách hàng</Link>
 					<Link className="text-black hover:text-yellow-500" href="/contact">Liên hệ</Link>
 				</div>

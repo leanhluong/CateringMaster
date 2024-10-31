@@ -1,7 +1,6 @@
 import { ENDPOINTS } from "../constants";
 
 export const register = async (body: any) => {
-    try {
         const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}${ENDPOINTS.REGISTER}`, {
             method: 'POST',
             headers: {
@@ -15,8 +14,5 @@ export const register = async (body: any) => {
         }
 
         return await response.json();
-    } catch (error) {
-        console.error("Error in register API:", error);
-        throw error;
-    }
-};
+
+    };
