@@ -1,180 +1,293 @@
 "use client";
-import React, { useState } from 'react';
-import { Table, Input, Button, Space, Pagination, Select, Form, Tag } from 'antd';
+import React, { useEffect, useState } from 'react';
+import { Table, Input, Button, Space, Pagination, Popconfirm, message } from 'antd';
 import { EditOutlined, DeleteOutlined, PlusOutlined } from '@ant-design/icons';
 import CustomerModal from './components/CustomerModal';
+import axiosInstance from '@/api/axiosInstance';
 
-const userList = [
-    { id: 1, company: "Công ty A", fullname: "Nguyễn Văn A", sex: "Nam", email: "user1@example.com", phone: "0123456789", status: ["Active"], date: '2014-12-24 23:12:00', name: 'This is production name', upgradeNum: 'Upgraded: 56' },
-    { id: 2, company: "Công ty A", fullname: "Trần Thị B", sex: "Nữ", email: "user2@example.com", phone: "0987654321", status: ["Suspended"], date: '2014-12-24 23:12:00', name: 'This is production name', upgradeNum: 'Upgraded: 56' },
-    { id: 3, company: "Công ty A", fullname: "Lê Văn C", sex: "Nam", email: "user3@example.com", phone: "0123456789", status: ["Active"], date: '2014-12-24 23:12:00', name: 'This is production name', upgradeNum: 'Upgraded: 56' },
-    { id: 4, company: "Công ty A", fullname: "Lê Văn C", sex: "Nam", email: "user3@example.com", phone: "0123456789", status: ["Suspended"], date: '2014-12-24 23:12:00', name: 'This is production name', upgradeNum: 'Upgraded: 56' },
-    { id: 5, company: "Công ty A", fullname: "Lê Văn C", sex: "Nam", email: "user3@example.com", phone: "0123456789", status: ["Suspended"], date: '2014-12-24 23:12:00', name: 'This is production name', upgradeNum: 'Upgraded: 56' },
-    { id: 6, company: "Công ty A", fullname: "Lê Văn C", sex: "Nam", email: "user3@example.com", phone: "0123456789", status: ["Inactive"], date: '2014-12-24 23:12:00', name: 'This is production name', upgradeNum: 'Upgraded: 56' },
-];
+interface CustomerItem {
 
-interface UserItem {
-    id: number;
-    company: string;
-    fullname: string;
-    sex: string;
-    email: string;
-    phone: string;
-    status: string[];
-    date: string;
-    name: string;
-    upgradeNum: string;
 }
 
 const Customers = () => {
-    const [searchText, setSearchText] = useState('');
-    const [currentPage, setCurrentPage] = useState(1);
-    const [itemsPerPage, setItemsPerPage] = useState(5);
-    const pageSizeOptions = [5, 10, 15];
-    const [isModalVisible, setIsModalVisible] = useState(false);
-    const [currentUser, setCurrentUser] = useState<UserItem | null>(null);
-    const [form] = Form.useForm();
+    const [data, setData] = useState({} as any)
+    const [idCustomerEdit, setIdCustomerEdit] = useState();
+    const [isLoading, setLoading] = useState(true)
+    const [isModalVisible, setModalVisible] = useState(false);
+    const [params, setParams] = useState({
+        TextSearch: "",
+        PageSize: 10,
+        CurrentPage: 1,
+    })
 
-    const handleSearch = (value: string) => {
-        setSearchText(value);
-        setCurrentPage(1);
+    const fetchData = async () => {
+        try {
+            const response = await axiosInstance.get('/Customer/ListCustomer', {
+                params: params,
+            });
+            setData(response.data.object);
+        } catch (error) {
+            console.error('Error fetching data:', error);
+        }
     };
-
-    const handleEdit = (user: UserItem) => {
-        setCurrentUser(user);
-        form.setFieldsValue(user);
-        setIsModalVisible(true);
-    };
-
-    const handleDelete = (id: number) => { };
-
-    const handleAdd = () => {
-        setCurrentUser(null);
-        form.resetFields();
-        setIsModalVisible(true);
-    };
-
-    const handleItemsPerPageChange = (value: number) => {
-        setItemsPerPage(value);
-        setCurrentPage(1);
-    };
-
-    const handleModalOk = () => {
-        const updatedUser = form.getFieldsValue();
-        setIsModalVisible(false);
-    };
-
-    const handleModalCancel = () => {
-        setIsModalVisible(false);
-    };
+    const deleteCustomer = async (id: any) => {
+        try {
+            const response = await axiosInstance.delete('/Customer/DeleteCustomer', {
+                params: {
+                    CustomerId: id,
+                },
+            });
+            if (response?.data.statusCode === 200) {
+                message.success("Xóa khách hàng thành công")
+                fetchData();
+            }
+        } catch (error) {
+            console.error('Error fetching data:', error);
+        }
+    }
+    useEffect(() => {
+        setLoading(true);
+        fetchData();
+        setLoading(false)
+    }, [params, isModalVisible])
 
     const columns = [
-        { title: 'ID', dataIndex: 'id', key: 'id' },
-        { title: 'Tên công ty', dataIndex: 'company', key: 'company' },
-        { title: 'Người đại diện', dataIndex: 'fullname', key: 'fullname' },
+        { title: 'STT', dataIndex: 'index', key: 'index' },
+        { title: 'Tên công ty', dataIndex: 'companyName', key: 'companyName' },
         { title: 'Email', dataIndex: 'email', key: 'email' },
-        { title: 'Phone', dataIndex: 'phone', key: 'phone' },
-        {
-            title: 'Status', dataIndex: 'status', key: 'status',
-            render: (status: string[]) => (
-                <span>
-                    {status.map((sta) => {
-                        let color = sta === 'Active' ? 'green' : 'geekblue';
-                        if (sta === 'Suspended') {
-                            color = 'volcano';
-                        }
-                        return (
-                            <Tag color={color} key={sta}>
-                                {sta.toUpperCase()}
-                            </Tag>
-                        );
-                    })}
-                </span>
-            ),
-        },
+        { title: 'Người đại diện', dataIndex: 'representFullName', key: 'representFullName' },
+        { title: 'Số điện thoại', dataIndex: 'phoneNumber', key: 'phoneNumber' },
+        { title: 'Bếp trưởng', dataIndex: 'headChefFullName', key: 'headChefFullName' },
         {
             title: 'Action',
             key: 'action',
-            render: (text: any, record: UserItem) => (
+            render: (text: any, record: any) => (
                 <Space size="middle">
-                    <Button icon={<EditOutlined />} onClick={() => handleEdit(record)} />
-                    <Button icon={<DeleteOutlined />} onClick={() => handleDelete(record.id)} danger />
+                    <Button icon={<EditOutlined />} onClick={() => {
+                        setIdCustomerEdit(record.customerId);
+                        setModalVisible(true);
+                    }} />
+                    <Popconfirm
+                        title="Xóa khách hàng"
+                        description="Bạn có chắc chắn muốn xóa khách hàng này"
+                        onConfirm={() => {
+                            deleteCustomer(record.customerId);
+                        }}
+                        okText="Yes"
+                        cancelText="No"
+                    >
+                        <Button icon={<DeleteOutlined />} danger />
+                    </Popconfirm>
                 </Space>
             ),
         },
     ];
 
-    const expandColumns = [
-        { title: 'Date', dataIndex: 'date', key: 'date' },
-        { title: 'Name', dataIndex: 'name', key: 'name' },
-        { title: 'Upgrade Status', dataIndex: 'upgradeNum', key: 'upgradeNum' },
-    ];
-
-    const expandedRowRender = (record: UserItem) => (
-        <Table
-            columns={expandColumns}
-            dataSource={[{ date: record.date, name: record.name, upgradeNum: record.upgradeNum }]}
-            pagination={false}
-        />
-    );
-
-    const filteredUserList = userList.filter(user =>
-        user.fullname.toLowerCase().includes(searchText.toLowerCase())
-    );
-
-    const displayedUserList = filteredUserList.slice(
-        (currentPage - 1) * itemsPerPage,
-        currentPage * itemsPerPage
-    );
-
     return (
-        <div className="p-4">
+        <div className="p-4 mt-4">
+            <h1 className='mb-4 uppercase font-semibold'>Quản lý khách hàng</h1>
             <div className="flex justify-between mb-4">
-                <div className="flex items-center">
-                    <span className="text-lg font mr-2"></span>
-                    <Select
-                        defaultValue={itemsPerPage}
-                        style={{ width: 70 }}
-                        onChange={handleItemsPerPageChange}
-                    >
-                        {pageSizeOptions.map(option => (
-                            <Select.Option key={option} value={option}>
-                                {option}
-                            </Select.Option>
-                        ))}
-                    </Select>
-                </div>
+                <Input.Search
+                    placeholder="Tìm kiếm người dùng"
+                    enterButton
+                    onChange={(value) => {
+                        setParams(pre => ({
+                            ...pre,
+                            TextSearch: value.target.value
+                        }))
+                    }}
+                    style={{ width: 300 }}
+                />
                 <div className='flex gap-6'>
-                    <Button type='primary' icon={<PlusOutlined />} onClick={() => handleAdd()}>
-                        Thêm người dùng
+                    <Button type='primary' icon={<PlusOutlined />} onClick={() => {
+                        setModalVisible(true);
+                    }}>
+                        Thêm khách hàng
                     </Button>
-                    <Input.Search
-                        placeholder="Tìm kiếm người dùng"
-                        enterButton
-                        onSearch={handleSearch}
-                        style={{ width: 200 }}
-                    />
+
                 </div>
             </div>
-
-            <Table<UserItem>
+            <Table<CustomerItem>
                 columns={columns}
-                expandable={{ expandedRowRender }}
-                dataSource={displayedUserList}
+                loading={isLoading}
+                dataSource={data?.customers?.map((item: any, index: number) => {
+                    return {
+                        ...item,
+                        index: (index + 1) + (params.CurrentPage - 1) * 10
+                    }
+                })}
                 rowKey="id"
                 pagination={false}
                 size="small"
             />
             <Pagination
-                current={currentPage}
-                pageSize={itemsPerPage}
-                total={filteredUserList.length}
-                onChange={(page) => setCurrentPage(page)}
+                current={params.CurrentPage}
+                pageSize={params.PageSize}
+                total={data?.Total}
+                onChange={(page) => setParams(pre => ({
+                    ...pre,
+                    CurrentPage: page,
+                }))}
                 style={{ marginTop: '16px' }}
             />
-            <CustomerModal isModalVisible={isModalVisible} handleModalOk={handleModalOk} handleModalCancel={handleModalCancel} form={form} />
+            {
+                isModalVisible &&
+                <CustomerModal handleModalCancel={() => {
+                    setIdCustomerEdit(undefined)
+                    setModalVisible(false)
+                }} id={idCustomerEdit} />
+            }
         </div>
     );
 };
 
 export default Customers;
+// "use client";
+// import React, { useEffect, useState } from 'react';
+// import { Table, Input, Button, Space, Pagination, Select, Form, Tag, notification, Popconfirm, message } from 'antd';
+// import { EditOutlined, DeleteOutlined, PlusOutlined } from '@ant-design/icons';
+// import CustomerModal from './components/CustomerModal';
+// import axiosInstance from '@/api/axiosInstance';
+
+// interface CustomerItem {
+//     index: number;
+//     companyName: string;
+//     email: string;
+//     representFullName: string;
+//     phoneNumber: string;
+//     headChefFullName: string;
+//     children?: CustomerItem[];
+// }
+
+// const Customers = () => {
+//     const [data, setData] = useState({} as any);
+//     const [idCustomerEdit, setIdCustomerEdit] = useState();
+//     const [isLoading, setLoading] = useState(true);
+//     const [isModalVisible, setModalVisible] = useState(false);
+//     const [params, setParams] = useState({
+//         TextSearch: "",
+//         PageSize: 10,
+//         CurrentPage: 1,
+//     });
+
+//     const fetchData = async () => {
+//         try {
+//             const response = await axiosInstance.get('/Customer/ListCustomer', {
+//                 params: params,
+//             });
+//             const customersData = response.data.object.customers.map((item: any, index: number) => ({
+//                 ...item,
+//                 index: (index + 1) + (params.CurrentPage - 1) * 10,
+//                 children: item?.subCustomers || [] // Nested data (children) if available
+//             }));
+//             setData({ ...response.data.object, customers: customersData });
+//         } catch (error) {
+//             console.error('Error fetching data:', error);
+//         }
+//     };
+
+//     const deleteCustomer = async (id: any) => {
+//         try {
+//             const response = await axiosInstance.delete('/Customer/DeleteCustomer', {
+//                 params: {
+//                     CustomerId: id,
+//                 },
+//             });
+//             if (response?.data.statusCode === 200) {
+//                 message.success("Xóa khách hàng thành công");
+//                 fetchData();
+//             }
+//         } catch (error) {
+//             console.error('Error deleting customer:', error);
+//         }
+//     };
+
+//     useEffect(() => {
+//         setLoading(true);
+//         fetchData();
+//         setLoading(false);
+//     }, [params, isModalVisible]);
+
+//     const columns = [
+//         { title: 'STT', dataIndex: 'index', key: 'index' },
+//         { title: 'Tên công ty', dataIndex: 'companyName', key: 'companyName' },
+//         { title: 'Email', dataIndex: 'email', key: 'email' },
+//         { title: 'Người đại diện', dataIndex: 'representFullName', key: 'representFullName' },
+//         { title: 'Số điện thoại', dataIndex: 'phoneNumber', key: 'phoneNumber' },
+//         { title: 'Bếp trưởng', dataIndex: 'headChefFullName', key: 'headChefFullName' },
+//         {
+//             title: 'Action',
+//             key: 'action',
+//             render: (text: any, record: any) => (
+//                 <Space size="middle">
+//                     <Button icon={<EditOutlined />} onClick={() => {
+//                         setIdCustomerEdit(record.customerId);
+//                         setModalVisible(true);
+//                     }} />
+//                     <Popconfirm
+//                         title="Xóa khách hàng"
+//                         description="Bạn có chắc chắn muốn xóa khách hàng này"
+//                         onConfirm={() => deleteCustomer(record.customerId)}
+//                         okText="Yes"
+//                         cancelText="No"
+//                     >
+//                         <Button icon={<DeleteOutlined />} danger />
+//                     </Popconfirm>
+//                 </Space>
+//             ),
+//         },
+//     ];
+
+//     return (
+//         <div className="p-4 mt-4">
+//             <h1 className='mb-4 uppercase font-semibold'>Quản lý khách hàng</h1>
+//             <div className="flex justify-between mb-4">
+//                 <Input.Search
+//                     placeholder="Tìm kiếm người dùng"
+//                     enterButton
+//                     onChange={(value) => {
+//                         setParams(pre => ({
+//                             ...pre,
+//                             TextSearch: value.target.value
+//                         }));
+//                     }}
+//                     style={{ width: 300 }}
+//                 />
+//                 <div className='flex gap-6'>
+//                     <Button type='primary' icon={<PlusOutlined />} onClick={() => {
+//                         setModalVisible(true);
+//                     }}>
+//                         Thêm người dùng
+//                     </Button>
+//                 </div>
+//             </div>
+//             <Table<CustomerItem>
+//                 columns={columns}
+//                 loading={isLoading}
+//                 dataSource={data?.customers}
+//                 rowKey="id"
+//                 pagination={false}
+//                 size="small"
+//             />
+//             <Pagination
+//                 current={params.CurrentPage}
+//                 pageSize={params.PageSize}
+//                 total={data?.Total}
+//                 onChange={(page) => setParams(pre => ({
+//                     ...pre,
+//                     CurrentPage: page,
+//                 }))}
+//                 style={{ marginTop: '16px' }}
+//             />
+//             {
+//                 isModalVisible &&
+//                 <CustomerModal handleModalCancel={() => {
+//                     setIdCustomerEdit(undefined);
+//                     setModalVisible(false);
+//                 }} id={idCustomerEdit} />
+//             }
+//         </div>
+//     );
+// };
+
+// export default Customers;
