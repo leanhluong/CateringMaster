@@ -1,14 +1,13 @@
 "use client";
-import React, { useState } from 'react';
-import { Table, Button, message } from 'antd';
+import React, { useEffect, useState } from 'react';
+import { Table, Button, Form, Input, DatePicker, message } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
-import TextArea from 'antd/lib/input/TextArea';
 import dayjs from 'dayjs';
 import isoWeek from 'dayjs/plugin/isoWeek';
 import type { DatePickerProps } from 'antd';
-import { DatePicker } from 'antd';
 import FoodSelectorModal from '../components/FoodSelectorModal';
-import { useRouter } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
+import axiosInstance from '@/api/axiosInstance';
 
 interface FoodItem {
     id: number;
@@ -20,26 +19,102 @@ interface SelectedCell {
     day: string;
 }
 
+const transformData = (data: any, idCustomer: any): any[] => {
+    return Object.entries(data).reduce((result: any[], [key, item]: any) => {
+        const date = key.split('-')[1];
+        const formattedDate = new Date(`2024-${date.split('/').reverse().join('-')}`).toISOString();
+        let menu = result.find(m => m.menuDate === formattedDate);
+        if (!menu) {
+            menu = { menuDate: formattedDate, menuItems: [], customerID: idCustomer };
+            result.push(menu);
+        }
+        menu.menuItems.push({
+            foodId: item?.foodId,
+            name: item?.name,
+            isExisted: true,
+        });
+
+        return result;
+    }, []);
+};
+
+// const convertDataDetail = (rawData: any) => {
+//     console.log(rawData);
+//     return {
+//         "1-28/10": {
+//             "foodId": "01d0ad95-001e-4305-8941-3319c41d35dd",
+//             "name": "Canh ngao",
+//             "isExisted": true
+//         },
+//         "2-28/10": {
+//             "foodId": "1685e37e-afef-4de8-9c67-ad58fc94c4c1",
+//             "name": "Cá basa kho dứa",
+//             "isExisted": true
+//         }
+//     }
+// }
+const convertDataDetail = (rawData: any) => {
+    const result: { [key: string]: { foodId: string, name: string, isExisted: boolean } } = {};
+
+    rawData.Menu.forEach((menu: any) => {
+        const menuDate = new Date(menu.menuDate);
+        const dayMonth = `${menuDate.getDate()}/${menuDate.getMonth() + 1}`;
+
+        menu.foods.forEach((food: any) => {
+            const key = `${food.itemID}-${dayMonth}`;
+            result[key] = {
+                foodId: food.foodId,
+                name: food.name,
+                isExisted: food.isExisted
+            };
+        });
+    });
+
+    return result;
+};
+
 dayjs.extend(isoWeek);
 
 const FoodSelectorTable = () => {
     const router = useRouter();
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedCell, setSelectedCell] = useState<SelectedCell>({ row: null, day: '' });
-    const [selectedMenu, setSelectedMenu] = useState<{ [key: string]: FoodItem | null }>({});
-    const [foodList, setFoodList] = useState<FoodItem[]>([
-        { id: 1, name: 'Phở Bò' },
-        { id: 2, name: 'Bún Bò' },
-        { id: 3, name: 'Mì Quảng' },
-        { id: 4, name: 'Cơm Tấm' },
-        { id: 5, name: 'Gỏi Tôm' },
-        { id: 6, name: 'Gỏi Cá' },
-        { id: 7, name: 'Gỏi Thịt' },
-        { id: 8, name: 'Gỏi Cuốn' },
-    ]);
+    const [selectedMenu, setSelectedMenu] = useState<any>({});
+    const { id } = useParams();
+    const [foodList, setFoodList] = useState<FoodItem[]>([]);
+    const fetchDataMenu = async () => {
+        try {
+            const response = await axiosInstance.get('/Menu/GetListMenuItem', {});
+            setFoodList(response?.data?.object)
+        } catch (error) {
+            console.error('Error fetching data:', error);
+        }
+    };
+
+    const getMenuDetail = async () => {
+        try {
+            const startDate = weekStart.format('YYYY-MM-DD');
+            const endDate = weekStart.add(6, 'day').format('YYYY-MM-DD');
+            const response = await axiosInstance.get('/Menu/GetMenuDetail', {
+                params: {
+                    CustomerID: id,
+                    StartDate: startDate,
+                    EndDate: endDate,
+                },
+            });
+            setSelectedMenu(convertDataDetail(response?.data?.object))
+        } catch (error) {
+            console.error('Error fetching data:', error);
+        }
+    };
+
+    useEffect(() => {
+        fetchDataMenu();
+        getMenuDetail();
+    }, []);
+
     const [filteredFoods, setFilteredFoods] = useState<FoodItem[]>(foodList);
     const [searchText, setSearchText] = useState('');
-    const [note, setNote] = useState('');
     const [weekStart, setWeekStart] = useState(dayjs().startOf('isoWeek'));
 
     const rows = Array.from({ length: 5 }, (_, i) => i + 1);
@@ -55,7 +130,8 @@ const FoodSelectorTable = () => {
 
     const handleWeekChange: DatePickerProps['onChange'] = (date) => {
         if (date) {
-            setWeekStart(date.startOf('isoWeek'));
+            const newWeekStart = date.startOf('isoWeek');
+            setWeekStart(newWeekStart);
         }
     };
 
@@ -68,7 +144,7 @@ const FoodSelectorTable = () => {
 
     const handleSelectFood = (food: FoodItem) => {
         const cellKey = `${selectedCell.row}-${selectedCell.day}`;
-        setSelectedMenu((prev) => ({
+        setSelectedMenu((prev: any) => ({
             ...prev,
             [cellKey]: food,
         }));
@@ -99,24 +175,21 @@ const FoodSelectorTable = () => {
             message.error('Tên món ăn không được để trống!');
         }
     };
-
-    const handleSubmit = async () => {
+    const createMenu = async (data: any) => {
         try {
-            await fetch('/api/save-menu', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    menu: selectedMenu,
-                    note,
-                }),
-            });
-            message.success('Thực đơn đã được gửi thành công!');
+            const response = await axiosInstance.post('/Menu/CreateMenu', data);
+            if (response?.data?.statusCode === 200) {
+                message.success('Thêm thực đơn thành công !');
+            }
         } catch (error) {
-            message.error('Có lỗi xảy ra khi gửi thực đơn!');
+            console.error('Lỗi:', error);
         }
+    }
+
+    const handleSubmit = () => {
+        createMenu(transformData(selectedMenu, id))
     };
+    console.log(selectedMenu);
 
     const dataSource = rows.map((row) => ({
         key: row,
@@ -130,6 +203,7 @@ const FoodSelectorTable = () => {
             dataIndex: 'stt',
             key: 'stt',
             render: (text: number) => <span>{text}</span>,
+            width: 100,
         },
         ...days.map((day, index) => ({
             title: `${dayNames[index]} (${day})`,
@@ -137,15 +211,22 @@ const FoodSelectorTable = () => {
             render: (_: any, record: { stt: number }) => {
                 const cellKey = `${record.stt}-${day}`;
                 return (
-                    <Button
-                        className="w-full h-full"
-                        icon={<PlusOutlined />}
-                        onClick={() => handleShowFoodList(record.stt, day)}
-                    >
-                        {selectedMenu[cellKey]?.name || 'Chọn món'}
-                    </Button>
+                    selectedMenu[cellKey]?.name ?
+                        <p
+                            className="hover:text-blue-500 cursor-pointer"
+                            onClick={() => handleShowFoodList(record.stt, day)}
+                        >
+                            {selectedMenu[cellKey]?.name}
+                        </p> : <Button
+                            className=""
+                            icon={<PlusOutlined />}
+                            onClick={() => handleShowFoodList(record.stt, day)}
+                        >
+                            Chọn món
+                        </Button>
                 );
             },
+            width: 200,
         })),
     ];
 
@@ -153,46 +234,48 @@ const FoodSelectorTable = () => {
         <div className="p-4">
             <div className="flex justify-between mb-4">
                 <Button onClick={() => router.back()} className="mb-4">Trở về</Button>
-                <div className="flex items-center">
-                    <span className="text-lg font-semibold mr-2">Thực đơn</span>
+            </div>
+            <Form onFinish={handleSubmit}>
+                <div className="flex justify-between items-center mb-6">
+                    <span className="text-2xl font-semibold">Thực đơn</span>
+                    <DatePicker
+                        defaultValue={dayjs()}
+                        format={customWeekStartEndFormat}
+                        picker="week"
+                        onChange={handleWeekChange}
+                        className="w-56"
+                    />
                 </div>
-                <DatePicker
-                    defaultValue={dayjs()}
-                    format={customWeekStartEndFormat}
-                    picker="week"
-                    onChange={handleWeekChange}
-                />
-            </div>
-            <Table
-                columns={columns}
-                dataSource={dataSource}
-                pagination={false}
-                bordered
-                className="mb-4"
-            />
+                <div className="flex items-center mb-4">
+                    <Table
+                        columns={columns}
+                        dataSource={dataSource}
+                        pagination={false}
+                        bordered
+                        className="mb-6 w-full"
+                    />
 
-            <FoodSelectorModal
-                isOpen={isModalOpen}
-                foodList={filteredFoods}
-                searchText={searchText}
-                onCancel={() => setIsModalOpen(false)}
-                onSearch={handleSearchFood}
-                onSelectFood={handleSelectFood}
-                onAddFood={handleAddNewFood}
-            />
-            <div className="mt-4 flex justify-center items-center space-x-4">
-                <TextArea
-                    placeholder="Ghi chú"
-                    value={note}
-                    onChange={(e) => setNote(e.target.value)}
-                    rows={3}
-                    className="w-2/3 max-w-md"
+                </div>
+                <FoodSelectorModal
+                    isOpen={isModalOpen}
+                    foodList={filteredFoods}
+                    searchText={searchText}
+                    onCancel={() => setIsModalOpen(false)}
+                    onSearch={handleSearchFood}
+                    onSelectFood={handleSelectFood}
+                    onAddFood={handleAddNewFood}
                 />
-                <Button type="primary" onClick={handleSubmit} className="ml-4">
-                    Gửi
-                </Button>
-            </div>
-        </div>
+
+                <div className="mt-6">
+                    <div className='flex justify-end'>
+                        <Button type="primary" htmlType="submit" className="bg-blue-500 text-white rounded-md px-6 py-2">
+                            Gửi
+                        </Button>
+                    </div>
+
+                </div>
+            </Form>
+        </div >
     );
 };
 

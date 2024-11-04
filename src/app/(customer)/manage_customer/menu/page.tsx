@@ -1,14 +1,14 @@
 "use client";
 import React, { useState } from 'react';
-import { Table, Button, message } from 'antd';
+import { Table, Button, DatePickerProps, DatePicker, Form, message } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
 import TextArea from 'antd/lib/input/TextArea';
 import dayjs from 'dayjs';
 import isoWeek from 'dayjs/plugin/isoWeek';
-import type { DatePickerProps } from 'antd';
-import { DatePicker } from 'antd';
 // import FoodSelectorModal from '../components/FoodSelectorModal';
 import { useRouter } from 'next/navigation';
+import axiosInstance from '@/api/axiosInstance';
+import { useEffect } from "react";
 import FoodSelectorModal from '@/app/(headchef)/management_headchef/menu/components/FoodSelectorModal';
 
 interface FoodItem {
@@ -23,7 +23,7 @@ interface SelectedCell {
 
 dayjs.extend(isoWeek);
 
-const FoodSelectorTable = () => {
+const FoodSelectorTable = ({ id = {} }: any) => {
     const router = useRouter();
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedCell, setSelectedCell] = useState<SelectedCell>({ row: null, day: '' });
@@ -38,6 +38,28 @@ const FoodSelectorTable = () => {
         { id: 7, name: 'Gỏi Thịt' },
         { id: 8, name: 'Gỏi Cuốn' },
     ]);
+
+    const getMenuDetail = async () => {
+        try {
+            const response = await axiosInstance.get('/Menu/GetMenuDetail', {
+                params: {
+                    CustomerId: id,
+                },
+            });
+            if (response?.data?.statusCode === 200) {
+                message.success('Hiển thị danh sách khách hàng thành công !');
+            }
+        } catch (error) {
+            console.error('Error fetching data:', error);
+        }
+    };
+
+    useEffect(() => {
+        if (id) {
+            getMenuDetail();
+        }
+    }, [id]);
+
     const [filteredFoods, setFilteredFoods] = useState<FoodItem[]>(foodList);
     const [searchText, setSearchText] = useState('');
     const [note, setNote] = useState('');
