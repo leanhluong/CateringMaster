@@ -3,7 +3,7 @@ import Link from 'next/link';
 
 export const News = () => {
 	return (
-		<div className='container mx-auto mt-5'>
+		<div className='container mx-auto mt-10 px-4'>
 			<div className='flex gap-10'>
 				<div className='flex-1'>
 					<Link
@@ -21,9 +21,7 @@ export const News = () => {
 								src={'/images/user/home/carousels/1.jpeg'}
 								alt=''
 								fill
-                                style={{
-                                    objectFit: 'cover'
-                                }}
+								className='object-cover object-left'
 							/>
 						</div>
 						<h5 className='font-semibold'>Thưởng thức ngay khô gà sa tế tỏi – Nốt son của “làng” ăn vặt</h5>
@@ -46,9 +44,7 @@ export const News = () => {
 								src={'/images/user/home/carousels/1.jpeg'}
 								alt=''
 								fill
-                                style={{
-                                    objectFit: 'cover'
-                                }}
+								className='object-cover object-left'
 							/>
 						</div>
 						<h5 className='font-semibold'>Thưởng thức ngay khô gà sa tế tỏi – Nốt son của “làng” ăn vặt</h5>
@@ -71,9 +67,7 @@ export const News = () => {
 								src={'/images/user/home/carousels/1.jpeg'}
 								alt=''
 								fill
-                                style={{
-                                    objectFit: 'cover'
-                                }}
+								className='object-cover object-left'
 							/>
 						</div>
 						<h5 className='font-semibold'>Thưởng thức ngay khô gà sa tế tỏi – Nốt son của “làng” ăn vặt</h5>

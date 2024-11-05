@@ -5,11 +5,11 @@ import { FacebookOutlined, InstagramOutlined, TikTokOutlined, EnvironmentOutline
 export const Footer = () => {
   return (
     <footer className="bg-gray-800 text-white pt-8">
-      <div className="container mx-auto flex flex-wrap justify-between">
+      <div className="container mx-auto flex flex-wrap justify-between px-4">
         <div className="w-full md:w-1/3 mb-6">
           <h3 className="text-lg font-semibold">Về chúng tôi</h3>
           <p className="mt-2 text-gray-400 ">
-            Với thông điệp "Enjoy Happy Time" - An Anh Catering là lựa chọn hoàn hảo cho bữa tiệc của gia đình bạn để tận hưởng hạnh phúc trọn vẹn.
+            Với thông điệp &quot;Enjoy Happy Time&quot; - An Anh Catering là lựa chọn hoàn hảo cho bữa tiệc của gia đình bạn để tận hưởng hạnh phúc trọn vẹn.
           </p>
           <div className="flex mt-4 space-x-4">
             <Link href="#"><FacebookOutlined className="text-gray-400 hover:text-white" /></Link>

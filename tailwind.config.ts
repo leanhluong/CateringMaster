@@ -12,6 +12,7 @@ const config: Config = {
 				background: 'var(--background)',
 				foreground: 'var(--foreground)',
 				link: '#1677ff',
+				primary: '#1677ff',
 			},
 		},
 	},

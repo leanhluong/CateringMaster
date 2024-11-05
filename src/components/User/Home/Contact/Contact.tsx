@@ -1,8 +1,10 @@
 'use client';
 
-import { Button, Form, Input } from 'antd';
+import { Button, Form, Input, Select } from 'antd';
 import { FormProps } from 'antd/lib';
 import styles from './style.module.scss';
+import { SectionTitle } from '../../ui/SectionTitle';
+import Image from 'next/image';
 
 interface FormValues {
 	name?: string;
@@ -18,7 +20,7 @@ export const Contact = () => {
 	};
 
 	return (
-		<div className={`container mt-5 ${styles['contact-section-wrapper']} mx-auto`}>
+		<div className={`container mt-5 ${styles['contact-section-wrapper']} mx-auto px-4`}>
 			<div
 				className='flex'
 				style={{ gap: 30 }}
@@ -27,11 +29,12 @@ export const Contact = () => {
 					style={{
 						flex: 7,
 					}}
+					className='py-10'
 				>
-					<h3>Tư Vấn Đặt Dịch Vụ Cơm Công Nghiệp Online</h3>
+					<SectionTitle title='Tư Vấn Đặt Dịch Vụ Cơm Công Nghiệp Online' />
 					<p className='mt-1'>
-						Nếu khách hàng muốn đặt dịch vụ thì hãy liên hệ ngay cho An Anh qua hotline 0784.06.06.68. Hoặc điền thông tin
-						tiệc của mình dưới form này. Nhân viên của An Anh sẽ liên hệ và tư vấn ngay cho khách hàng!!!
+						Nếu khách hàng muốn đặt dịch vụ thì hãy liên hệ ngay cho An Anh qua hotline 0784.06.06.68. Hoặc điền thông
+						tin tiệc của mình dưới form này. Nhân viên của An Anh sẽ liên hệ và tư vấn ngay cho khách hàng!!!
 					</p>
 
 					<div className='mt-3 flex'>
@@ -66,22 +69,12 @@ export const Contact = () => {
 								</Form.Item>
 							</div>
 
-							{/* <select
-								class='form-select'
-								onChange={(e) => {
-									handleFormChange('service', e.target.value);
-								}}
-								data-selected={!!formValues.service}
-							>
-								<option
-									value={''}
-									selected
-								>
-									Dịch vụ cần hỗ trợ *
-								</option>
-								<option value='order'>Dat mon</option>
-								<option value='advisory'>Tu van</option>
-							</select> */}
+							<Form.Item name='service'>
+								<Select placeholder={'Dịch vụ cần hỗ trợ *'}>
+									<Select.Option value='order'>Dat mon</Select.Option>
+									<Select.Option value='advisory'>Tu van</Select.Option>
+								</Select>
+							</Form.Item>
 
 							<Form.Item<FormValues>
 								name='content'
@@ -92,20 +85,22 @@ export const Contact = () => {
 							</Form.Item>
 
 							<div>
-								<Button htmlType='submit' type='primary'>Liên hệ</Button>
+								<Button
+									htmlType='submit'
+									type='primary'
+								>
+									Liên hệ
+								</Button>
 							</div>
 						</Form>
 					</div>
 				</div>
-				<div
-					style={{
-						flex: 3,
-						height: '100%',
-					}}
-				>
-					<img
-						src='https://naifood.cdn.vccloud.vn/wp-content/uploads/2024/06/dich-vu-nau-an-tai-nha-gia-re.jpg'
+				<div className='relative flex-[3]'>
+					<Image
+						src={'/images/user/home/carousels/1.jpeg'}
 						alt=''
+						fill
+						className='object-cover object-left'
 					/>
 				</div>
 			</div>

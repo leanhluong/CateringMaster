@@ -33,7 +33,7 @@ export const Header = () => {
 
 	return (
 		<div className={`${styles['fixed-header']}`}>
-			<div className="container mx-auto flex items-center justify-between">
+			<div className="container mx-auto flex items-center justify-between px-4">
 				
 				<div className="flex items-center">
 					<div className="relative aspect-square h-full w-14">

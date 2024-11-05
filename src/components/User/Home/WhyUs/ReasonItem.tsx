@@ -1,23 +1,15 @@
-import Image from 'next/image';
-import React from 'react';
+import { ReactNode } from 'react';
 
 interface ReasonItemProps {
 	text?: string;
-	imgSrc?: string;
+	renderIcon?: () => ReactNode;
 }
 
-export const ReasonItem = ({ text, imgSrc }: ReasonItemProps) => {
+export const ReasonItem = ({ text, renderIcon }: ReasonItemProps) => {
 	return (
-		<div
-			className='flex items-center gap-[14px]'
-			style={{
-				gap: 14,
-			}}
-		>
-            <div className='w-14 aspect-square relative'>
-                <Image src={imgSrc ?? ''} alt='' fill />
-            </div>
-			<span>{text}</span>
-		</div>
+		<>
+			{renderIcon?.()}
+			<p className='text-gray-700'>{text}</p>
+		</>
 	);
 };
