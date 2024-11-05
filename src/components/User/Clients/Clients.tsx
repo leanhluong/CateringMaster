@@ -1,30 +1,38 @@
-import React from 'react';
+'use client';
+
+import { PUBLIC_ENDPOINTS } from '@/api/constants';
+import { useFetch } from '@/api/useFetch';
+import { CustomerResponse } from '@/types';
 
 const Cliens = () => {
+	const { data } = useFetch<CustomerResponse>(PUBLIC_ENDPOINTS.LIST_CUSTOMER, {}, true);
+	console.log('123123', data);
 	return (
-    <div className="min-h-screen bg-gray-100 flex items-center justify-center">
-      <div className="w-full max-w-4xl mx-auto p-8 bg-white shadow-lg rounded-lg">
-        <h2 className="text-3xl font-semibold text-gray-800 text-center mb-6">Customer List</h2>
-        <div className="overflow-x-auto">
-          <table className="min-w-full bg-white border border-gray-300">
-            <thead>
-              <tr className="text-left text-gray-700 border-b">
-                <th className="p-4 font-semibold">Company Name</th>
-                <th className="p-4 font-semibold">Address</th>
-              </tr>
-            </thead>
-            <tbody>
-              
-                <tr className="border-b hover:bg-gray-100 transition duration-300">
-                  <td className="p-4">name</td>
-                  <td className="p-4">123</td>
-                </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  );
-}
+		<div className='flex min-h-screen items-center justify-center bg-gray-100'>
+			<div className='mx-auto w-full max-w-4xl rounded-lg bg-white p-8 shadow-lg'>
+				<h2 className='mb-6 text-center text-3xl font-semibold text-gray-800'>Customer List</h2>
+				<div className='overflow-x-auto'>
+					<table className='min-w-full border border-gray-300 bg-white'>
+						<thead>
+							<tr className='border-b text-left text-gray-700'>
+								<th className='p-4 font-semibold'>Company Name</th>
+								<th className='p-4 font-semibold'>Address</th>
+							</tr>
+						</thead>
+						<tbody>
+							{data?.object?.customers?.map((customer) => {
+								return (
+									<tr className='border-b transition duration-300 hover:bg-gray-100'>
+										<td className='p-4'>{customer.companyName}</td>
+										<td className='p-4'>{customer.address}</td>
+									</tr>
+								);
+							})}
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</div>
+	);
+};
 export default Cliens;
-

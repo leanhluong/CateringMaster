@@ -4,7 +4,7 @@ import { getCookie, logout } from "./actions/authentication";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? '';
 
-const fetcher = async (endpoint: RequestInfo | URL, init?: RequestInit) => {
+const fetcher = async (endpoint: RequestInfo | URL, init?: RequestInit, isPublic: boolean = false) => {
 
     const token = getCookie('token');
     const authorizationHeader: HeadersInit = token ? { Authorization: `Bearer ${token}` } : {};
@@ -15,7 +15,7 @@ const fetcher = async (endpoint: RequestInfo | URL, init?: RequestInit) => {
         headers: {
             Accept: 'application/json, text/plain, */*',
             'Content-Type': 'application/json',
-            ...authorizationHeader,
+            ...(isPublic ? {} : authorizationHeader),
             ...init?.headers,
         },
     };
