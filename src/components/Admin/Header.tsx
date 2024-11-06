@@ -24,7 +24,7 @@ const Header = ({ toggleCollapsed, collapsed }: any) => {
     ];
 
     return (
-        <header className='sticky top-0 flex items-center justify-between bg-white px-8 py-4 shadow-md'>
+        <header className=' sticky top-0 flex items-center justify-between bg-white px-8 py-4 shadow-md z-50'>
             <div className='flex items-center gap-6'>
                 <div className='flex items-center'>
                     <Image

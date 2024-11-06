@@ -1,9 +1,13 @@
-import { Button } from 'antd';
+"use client";
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 
 export default function Home() {
-	return (
-		<div>
-			<Button>Thuận</Button>
-		</div>
-	);
+  const router = useRouter();
+
+  useEffect(() => {
+    router.push('/home');
+  }, [router]);
+
+  return null; 
 }

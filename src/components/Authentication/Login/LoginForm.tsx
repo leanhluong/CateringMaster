@@ -27,9 +27,8 @@ export const LoginForm = () => {
 			console.log(responseData);
 			if (responseData?.isOk) {
 				await fetch('/api/login', { method: 'post', body: JSON.stringify(responseData) });
-				// router.push('/home');
+				router.push('/manager');
 			}
-
 
 		} catch (error) {
 			console.log('ERROR: ', error);
@@ -46,7 +45,7 @@ export const LoginForm = () => {
 			<div className='mb-6'>
 				<div className='relative mx-auto aspect-square w-[70%]'>
 					<Image
-						src={'/images/user/logo.jpg'}
+						src={'/images/logo.png'}
 						alt=''
 						fill
 					/>

@@ -52,7 +52,7 @@ export const ResetPassword = () => {
             {contextHolder}
             <div className='mb-6'>
                 <div className='relative mx-auto aspect-square w-[70%]'>
-                    <Image src={'/images/user/logo.jpg'} alt='' fill />
+                    <Image src={'/images/logo.png'} alt='' fill />
                 </div>
                 <p className='text-center font-semibold'>Please enter your Email</p>
             </div>

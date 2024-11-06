@@ -1,6 +1,7 @@
 'use client';
 
 import { Button, Checkbox, Form, Input, InputNumber, Table } from 'antd';
+import { useState, useEffect } from 'react';
 
 export interface OrderFormValues {
 	id?: number;
@@ -9,18 +10,15 @@ export interface OrderFormValues {
 	taxCode?: string;
 	address?: string;
 	session?: string[];
-	mealType?: string;
+	totalAmount?: string;
 	mainCourse?: string;
 	mealTypePrice?: string;
 	quantity30000?: number;
 	quantity50000?: number;
 	notes?: string;
-	email?: string;
-	phone?: string;
 	status?: [string];
-	date?: string;
-	upgradeNum?: string;
-	name?: string;
+	headchef?: string;
+	phone?: string;
 }
 
 interface CreateOrderProps {
@@ -28,39 +26,62 @@ interface CreateOrderProps {
 }
 
 export const CreateOrder = ({ order }: CreateOrderProps) => {
+	const [quantity30000, setQuantity30000] = useState(0);
+	const [quantity50000, setQuantity50000] = useState(0);
+	const [total, setTotal] = useState(0);
+	const [is30000Checked, setIs30000Checked] = useState(false);
+	const [is50000Checked, setIs50000Checked] = useState(false);
+
 	const onFinish = (values: OrderFormValues) => {
 		console.log('Order Form Values:', values);
 	};
 
-	const columns = [
+	const updateTotal = () => {
+		let totalAmount = 0;
+		if (is30000Checked) {
+			totalAmount += quantity30000 * 30000;
+		}
+		if (is50000Checked) {
+			totalAmount += quantity50000 * 50000;
+		}
+		setTotal(totalAmount);
+	};
+
+	useEffect(() => {
+		updateTotal();
+	}, [quantity30000, quantity50000, is30000Checked, is50000Checked]);
+
+	const handleQuantityChange30000 = (value: number | null) => {
+		setQuantity30000(value || 0);
+	};
+
+	const handleQuantityChange50000 = (value: number | null) => {
+		setQuantity50000(value || 0);
+	};
+
+	const handleCheckboxChange30000 = (e: any) => {
+		setIs30000Checked(e.target.checked);
+	};
+
+	const handleCheckboxChange50000 = (e: any) => {
+		setIs50000Checked(e.target.checked);
+	};
+
+	const columns1 = [
 		{
 			title: 'Suất ăn',
 			dataIndex: 'session',
 			render: () => (
 				<div style={{ display: 'flex', flexDirection: 'column' }}>
-					<Checkbox value='Sáng'>Suất ăn Trưa</Checkbox> <br />
-					<Checkbox value='Chiều'>Suất ăn Chiều</Checkbox> <br />
-					<Checkbox value='Tối'>Suất ăn Tối</Checkbox> <br />
+					<Checkbox value={false}>Suất ăn Trưa (Từ 11:30 đến 1:00)</Checkbox> <br />
 				</div>
 			),
 		},
 		{
-			title: 'Ca ăn',
-			dataIndex: 'mealType',
-			render: () => (
-				<div>
-					<p>Từ 11:30 đến 1:00</p> <br />
-					<p>Từ 17:30 đến 18:30</p> <br />
-					<p>Từ 20:00 đến 21:00</p> <br />
-				</div>
-			),
-		},
-		{
-			title: 'Chi tiết',
+			title: 'thứ 2, (26/7)',
 			dataIndex: 'mainCourse',
 			render: () => (
 				<div>
-					<p>món 1</p>
 					<p>món 1</p>
 					<p>món 1</p>
 					<p>món 1</p>
@@ -75,22 +96,34 @@ export const CreateOrder = ({ order }: CreateOrderProps) => {
 			render: () => (
 				<div style={{ display: 'flex', flexDirection: 'column' }}>
 					<div style={{ display: 'flex', alignItems: 'center', marginBottom: '8px' }}>
-						<Checkbox value='30000'>Suất 30,000 VND</Checkbox>
+						<Checkbox value={false} onChange={handleCheckboxChange30000}>Suất 30,000 VND</Checkbox>
 						<InputNumber
 							min={1}
+							value={quantity30000}
+							onChange={handleQuantityChange30000}
 							placeholder='Số lượng'
 							style={{ marginLeft: '10px' }}
 						/>
 					</div>
-					<br />
 					<div style={{ display: 'flex', alignItems: 'center' }}>
-						<Checkbox value='50000'>Suất 50,000 VND</Checkbox>
+						<Checkbox value={false} onChange={handleCheckboxChange50000}>Suất 50,000 VND</Checkbox>
 						<InputNumber
 							min={1}
+							value={quantity50000}
+							onChange={handleQuantityChange50000}
 							placeholder='Số lượng'
 							style={{ marginLeft: '10px' }}
 						/>
 					</div>
+				</div>
+			),
+		},
+		{
+			title: 'Tổng số tiền',
+			dataIndex: 'totalAmount',
+			render: () => (
+				<div>
+					<h2 className='font-semibold'>{total.toLocaleString()} VND</h2>
 				</div>
 			),
 		},
@@ -142,8 +175,8 @@ export const CreateOrder = ({ order }: CreateOrderProps) => {
 					<Input placeholder='Địa chỉ' />
 				</Form.Item>
 				<Table
-					columns={columns}
-					dataSource={[{ key: '3' }]}
+					columns={columns1}
+					dataSource={[{ key: '1' }]}
 					pagination={false}
 					bordered
 				/>

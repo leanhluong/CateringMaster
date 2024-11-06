@@ -1,167 +1,164 @@
 'use client';
 import React, { useState } from 'react';
-import { Table, Input, Button, Space, Pagination, Select, Form, Tag, Modal } from 'antd';
+import { Table, Input, Button, Space, Select, Form, Tag, Modal } from 'antd';
 import { EditOutlined, DeleteOutlined, PlusOutlined } from '@ant-design/icons';
 import { CreateOrder, OrderFormValues } from '@/components/Customer/CreateOrder';
 
 const orderList = [
-	{
-		id: 1,
-		companyName: 'Công ty A',
-		representative: 'Nguyễn Văn A',
-		email: 'user1@example.com',
-		phone: '0123456789',
-		status: ['Active'],
-		date: '2014-12-24 23:12:00',
-		name: 'This is production name',
-		upgradeNum: 'Upgraded: 56',
-	},
-	{
-		id: 2,
-		companyName: 'Công ty A',
-		representative: 'Trần Thị B',
-		email: 'user2@example.com',
-		phone: '0987654321',
-		status: ['Suspended'],
-		date: '2014-12-24 23:12:00',
-		name: 'This is production name',
-		upgradeNum: 'Upgraded: 56',
-	},
-	{
-		id: 3,
-		companyName: 'Công ty A',
-		representative: 'Lê Văn C',
-		email: 'user3@example.com',
-		phone: '0123456789',
-		status: ['Active'],
-		date: '2014-12-24 23:12:00',
-		name: 'This is production name',
-		upgradeNum: 'Upgraded: 56',
-	},
-	{
-		id: 4,
-		companyName: 'Công ty A',
-		representative: 'Lê Văn C',
-		email: 'user3@example.com',
-		phone: '0123456789',
-		status: ['Suspended'],
-		date: '2014-12-24 23:12:00',
-		name: 'This is production name',
-		upgradeNum: 'Upgraded: 56',
-	},
-	{
-		id: 5,
-		companyName: 'Công ty A',
-		representative: 'Lê Văn C',
-		email: 'user3@example.com',
-		phone: '0123456789',
-		status: ['Suspended'],
-		date: '2014-12-24 23:12:00',
-		name: 'This is production name',
-		upgradeNum: 'Upgraded: 56',
-	},
-	{
-		id: 6,
-		companyName: 'Công ty A',
-		representative: 'Lê Văn C',
-		email: 'user3@example.com',
-		phone: '0123456789',
-		status: ['Inactive'],
-		date: '2014-12-24 23:12:00',
-		name: 'This is production name',
-		upgradeNum: 'Upgraded: 56',
-	},
+    {
+        id: 1,
+        companyName: "ABC Corporation",
+        representative: "Nguyen Van A",
+        taxCode: "123456789",
+        address: "123 Nguyen Trai, District 1, HCMC",
+        session: ["Suất ăn Trưa"],
+        mainCourse: "Cơm gà xối mỡ",
+        mealTypePrice: "30,000",
+        quantity30000: 5,
+        quantity50000: 4,
+        notes: "Vui lòng giao trước 11:30",
+		status: ['Chờ xác nhận'],
+		headchef: "Lê Anh Lương"
+    },
+    {
+        id: 2,
+        companyName: "XYZ Trading",
+        representative: "Tran Thi B",
+        taxCode: "987654321",
+        address: "456 Le Loi, District 3, HCMC",
+        session: ["Suất ăn Tối"],
+        mainCourse: "Bò kho bánh mì",
+        mealTypePrice: "50,000",
+        quantity30000: 0,
+        quantity50000: 3,
+        notes: "Giao hàng vào lúc 18:00",
+		status: ['Xác nhận'],
+		headchef: "Nguyễn Đăng Khoa"
+    },
+    {
+        id: 3,
+        companyName: "Tech Solutions Ltd",
+        representative: "Pham Minh C",
+        taxCode: "111222333",
+        address: "789 Hai Ba Trung, District 5, HCMC",
+        session: ["Suất ăn Trưa"],
+        mainCourse: "Phở bò",
+        mealTypePrice: "30,000",
+        quantity30000: 7,
+        quantity50000: 0,
+        notes: "",
+		status: ['Đang giao'],
+		headchef: "Hoàng Minh Quân"
+
+    },
+    {
+        id: 4,
+        companyName: "Green Earth Co.",
+        representative: "Le Thi D",
+        taxCode: "444555666",
+        address: "1010 Pham Van Dong, Thu Duc, HCMC",
+        session: ["Suất ăn Trưa", "Suất ăn Tối"],
+        mainCourse: "Cơm sườn, Canh chua cá",
+        mealTypePrice: "80,000",
+        quantity30000: 4,
+        quantity50000: 3,
+        notes: "Không dùng ống hút nhựa",
+		status: ['Đã giao thành công'],
+		headchef: "Jony"
+
+    },
+    {
+        id: 5,
+        companyName: "Urban Foods",
+        representative: "Nguyen Van E",
+        taxCode: "333444555",
+        address: "202 Vo Thi Sau, District 3, HCMC",
+        session: ["Suất ăn Sáng"],
+        mainCourse: "Bánh mì ốp la",
+        mealTypePrice: "50,000",
+        quantity30000: 0,
+        quantity50000: 5,
+        notes: "Giao đúng 8:00 sáng",
+		status: ['Đã nhận hàng'],
+		headchef: "Kenly"
+    },
 ] as OrderFormValues[];
 
-interface UserItem {
-	id: number;
-	company: string;
-	representative: string;
-	sex: string;
-	email: string;
-	phone: string;
-	status: string[];
-	date: string;
-	name: string;
-	upgradeNum: string;
-}
+
 
 const Page = () => {
 	const [searchText, setSearchText] = useState('');
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
-	const [data, setData] = useState();
-	const [currentPage, setCurrentPage] = useState(1);
-	const [itemsPerPage, setItemsPerPage] = useState(5);
-	const pageSizeOptions = [5, 10, 15];
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
-	const [isModalVisible, setIsModalVisible] = useState(false);
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
-	const [currentUser, setCurrentUser] = useState<UserItem | null>(null);
-	const [form] = Form.useForm();
-	const [isEditModalOpen, setIsEditmodalOpen] = useState(false);
+	const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 	const [orderInEdit, setOrderInEdit] = useState<OrderFormValues | undefined>();
+	const [form] = Form.useForm();
+	const [orders, setOrders] = useState(orderList);
+
 
 	const handleEditOrder = (order: OrderFormValues) => {
 		setOrderInEdit(order);
-		setIsEditmodalOpen(true);
+		setIsEditModalOpen(true);
 	};
 
 	const handleSearch = (value: string) => {
 		setSearchText(value);
-		setCurrentPage(1);
 	};
 
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
-	const handleDelete = (id: number) => {};
-
-	const handleAdd = () => {
-		setCurrentUser(null);
-		form.resetFields();
-		setIsModalVisible(true);
-	};
-
-	const handleItemsPerPageChange = (value: number) => {
-		setItemsPerPage(value);
-		setCurrentPage(1);
-	};
-
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	const handleModalOk = () => {
-		// eslint-disable-next-line @typescript-eslint/no-unused-vars
-		const updatedUser = form.getFieldsValue();
-		setIsModalVisible(false);
+		// Submit logic here
+		setIsEditModalOpen(false); 
 	};
 
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	const handleModalCancel = () => {
-		setIsModalVisible(false);
+		setIsEditModalOpen(false); 
 	};
 
+	// chuyển đổi trạng thái
+	const handleReceived = (id: number | undefined) => {
+		if (id !== undefined) {
+			setOrders(prevOrders =>
+				prevOrders.map(order =>
+					order.id === id ? { ...order, status: ['ĐÃ NHẬN HÀNG'] } : order
+				)
+			);
+		}
+	};
+	
+
+		
 	const columns = [
 		{ title: 'ID', dataIndex: 'id', key: 'id' },
-		{ title: 'Tên công ty', dataIndex: 'companyName', key: 'companyName' },
-		{ title: 'Người đại diện', dataIndex: 'representative', key: 'representative' },
-		{ title: 'Email', dataIndex: 'email', key: 'email' },
-		{ title: 'Phone', dataIndex: 'phone', key: 'phone' },
-		{
-			title: 'Status',
+		{ title: 'Thứ / Ngày', dataIndex: 'companyName', key: 'companyName' },
+		{ title: 'Người Bếp Trưởng', dataIndex: 'headchef', key: 'headchef' },
+		{ 
+			title: 'Số lượng suất ăn', 
+			key: 'quantity', 
+			render: (record: OrderFormValues) => (
+				<span>
+					xuất 30k: {(record.quantity30000 || 0)} ,
+					<br/> 
+					xuất 50k: {(record.quantity50000 || 0)} 
+				</span>
+			),
+		},
+		{ 
+			title: 'Tổng giá tiền', 
+			key: 'totalAmount',  
+			render: (record: OrderFormValues) => (
+				<span>
+					{(record.quantity30000 || 0) * 30000 + 50000*(record.quantity50000 || 0)} VND
+	
+				</span>
+			),
+		},		{
+			title: 'Trạng Thái',
 			dataIndex: 'status',
 			key: 'status',
 			render: (status: string[]) => (
 				<span>
 					{status.map((sta) => {
-						let color = sta === 'Active' ? 'green' : 'geekblue';
-						if (sta === 'Suspended') {
-							color = 'volcano';
-						}
-						return (
-							<Tag
-								color={color}
-								key={sta}
-							>
-								{sta.toUpperCase()}
-							</Tag>
-						);
+						let color = sta === 'Chờ xác nhận' ? 'green' : 'geekblue';
+						if (sta === 'Đã nhận hàng') color = 'volcano';
+						return <Tag color={color} key={sta}>{sta.toUpperCase()}</Tag>;
 					})}
 				</span>
 			),
@@ -170,6 +167,8 @@ const Page = () => {
 			title: 'Action',
 			key: 'action',
 			render: (text: string, record: OrderFormValues) => (
+				record.status?.includes('Chờ xác nhận') ?
+				(
 				<Space size='middle'>
 					<Button
 						icon={<EditOutlined />}
@@ -177,76 +176,65 @@ const Page = () => {
 					/>
 					<Button
 						icon={<DeleteOutlined />}
-						// onClick={() => handleDelete(record.id)}
 						danger
 					/>
 				</Space>
+				) : null
+			),
+		},
+		{
+			title: '',
+			key: 'receivedButton',
+			render: (text: string, record: OrderFormValues) => (
+				record.status?.includes('Đã giao thành công') ? (
+					<Button type='primary' onClick={()=> handleReceived(record.id)}>
+						Đã nhận hàng thành công
+					</Button>
+				) : null
 			),
 		},
 	];
+
+	
 
 	const filteredOrders = orderList.filter((order) =>
 		order.companyName?.toLowerCase().includes(searchText.toLowerCase()),
 	);
 
-	const displayedfilteredOrders = filteredOrders.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
-
 	return (
 		<>
 			<div className='p-4'>
 				<div className='mb-4 flex justify-between'>
-					<div className='flex items-center'>
-						<span className='font mr-2 text-lg'></span>
-						<Select
-							defaultValue={itemsPerPage}
-							style={{ width: 70 }}
-							onChange={handleItemsPerPageChange}
-						>
-							{pageSizeOptions.map((option) => (
-								<Select.Option
-									key={option}
-									value={option}
-								>
-									{option}
-								</Select.Option>
-							))}
-						</Select>
-					</div>
-					<div className='flex gap-6'>
-						<Button
-							type='primary'
-							icon={<PlusOutlined />}
-							onClick={() => handleAdd()}
-						>
-							Thêm người dùng
-						</Button>
-						<Input.Search
-							placeholder='Tìm kiếm người dùng'
-							enterButton
-							onSearch={handleSearch}
-							style={{ width: 200 }}
-						/>
-					</div>
+					<Button
+						type='primary'
+						icon={<PlusOutlined />}
+						onClick={() => {}}
+					>
+						Thêm người dùng
+					</Button>
+					<Input.Search
+						placeholder='Tìm kiếm người dùng'
+						enterButton
+						onSearch={handleSearch}
+						style={{ width: 200 }}
+					/>
 				</div>
 
 				<Table<OrderFormValues>
 					columns={columns}
-					// expandable={{ expandedRowRender }}
-					dataSource={displayedfilteredOrders}
+					dataSource={filteredOrders}
 					rowKey='id'
 					pagination={false}
 					size='small'
 				/>
-				<Pagination
-					current={currentPage}
-					pageSize={itemsPerPage}
-					total={orderList.length}
-					onChange={(page) => setCurrentPage(page)}
-					style={{ marginTop: '16px' }}
-				/>
 			</div>
 
-			<Modal open={isEditModalOpen} width={'80%'}>
+			<Modal 
+				open={isEditModalOpen} 
+				onOk={handleModalOk} 
+				onCancel={handleModalCancel} 
+				width={'80%'}
+			>
 				<CreateOrder order={orderInEdit} />
 			</Modal>
 		</>
