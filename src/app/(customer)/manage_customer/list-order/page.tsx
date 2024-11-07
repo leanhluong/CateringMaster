@@ -12,7 +12,7 @@ const orderList = [
         representative: "Nguyen Van A",
         taxCode: "123456789",
         address: "123 Nguyen Trai, District 1, HCMC",
-        session: ["Suất ăn Trưa"],
+        session: ["Suất ăn Trưa", "Suất ăn Tối"],
         mainCourse: "Cơm gà xối mỡ",
         mealTypePrice: "30,000",
         quantity30000: 5,
@@ -105,11 +105,6 @@ const Page = () => {
 
 	const handleSearch = (value: string) => {
 		setSearchText(value);
-	};
-
-	const handleModalOk = () => {
-		// Submit logic here
-		setIsEditModalOpen(false); 
 	};
 
 	const handleModalCancel = () => {
@@ -213,8 +208,6 @@ const Page = () => {
 		},
 	];
 
-	
-
 	const filteredOrders = orderList.filter((order) =>
 		order.companyName?.toLowerCase().includes(searchText.toLowerCase()),
 	);
@@ -249,16 +242,16 @@ const Page = () => {
 
 			<Modal 
 				open={isEditModalOpen} 
-				onOk={handleModalOk} 
 				onCancel={handleModalCancel} 
 				width={'60%'}
+				footer={null}
 			>
 				<CreateOrder order={orderInEdit} />
 			</Modal>
 			<OrderDetailModal
 				isModalVisible={isDetailModalOpen}
 				handleModalCancel={() => setIsDetailModalOpen(false)}
-				orderDetails={orderDetail}  // Truyền chi tiết đơn hàng vào modal
+				orderDetails={orderDetail}  
 			/>
 		</>
 	);

@@ -1,7 +1,9 @@
 'use client';
 
-import { Button, Checkbox, Form, Input, InputNumber, Table } from 'antd';
+import { Button, Checkbox, Flex, Form, Input, InputNumber, Table } from 'antd';
+import { cloneDeep } from 'lodash';
 import { useState, useEffect } from 'react';
+import { FALSE } from 'sass';
 
 export interface OrderFormValues {
 	id?: number;
@@ -26,108 +28,38 @@ interface CreateOrderProps {
 }
 
 export const CreateOrder = ({ order }: CreateOrderProps) => {
-	const [quantity30000, setQuantity30000] = useState(0);
-	const [quantity50000, setQuantity50000] = useState(0);
-	const [total, setTotal] = useState(0);
-	const [is30000Checked, setIs30000Checked] = useState(false);
-	const [is50000Checked, setIs50000Checked] = useState(false);
+	const [isBreakFirst, setIsBreakFirst]  = useState(false)
+	const [isLunch, setIsLunch]  = useState(false)
+	const [isDiner, setIsDiner]  = useState(false)
+
+	const [totals, setTotals] = useState({
+		sang: 0,
+		trua: 0,
+		chieu: 0,
+	});
+
+	const [values, setValues] = useState({
+		sang: {
+			quantity30000: 0,
+			quantity50000: 0,
+		},
+		trua: {
+			quantity30000: 0,
+			quantity50000: 0,
+		},
+		chieu: {
+			quantity30000: 0,
+			quantity50000: 0,
+		},
+	});
+
+
+
+
 
 	const onFinish = (values: OrderFormValues) => {
 		console.log('Order Form Values:', values);
 	};
-
-	const updateTotal = () => {
-		let totalAmount = 0;
-		if (is30000Checked) {
-			totalAmount += quantity30000 * 30000;
-		}
-		if (is50000Checked) {
-			totalAmount += quantity50000 * 50000;
-		}
-		setTotal(totalAmount);
-	};
-
-	useEffect(() => {
-		updateTotal();
-	}, [quantity30000, quantity50000, is30000Checked, is50000Checked]);
-
-	const handleQuantityChange30000 = (value: number | null) => {
-		setQuantity30000(value || 0);
-	};
-
-	const handleQuantityChange50000 = (value: number | null) => {
-		setQuantity50000(value || 0);
-	};
-
-	const handleCheckboxChange30000 = (e: any) => {
-		setIs30000Checked(e.target.checked);
-	};
-
-	const handleCheckboxChange50000 = (e: any) => {
-		setIs50000Checked(e.target.checked);
-	};
-
-	const columns1 = [
-		{
-			title: 'Suất ăn',
-			dataIndex: 'session',
-			render: () => (
-				<div style={{ display: 'flex', flexDirection: 'column' }}>
-					<Checkbox value={false}>Suất ăn Trưa (Từ 11:30 đến 1:00)</Checkbox> <br />
-				</div>
-			),
-		},
-		{
-			title: 'thứ 2, (26/7)',
-			dataIndex: 'mainCourse',
-			render: () => (
-				<div>
-					<p>món 1</p>
-					<p>món 1</p>
-					<p>món 1</p>
-					<p>món 1</p>
-					<p>Cơm trắng</p>
-				</div>
-			),
-		},
-		{
-			title: 'Loại suất ăn & Số lượng',
-			dataIndex: 'mealTypePrice',
-			render: () => (
-				<div style={{ display: 'flex', flexDirection: 'column' }}>
-					<div style={{ display: 'flex', alignItems: 'center', marginBottom: '8px' }}>
-						<Checkbox value={false} onChange={handleCheckboxChange30000}>Suất 30,000 VND</Checkbox>
-						<InputNumber
-							min={1}
-							value={quantity30000}
-							onChange={handleQuantityChange30000}
-							placeholder='Số lượng'
-							style={{ marginLeft: '10px' }}
-						/>
-					</div>
-					<div style={{ display: 'flex', alignItems: 'center' }}>
-						<Checkbox value={false} onChange={handleCheckboxChange50000}>Suất 50,000 VND</Checkbox>
-						<InputNumber
-							min={1}
-							value={quantity50000}
-							onChange={handleQuantityChange50000}
-							placeholder='Số lượng'
-							style={{ marginLeft: '10px' }}
-						/>
-					</div>
-				</div>
-			),
-		},
-		{
-			title: 'Tổng số tiền',
-			dataIndex: 'totalAmount',
-			render: () => (
-				<div>
-					<h2 className='font-semibold'>{total.toLocaleString()} VND</h2>
-				</div>
-			),
-		},
-	];
 
 	return (
 		<div className='container mx-auto mt-8 p-6'>
@@ -174,12 +106,166 @@ export const CreateOrder = ({ order }: CreateOrderProps) => {
 				>
 					<Input placeholder='Địa chỉ' />
 				</Form.Item>
-				<Table
-					columns={columns1}
-					dataSource={[{ key: '1' }]}
-					pagination={false}
-					bordered
-				/>
+				<div className='border'>
+					<div className='mb-2 flex items-center justify-between border-b px-2 pb-2'>
+						<p className='flex-1'>Ca ăn</p>
+						<p className='shrink-0 grow-0 basis-80'>Thứ</p>
+						<p className='shrink-0 grow-0 basis-80'>Loạt Suất ăn và số lượng</p>
+						<p className='shrink-0 grow-0 basis-80'>Tổng tiền</p>
+					</div>
+
+					<div className='flex items-center justify-between px-2'>
+						<Form.Item className='flex-1'>
+							<Checkbox onChange={(e)=> {
+								setIsBreakFirst(e.target.checked)
+							}}> Suất ăn sáng</Checkbox>
+						</Form.Item>
+						<div className='shrink-0 grow-0 basis-80'>
+							<p>món 1</p>
+							<p>món 2</p>
+						</div>
+						<div className='flex shrink-0 grow-0 basis-80 flex-col justify-center gap-2'>
+							<Form.Item style={{ marginBottom: 0, display: 'flex' }}>
+								<div className='flex'>
+									<p> Suất 30k</p>
+									<InputNumber
+										min={0}
+										value={values.sang.quantity30000}
+										onChange={(value) => {
+												setTotals((prev) => ({ ...prev, sang: values.sang.quantity50000 * 50000 + (value??0) * 30000 }));
+												setValues((prev) => ({ ...prev, sang: { ...prev.sang, quantity30000: (value??0) } }));
+											
+										}}
+										placeholder='Số lượng'
+										style={{ marginLeft: '10px' }}
+									/>
+								</div>
+							</Form.Item>
+							<Form.Item style={{ marginBottom: 0 }}>
+								<div className='flex'>
+									<p> Suất 50k</p>
+									<InputNumber
+										min={0}
+										value={values.sang.quantity50000}
+										onChange={(value) => {
+											if (value) {
+												setTotals((prev) => ({ ...prev, sang: values.sang.quantity30000 * 30000 + value * 50000 }));
+												setValues((prev) => ({ ...prev, sang: { ...prev.sang, quantity50000: value } }));
+											}
+										}}
+										placeholder='Số lượng'
+										style={{ marginLeft: '10px' }}
+									/>
+								</div>
+							</Form.Item>
+						</div>
+						<div className='shrink-0 grow-0 basis-80'>
+							<h2 className='font-semibold'>{totals.sang} VND</h2>
+						</div>
+					</div>
+					<div className='flex items-center justify-between px-2'>
+						<Form.Item className='flex-1'>
+							<Checkbox> Suất ăn sáng</Checkbox>
+						</Form.Item>
+						<div className='shrink-0 grow-0 basis-80'>
+							<p>món 1</p>
+							<p>món 2</p>
+						</div>
+						<div className='flex shrink-0 grow-0 basis-80 flex-col justify-center gap-2'>
+							<Form.Item style={{ marginBottom: 0, display: 'flex' }}>
+								<div className='flex'>
+									<p> Suất 30k</p>
+									<InputNumber
+										min={0}
+										value={values.trua.quantity30000}
+										onChange={(value) => {
+											if (value) {
+												setTotals((prev) => ({ ...prev, trua: values.trua.quantity50000 * 50000 + value * 30000 }));
+												setValues((prev) => ({ ...prev, trua: { ...prev.trua, quantity30000: value } }));
+											}
+										}}
+										placeholder='Số lượng'
+										style={{ marginLeft: '10px' }}
+									/>
+								</div>
+							</Form.Item>
+							<Form.Item style={{ marginBottom: 0 }}>
+								<div className='flex'>
+									<p> Suất 50k</p>
+									<InputNumber
+										min={0}
+										value={values.trua.quantity50000}
+										onChange={(value) => {
+											if (value) {
+												setTotals((prev) => ({ ...prev, trua: values.trua.quantity30000 * 30000 + value * 50000 }));
+												setValues((prev) => ({ ...prev, trua: { ...prev.trua, quantity50000: value } }));
+											}
+										}}
+										placeholder='Số lượng'
+										style={{ marginLeft: '10px' }}
+									/>
+								</div>
+							</Form.Item>
+						</div>
+						<div className='shrink-0 grow-0 basis-80'>
+							<h2 className='font-semibold'>{totals.trua} VND</h2>
+						</div>
+					</div>
+					<div className='flex items-center justify-between px-2'>
+						<Form.Item className='flex-1'>
+							<Checkbox> Suất ăn sáng</Checkbox>
+						</Form.Item>
+						<div className='shrink-0 grow-0 basis-80'>
+							<p>món 1</p>
+							<p>món 2</p>
+						</div>
+						<div className='flex shrink-0 grow-0 basis-80 flex-col justify-center gap-2'>
+							<Form.Item style={{ marginBottom: 0, display: 'flex' }}>
+								<div className='flex'>
+									<p> Suất 30k</p>
+									<InputNumber
+										min={0}
+										value={values.chieu.quantity30000}
+										onChange={(value) => {
+											if (value) {
+												setTotals((prev) => ({ ...prev, chieu: values.chieu.quantity50000 * 50000 + value * 30000 }));
+												setValues((prev) => ({ ...prev, chieu: { ...prev.chieu, quantity30000: value } }));
+											}
+										}}
+										placeholder='Số lượng'
+										style={{ marginLeft: '10px' }}
+									/>
+								</div>
+							</Form.Item>
+							<Form.Item style={{ marginBottom: 0 }}>
+								<div className='flex'>
+									<p> Suất 50k</p>
+									<InputNumber
+										min={0}
+										value={values.chieu.quantity50000}
+										onChange={(value) => {
+											if (value) {
+												setTotals((prev) => ({ ...prev, chieu: values.chieu.quantity30000 * 30000 + value * 50000 }));
+												setValues((prev) => ({ ...prev, chieu: { ...prev.chieu, quantity50000: value } }));
+											}
+										}}
+										placeholder='Số lượng'
+										style={{ marginLeft: '10px' }}
+									/>
+								</div>
+							</Form.Item>
+						</div>
+						<div className='shrink-0 grow-0 basis-80'>
+							<h2 className='font-semibold'>{totals.chieu} VND</h2>
+						</div>
+					</div>
+					<div className='mt-2 flex items-center justify-between border-t px-2 pb-2 pt-2'>
+						<p className='flex-1'>Tổng tiền:</p>
+						<p className='shrink-0 grow-0 basis-52'></p>
+						<p className='shrink-0 grow-0 basis-52'></p>
+						<p className='shrink-0 grow-0 basis-52 font-semibold'>{totals.sang + totals.trua + totals.chieu} VND</p>
+					</div>
+				</div>
 
 				<div className='mt-4'>
 					<Form.Item

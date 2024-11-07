@@ -27,7 +27,9 @@ export const LoginForm = () => {
 			console.log(responseData);
 			if (responseData?.isOk) {
 				await fetch('/api/login', { method: 'post', body: JSON.stringify(responseData) });
-				router.push('/manager');
+				if(responseData.object.roleType === 2){
+					router.push('/manage_customer/menu');
+				}					
 			}
 
 		} catch (error) {

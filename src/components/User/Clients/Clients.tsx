@@ -5,7 +5,7 @@ import { useFetch } from '@/api/useFetch';
 import { CustomerResponse } from '@/types';
 
 const Cliens = () => {
-	const { data } = useFetch<CustomerResponse>(PUBLIC_ENDPOINTS.LIST_CUSTOMER, {}, true);
+	const { data,  } = useFetch<CustomerResponse>(PUBLIC_ENDPOINTS.LIST_CUSTOMER, {}, true);
 	console.log('123123', data);
 	return (
 		<div className='flex min-h-screen items-center justify-center bg-gray-100'>
