@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { Table, Input, Button, Space, Select, Form, Tag, Modal } from 'antd';
 import { EditOutlined, DeleteOutlined, PlusOutlined } from '@ant-design/icons';
 import { CreateOrder, OrderFormValues } from '@/components/Customer/CreateOrder';
+import OrderDetailModal from '@/components/Customer/OrderDetail/OrderDetailModal';
 
 const orderList = [
     {
@@ -92,6 +93,9 @@ const Page = () => {
 	const [orderInEdit, setOrderInEdit] = useState<OrderFormValues | undefined>();
 	const [form] = Form.useForm();
 	const [orders, setOrders] = useState(orderList);
+	const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
+	const [orderDetail, setOrderDetail] = useState<OrderFormValues| undefined>(); // State cho chi tiết đơn hàng
+
 
 
 	const handleEditOrder = (order: OrderFormValues) => {
@@ -121,6 +125,11 @@ const Page = () => {
 				)
 			);
 		}
+	};
+
+	const handleShowDetails = (order : OrderFormValues) => {
+		setOrderDetail(order);  // Đặt chi tiết đơn hàng vào state
+		setIsDetailModalOpen(true);
 	};
 	
 
@@ -183,6 +192,15 @@ const Page = () => {
 			),
 		},
 		{
+			title: 'Detail',  // Thêm cột Detail
+			key: 'detail',
+			render: (text: string, record: OrderFormValues) => (
+				<Button type="link" onClick={() => handleShowDetails(record)}>
+					Detail
+				</Button>
+			),
+		},
+		{
 			title: '',
 			key: 'receivedButton',
 			render: (text: string, record: OrderFormValues) => (
@@ -233,10 +251,15 @@ const Page = () => {
 				open={isEditModalOpen} 
 				onOk={handleModalOk} 
 				onCancel={handleModalCancel} 
-				width={'80%'}
+				width={'60%'}
 			>
 				<CreateOrder order={orderInEdit} />
 			</Modal>
+			<OrderDetailModal
+				isModalVisible={isDetailModalOpen}
+				handleModalCancel={() => setIsDetailModalOpen(false)}
+				orderDetails={orderDetail}  // Truyền chi tiết đơn hàng vào modal
+			/>
 		</>
 	);
 };

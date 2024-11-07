@@ -1,1 +1,1 @@
-export * from './OrderDetail';
+export * from './OrderDetailModal';
