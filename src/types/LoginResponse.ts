@@ -7,5 +7,6 @@ export interface LoginResponse {
         email?: string;
         token?: string;
         expiredDate?: string;
+        companyName?: string;
     }
 }

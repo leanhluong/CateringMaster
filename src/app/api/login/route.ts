@@ -10,5 +10,7 @@ export const POST = async (request: Request) => {
     cookieStore.set(COOKIE_KEYS.FULLNAME, JSON.stringify(body.object?.fullName))
     cookieStore.set(COOKIE_KEYS.TOKEN, JSON.stringify(body.object?.token))
     cookieStore.set(COOKIE_KEYS.USERNAME, JSON.stringify(body.object?.username))
+    cookieStore.set(COOKIE_KEYS.COMPANY_NAME, JSON.stringify(body.object?.companyName))
+
     return Response.json(true);
 }
