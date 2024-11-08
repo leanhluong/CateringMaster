@@ -14,10 +14,22 @@ const listMenu = [
         label: <Link href="/manage_customer/order">Đặt hàng</Link>,
     },
     {
+        key: '3',
+        icon: <ShoppingCartOutlined />,
+        url: "/manage_customer/list-order",
+        label: <Link href="/manage_customer/list-order">Đơn hàng</Link>,
+    },
+    {
         key: '2',
         icon: <MenuOutlined />,
         url: "/manage_customer/menu",
         label: <Link href="/manage_customer/menu">Thực đơn hàng tuần</Link>,
+    },
+    {
+        key: '4',
+        icon: <MenuOutlined />,
+        url: "/manage_customer/menu",
+        label: <Link href="/manage_customer/menu">Thanh Toán</Link>,
     },
 
 ];

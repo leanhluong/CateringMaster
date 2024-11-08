@@ -1,23 +1,10 @@
-import React, { CSSProperties } from 'react';
+import { twMerge } from 'tailwind-merge';
 
 interface SectionTitleProps {
 	title?: string;
-	style?: CSSProperties;
+	className?: string;
 }
 
-export const SectionTitle = ({ title, style }: SectionTitleProps) => {
-	return (
-		<p
-			style={{
-				fontSize: 18,
-				textTransform: 'uppercase',
-				fontWeight: 700,
-				color: 'var(--bs-red)',
-				margin: '20px 0',
-				...style,
-			}}
-		>
-			{title}
-		</p>
-	);
+export const SectionTitle = ({ title, className }: SectionTitleProps) => {
+	return <h2 className={twMerge('mb-2 text-2xl font-bold uppercase', className)}>{title}</h2>;
 };

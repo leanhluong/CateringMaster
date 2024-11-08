@@ -5,7 +5,7 @@ import Image from 'next/image';
 import styles from './styles.module.scss';
 import Link from 'next/link';
 import { MenuProps, Dropdown, Button } from 'antd';
-import { DownOutlined, ShoppingCartOutlined, UserOutlined, GlobalOutlined } from '@ant-design/icons';
+import { DownOutlined, UserOutlined, GlobalOutlined } from '@ant-design/icons';
 
 export const Header = () => {
 	const menuDichVuItems: MenuProps['items'] = [
@@ -32,8 +32,8 @@ export const Header = () => {
 	];
 
 	return (
-		<div className={`${styles['fixed-header']}`}>
-			<div className="container mx-auto flex items-center justify-between">
+		<div className='fixed top-0 w-full bg-white z-50 shadow-md'>
+			<div className="container mx-auto flex items-center justify-between px-4">
 				
 				<div className="flex items-center">
 					<div className="relative aspect-square h-full w-14">
@@ -60,6 +60,7 @@ export const Header = () => {
 					</Link>
 					<Link className="text-black hover:text-yellow-500" href="/blogs">Tin tức</Link>
 					<Link className="text-black hover:text-yellow-500" href="/clients">Khách hàng</Link>
+					<Link className="text-black hover:text-yellow-500" href="/contact">Tuyển dụng</Link>
 					<Link className="text-black hover:text-yellow-500" href="/contact">Liên hệ</Link>
 				</div>
 
@@ -68,10 +69,6 @@ export const Header = () => {
 					<Link className="text-black hover:text-yellow-500" href="/login">
 						<UserOutlined /> 
 						Đăng ký / Đăng nhập
-					</Link>
-					<Link className="text-black hover:text-yellow-500" href="/cart">
-						 <ShoppingCartOutlined />
-						  Giỏ hàng
 					</Link>
 
 					<Dropdown menu={{ items: menuNgonNguItems }}>

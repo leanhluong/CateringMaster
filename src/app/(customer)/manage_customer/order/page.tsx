@@ -1,7 +1,12 @@
-const Order = () => {
-    return <div>
-        Order
-    </div>
-}
+import { CreateOrder } from '@/components/Customer/CreateOrder';
+import React from 'react';
 
-export default Order;
+const page = () => {
+	return (
+		<div>
+			<CreateOrder />
+		</div>
+	);
+};
+
+export default page;

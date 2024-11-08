@@ -1,4 +1,4 @@
-import { LoginForm } from '../../components/Login';
+import { LoginForm } from '../../../components/Authentication/Login';
 
 const Login = () => {
 	return (

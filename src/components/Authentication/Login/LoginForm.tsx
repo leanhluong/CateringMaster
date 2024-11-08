@@ -11,7 +11,6 @@ import styles from './styles.module.scss';
 
 interface FormValues {
 	email?: string;
-	username?: string;
 	password?: string;
 	remember?: string;
 }
@@ -23,14 +22,16 @@ export const LoginForm = () => {
 	const onFinish: FormProps<FormValues>['onFinish'] = async (values) => {
 		try {
 			setIsLoading(true);
-			console.log('Success:', values);
 			const payload = { email: values.email, password: values.password, isRememberPassword: values.remember };
 			const responseData = await login(payload);
 			console.log(responseData);
-			if (responseData?.success) {
-				await fetch('/api/login', { method: 'post', body: JSON.stringify(responseData.success) });
-				router.push('/home');
+			if (responseData?.isOk) {
+				await fetch('/api/login', { method: 'post', body: JSON.stringify(responseData) });
+				if(responseData.object.roleType === 2){
+					router.push('/manage_customer/menu');
+				}					
 			}
+
 		} catch (error) {
 			console.log('ERROR: ', error);
 		} finally {
@@ -46,7 +47,7 @@ export const LoginForm = () => {
 			<div className='mb-6'>
 				<div className='relative mx-auto aspect-square w-[70%]'>
 					<Image
-						src={'/images/user/logo.jpg'}
+						src={'/images/logo.png'}
 						alt=''
 						fill
 					/>
@@ -61,7 +62,7 @@ export const LoginForm = () => {
 				className={`${styles['login-wrapper']} w-[400px]`}
 			>
 				<Form.Item<FormValues>
-					name='username'
+					name='email'
 					rules={[{ required: true, message: 'Please input your username!' }]}
 					className='dasdas123 w-full'
 				>

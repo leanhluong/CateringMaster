@@ -2,7 +2,6 @@ import { ENDPOINTS } from "../constants";
 
 export const login = async (body: unknown) => {
     try {
-        console.log(process.env.NEXT_PUBLIC_API_URL);
         const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}${ENDPOINTS.LOGIN}`, {
             method: 'POST',
             headers: {

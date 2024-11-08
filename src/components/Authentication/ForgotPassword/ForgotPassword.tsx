@@ -45,7 +45,7 @@ export const ForgotPassword = () => {
 			<div className='mb-6'>
 				<div className='relative mx-auto aspect-square w-[70%]'>
 					<Image
-						src={'/images/user/logo.jpg'}
+						src={'/images/logo.png'}
 						alt=''
 						fill
 					/>

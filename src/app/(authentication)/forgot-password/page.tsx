@@ -1,4 +1,4 @@
-import { ForgotPassword } from '@/components/ForgotPassword';
+import { ForgotPassword } from '@/components/Authentication/ForgotPassword';
 import React from 'react';
 
 const page = () => {
