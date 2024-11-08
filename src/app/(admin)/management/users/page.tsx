@@ -1,174 +1,178 @@
 "use client";
-import React, { useState } from 'react';
-import { Table, Input, Button, Space, Pagination, Select, Form, Tag } from 'antd';
-import { EditOutlined, DeleteOutlined, PlusOutlined } from '@ant-design/icons';
+import React, { useEffect, useState } from 'react';
+import { Table, Input, Button, Space, Pagination, Popconfirm, message, Form } from 'antd';
+import { EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import UserModal from './components/UserModal';
-
-const userList = [
-    { id: 1, fullname: "Nguyễn Văn A", sex: "Nam", email: "user1@example.com", phone: "0123456789", status: ["Active"], date: '2014-12-24 23:12:00', name: 'This is production name', upgradeNum: 'Upgraded: 56' },
-    { id: 2, fullname: "Trần Thị B", sex: "Nữ", email: "user2@example.com", phone: "0987654321", status: ["Suspended"], date: '2014-12-24 23:12:00', name: 'This is production name', upgradeNum: 'Upgraded: 56' },
-    { id: 3, fullname: "Lê Văn C", sex: "Nam", email: "user3@example.com", phone: "0123456789", status: ["Active"], date: '2014-12-24 23:12:00', name: 'This is production name', upgradeNum: 'Upgraded: 56' },
-    { id: 4, fullname: "Lê Văn C", sex: "Nam", email: "user3@example.com", phone: "0123456789", status: ["Suspended"], date: '2014-12-24 23:12:00', name: 'This is production name', upgradeNum: 'Upgraded: 56' },
-    { id: 5, fullname: "Lê Văn C", sex: "Nam", email: "user3@example.com", phone: "0123456789", status: ["Suspended"], date: '2014-12-24 23:12:00', name: 'This is production name', upgradeNum: 'Upgraded: 56' },
-    { id: 6, fullname: "Lê Văn C", sex: "Nam", email: "user3@example.com", phone: "0123456789", status: ["Inactive"], date: '2014-12-24 23:12:00', name: 'This is production name', upgradeNum: 'Upgraded: 56' },
-];
+import axiosInstance from '@/api/axiosInstance';
 
 interface UserItem {
-    id: number;
-    fullname: string;
-    sex: string;
-    email: string;
-    phone: string;
-    status: string[];
-    date: string;
-    name: string;
-    upgradeNum: string;
+    roleNames: Role[];
+}
+interface Role {
+    // roleID: number;
+    // roleName: string;
+    // description: string;
+    // isDelete: boolean;
+    // lastUpdate: string;
+    // type: number;
+    // roleType: string | null;
 }
 
 const Users = () => {
-    const [searchText, setSearchText] = useState('');
-    const [currentPage, setCurrentPage] = useState(1);
-    const [itemsPerPage, setItemsPerPage] = useState(5);
-    const pageSizeOptions = [5, 10, 15];
+    const [data, setData] = useState({} as any)
+    const [isLoading, setLoading] = useState(true)
     const [isModalVisible, setIsModalVisible] = useState(false);
-    const [currentUser, setCurrentUser] = useState<UserItem | null>(null);
     const [form] = Form.useForm();
-
-    const handleSearch = (value: string) => {
-        setSearchText(value);
-        setCurrentPage(1);
+    const [params, setParams] = useState({
+        TextSearch: "",
+        RoleName: "",
+        PageSize: 10,
+        CurrentPage: 1,
+    })
+    const fetchData = async () => {
+        try {
+            const response = await axiosInstance.get('/User/ListUser', {
+                params: params,
+            });
+            setData(response.data.object);
+        } catch (error) {
+            console.error('Error fetching data:', error);
+        }
     };
 
-    const handleEdit = (user: UserItem) => {
-        setCurrentUser(user);
-        form.setFieldsValue(user);
-        setIsModalVisible(true);
-    };
-
-    const handleDelete = (id: number) => { };
-
-    const handleAdd = () => {
-        setCurrentUser(null);
-        form.resetFields();
-        setIsModalVisible(true);
-    };
-
-    const handleItemsPerPageChange = (value: number) => {
-        setItemsPerPage(value);
-        setCurrentPage(1);
-    };
-
-    const handleModalOk = () => {
-        const updatedUser = form.getFieldsValue();
-        setIsModalVisible(false);
-    };
-
-    const handleModalCancel = () => {
-        setIsModalVisible(false);
-    };
+    const deleteUser = async (id: any) => {
+        try {
+            const response = await axiosInstance.delete('/User/DeleteUser', {
+                params: {
+                    UserID: id,
+                },
+            });
+            if (response?.data.statusCode === 200) {
+                message.success("Xóa khách hàng thành công")
+                fetchData();
+            }
+        } catch (error) {
+            console.error('Error fetching data:', error);
+        }
+    }
+    useEffect(() => {
+        setLoading(true);
+        fetchData();
+        setLoading(false)
+    }, [params])
 
     const columns = [
-        { title: 'ID', dataIndex: 'id', key: 'id' },
-        { title: 'Full Name', dataIndex: 'fullname', key: 'fullname' },
-        { title: 'Sex', dataIndex: 'sex', key: 'sex' },
+        { title: 'STT', dataIndex: 'index', key: 'index' },
+        { title: 'Họ và tên', dataIndex: 'fullName', key: 'fullName' },
+        { title: 'Giới tính', dataIndex: 'sex', key: 'sex' },
         { title: 'Email', dataIndex: 'email', key: 'email' },
-        { title: 'Phone', dataIndex: 'phone', key: 'phone' },
+        { title: 'Phone', dataIndex: 'phoneNumber', key: 'phoneNumber' },
         {
-            title: 'Status', dataIndex: 'status', key: 'status',
-            render: (status: string[]) => (
+            title: 'RoleName',
+            key: 'roleName',
+            render: (_: any, record: any) => (
                 <span>
-                    {status.map((sta) => {
-                        let color = sta === 'Active' ? 'green' : 'geekblue';
-                        if (sta === 'Suspended') {
-                            color = 'volcano';
-                        }
-                        return (
-                            <Tag color={color} key={sta}>
-                                {sta.toUpperCase()}
-                            </Tag>
-                        );
-                    })}
+                    {record.roleNames.length > 0 ? record.roleNames[0].roleName : 0}
                 </span>
             ),
         },
+        // {
+        //     title: 'Description',
+        //     key: 'description',
+        //     render: (_: any, record: any) => (
+        //         <span>
+        //             {record.roleNames.length > 0 ? record.roleNames[0].description : 'No description available'}
+        //         </span>
+        //     ),
+        // },
+        // {
+        //     title: 'Status',
+        //     dataIndex: 'isActive',
+        //     key: 'isActive',
+        //     // render: (status: string | string[]) => {
+        //     //     const statuses = Array.isArray(status) ? status : [status]; // Kiểm tra nếu `status` là mảng, nếu không, chuyển thành mảng
+        //     //     return (
+        //     //         <span>
+        //     //             {statuses.map((sta) => {
+        //     //                 let color = sta === 'Active' ? 'green' : 'geekblue';
+        //     //                 if (sta === 'Suspended') {
+        //     //                     color = 'volcano';
+        //     //                 }
+        //     //                 return (
+        //     //                     <Tag color={color} key={sta}>
+        //     //                         {sta.toUpperCase()}
+        //     //                     </Tag>
+        //     //                 );
+        //     //             })}
+        //     //         </span>
+        //     //     );
+        //     // },
+        // },
         {
             title: 'Action',
             key: 'action',
-            render: (text: any, record: UserItem) => (
+            render: (text: any, record: any) => (
                 <Space size="middle">
-                    <Button icon={<EditOutlined />} onClick={() => handleEdit(record)} />
-                    <Button icon={<DeleteOutlined />} onClick={() => handleDelete(record.id)} danger />
+                    <Button icon={<EditOutlined />}
+                    // onClick={() => handleEdit(record)}
+                    />
+                    <Popconfirm
+                        title="Xóa khách hàng"
+                        description="Bạn có chắc chắn muốn xóa khách hàng này"
+                        onConfirm={() => {
+                            deleteUser(record.userID);
+                        }}
+                        okText="Yes"
+                        cancelText="No"
+                    >
+                        <Button icon={<DeleteOutlined />} danger />
+                    </Popconfirm>
                 </Space>
             ),
         },
     ];
 
-    const expandColumns = [
-        { title: 'Date', dataIndex: 'date', key: 'date' },
-        { title: 'Name', dataIndex: 'name', key: 'name' },
-        { title: 'Upgrade Status', dataIndex: 'upgradeNum', key: 'upgradeNum' },
-    ];
-
-    const expandedRowRender = (record: UserItem) => (
-        <Table
-            columns={expandColumns}
-            dataSource={[{ date: record.date, name: record.name, upgradeNum: record.upgradeNum }]}
-            pagination={false}
-        />
-    );
-
-    const filteredUserList = userList.filter(user =>
-        user.fullname.toLowerCase().includes(searchText.toLowerCase())
-    );
-
-    const displayedUserList = filteredUserList.slice(
-        (currentPage - 1) * itemsPerPage,
-        currentPage * itemsPerPage
-    );
-
     return (
         <div className="p-4">
+            <h1 className='mb-4 uppercase font-semibold'>Quản lý người dùng</h1>
             <div className="flex justify-between mb-4">
-                <div className="flex items-center">
-                    <span className="text-lg font mr-2"></span>
-                    <Select
-                        defaultValue={itemsPerPage}
-                        style={{ width: 70 }}
-                        onChange={handleItemsPerPageChange}
-                    >
-                        {pageSizeOptions.map(option => (
-                            <Select.Option key={option} value={option}>
-                                {option}
-                            </Select.Option>
-                        ))}
-                    </Select>
-                </div>
-                <div className='flex gap-6'>
-                    <Input.Search
-                        placeholder="Tìm kiếm người dùng"
-                        enterButton
-                        onSearch={handleSearch}
-                        style={{ width: 200 }}
-                    />
-                </div>
+                <Input.Search
+                    placeholder="Tìm kiếm người dùng"
+                    enterButton
+                    onChange={(value) => {
+                        setParams(pre => ({
+                            ...pre,
+                            TextSearch: value.target.value
+                        }))
+                    }}
+                    style={{ width: 300 }}
+                />
             </div>
 
             <Table<UserItem>
                 columns={columns}
-                expandable={{ expandedRowRender }}
-                dataSource={displayedUserList}
+                loading={isLoading}
+                dataSource={data?.User?.map((item: any, index: number) => {
+                    return {
+                        ...item,
+                        index: (index + 1) + (params.CurrentPage - 1) * 10
+                    }
+                })}
                 rowKey="id"
                 pagination={false}
                 size="small"
             />
             <Pagination
-                current={currentPage}
-                pageSize={itemsPerPage}
-                total={filteredUserList.length}
-                onChange={(page) => setCurrentPage(page)}
+                current={params.CurrentPage}
+                pageSize={params.PageSize}
+                total={data?.Total}
+                onChange={(page) => setParams(pre => ({
+                    ...pre,
+                    CurrentPage: page,
+                }))}
                 style={{ marginTop: '16px' }}
             />
-            <UserModal isModalVisible={isModalVisible} handleModalOk={handleModalOk} handleModalCancel={handleModalCancel} form={form} />
+            {/* <UserModal isModalVisible={isModalVisible} handleModalOk={handleModalOk} handleModalCancel={handleModalCancel} form={form} /> */}
         </div>
     );
 };
