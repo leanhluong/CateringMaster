@@ -40,19 +40,12 @@ const Menu = () => {
         { title: 'Email', dataIndex: 'email', key: 'email' },
         { title: 'Số điện thoại', dataIndex: 'phoneNumber', key: 'phoneNumber' },
         {
-            title: 'Action',
+            title: 'Hành động',
             key: 'action',
             render: (text: any, record: any) => {
                 const router = useRouter();
                 return (
                     <Space size="middle" >
-                        <Button
-                            icon={<EyeOutlined />}
-                            onClick={() => {
-                                router.push(`/management_headchef/menu/${record.customerId}`)
-                            }}
-                        >
-                        </Button>
                         <Button
                             icon={<PlusOutlined />}
                             onClick={() => {
@@ -61,12 +54,6 @@ const Menu = () => {
                             type="primary"
                         >
                         </Button>
-                        <Button
-                            icon={<EditOutlined />}
-                            onClick={() => {
-                                router.push(`/management_headchef/menu/${record.customerId}`)
-                            }}
-                        />
                     </Space >
                 )
             }
