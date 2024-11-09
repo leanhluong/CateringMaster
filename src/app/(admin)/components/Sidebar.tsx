@@ -31,14 +31,14 @@ const listMenu = [
     {
         key: '4',
         icon: <MenuOutlined />,
-        url: "/management/menu",
-        label: <Link href="/management/menu">Thực đơn</Link>,
+        url: "/management/ingredients",
+        label: <Link href="/management/ingredients">Nguyên liệu</Link>,
     },
     {
         key: '5',
         icon: <SettingOutlined />,
-        url: "/management/settings",
-        label: <Link href="/management/settings">Cài đặt</Link>,
+        url: "/management/confirms",
+        label: <Link href="/management/confirms">Xác nhận nguyên liệu</Link>,
     },
 
 ];
