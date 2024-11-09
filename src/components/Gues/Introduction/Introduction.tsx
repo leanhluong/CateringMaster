@@ -23,7 +23,7 @@ const Introduction = () => {
 					</div>
 				</div>
 			</div>
-			<div className="flex flex-col items-center bg-white p-6 rounded-lg shadow-lg w-full max-w-none max-w-4xl mx-auto">
+			<div className="flex flex-col items-center bg-white p-6 rounded-lg shadow-lg w-full max-w-none mx-auto">
 				<h3 className="text-xl font-semibold text-center mb-4">Giới Thiệu An Anh Catering</h3>
 				<h3 className="text-xl font-semibold text-center mb-4 ">Tiên phong trong sứ mệnh phục vụ</h3>
 				<p className="text-left text-gray-700">
@@ -71,7 +71,7 @@ const Introduction = () => {
 				</div>
 
 				<div className="w-full mt-10 flex justify-center">
-					<div className="max-w-4xl w-full text-center w-full bg-blue-50 p-6 rounded-lg shadow-lg">
+					<div className="max-w-4xl text-center w-full bg-blue-50 p-6 rounded-lg shadow-lg">
 						<p className="text-gray-500 font-medium mb-2">Lý do vì sao chọn An Anh Catering</p>
 						<h2 className="text-2xl font-semibold mb-4">AN ANH CATERING MANG ĐẾN CHO BẠN TRẢI NGHIỆM RIÊNG BIỆT</h2>
 						<p className="text-gray-700 mb-6">

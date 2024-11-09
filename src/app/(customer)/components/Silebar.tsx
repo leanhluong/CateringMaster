@@ -1,12 +1,25 @@
 import { Button, Menu } from 'antd';
 import {
     MenuOutlined,
-    ShoppingCartOutlined
+    ShoppingCartOutlined,
+    ShoppingOutlined,
+    HomeOutlined,
+    ProfileOutlined,
+    UserOutlined,
+    SettingOutlined,
+    LogoutOutlined,
+    MessageOutlined,
 } from '@ant-design/icons';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 const listMenu = [
+    {
+        key: '4',
+        icon: <HomeOutlined />,
+        url: "#",
+        label: <Link href="#">Introduction</Link>,
+    },
     {
         key: '1',
         icon: <ShoppingCartOutlined />,
@@ -15,21 +28,45 @@ const listMenu = [
     },
     {
         key: '3',
-        icon: <ShoppingCartOutlined />,
+        icon: <ShoppingOutlined />,
         url: "/manage_customer/list-order",
         label: <Link href="/manage_customer/list-order">Đơn hàng</Link>,
     },
     {
         key: '2',
-        icon: <MenuOutlined />,
+        icon: <ProfileOutlined />,
         url: "/manage_customer/menu",
         label: <Link href="/manage_customer/menu">Thực đơn hàng tuần</Link>,
     },
     {
         key: '4',
         icon: <MenuOutlined />,
-        url: "/manage_customer/menu",
-        label: <Link href="/manage_customer/menu">Thanh Toán</Link>,
+        url: "#",
+        label: <Link href="#">Thanh Toán</Link>,
+    },
+    {
+        key: '4',
+        icon: <MessageOutlined />,
+        url: "#",
+        label: <Link href="#">Messeges</Link>,
+    },
+    {
+        key: '4',
+        icon: <UserOutlined />,
+        url: "#",
+        label: <Link href="#">Profile</Link>,
+    },
+    {
+        key: '4',
+        icon: <SettingOutlined />,
+        url: "#",
+        label: <Link href="#">Setting</Link>,
+    },
+    {
+        key: '4',
+        icon: <LogoutOutlined />,
+        url: "#",
+        label: <Link href="#">Logout</Link>,
     },
 
 ];
@@ -46,7 +83,7 @@ const Sidebar = ({ collapsed }: any) => {
                 selectedKeys={listMenu?.filter((item) => {
                     return pathName.startsWith(item.url);
                 }).map((item) => item.key)}
-                className="flex-grow"
+                className="flex-grow "
                 items={listMenu}
                 inlineCollapsed={collapsed}
             />
