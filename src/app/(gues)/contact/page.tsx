@@ -1,5 +1,5 @@
 
-import { ContactForm } from '../../../components/User/Contact';
+import { ContactForm } from '../../../components/Gues/Contact';
 
 const page = () => {
 	return <div>

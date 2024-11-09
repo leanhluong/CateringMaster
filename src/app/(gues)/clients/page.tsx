@@ -1,4 +1,4 @@
-import Cliens from '@/components/User/Clients/Clients';
+import Cliens from '@/components/Gues/Clients/Clients';
 import React from 'react';
 
 const page = () => {
