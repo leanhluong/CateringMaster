@@ -1,17 +1,19 @@
 export interface Customer {
-    customerId: string
-    companyName: string
-    email: string
-    phoneNumber: any
-    address: any
-    representID: string
-    headChefID: any
-    representFullName: any
-    headChefFullName: any
-    isActive: boolean
+	contractID: string;
+	contractCode: string;
+	customerID: string;
+	companyName: string;
+	representName: string;
+	taxcode: any;
+	address: any;
+	email: string;
+	phoneNumber: string;
+	contractStatus: number;
+	menuID: string;
+	foodList: string[];
 }
 
 export interface CustomerResponse {
-    total?: number;
-    customers?: Customer[]
+	total?: number;
+	customers?: Customer[];
 }

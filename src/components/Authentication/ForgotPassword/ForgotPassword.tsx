@@ -4,7 +4,7 @@ import { Button, Form, FormProps, Input, message } from 'antd';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
-import { forgotPassword } from '@/api/forgotPassword';
+import { forgotPassword } from '@/api/authentication/forgotPassword';
 import { useRouter } from 'next/navigation';
 
 interface FormValues {

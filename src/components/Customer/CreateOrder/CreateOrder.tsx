@@ -1,10 +1,21 @@
 'use client';
 
 import { USERNAME } from '@/constant/cookieKeys';
-import { Button, Checkbox, Flex, Form, Input, InputNumber, Table, DatePicker } from 'antd';
+import { Button, Checkbox, Flex, Form, Input, InputNumber, Table, DatePicker, message } from 'antd';
 import { getCookie } from 'cookies-next';
 import { useState, useEffect } from 'react';
 import dayjs, { Dayjs } from 'dayjs';
+import { useFetch } from '@/api/useFetch';
+import { PUBLIC_ENDPOINTS } from '@/api/constants';
+import { Customer } from '@/types';
+import { MealType } from '@/types/MealType';
+import { useRouter } from 'next/navigation';
+import { creatOrder } from '@/api/customer/createOrder';
+
+interface OrderInfoResponse {
+	Customer?: Customer;
+	Meal?: MealType[];
+}
 
 export interface OrderFormValues {
 	id?: number;
@@ -29,10 +40,31 @@ interface CreateOrderProps {
 }
 
 export const CreateOrder = ({ order }: CreateOrderProps) => {
-	//const username = JSON.parse(getCookie(USERNAME)?.toString() ?? '') ;
 	const [isNoonChecked, setIsNoonChecked] = useState(false);
 	const [isAfternoonChecked, setIsAfternoonChecked] = useState(false);
 	const [isEveningChecked, setIsEveningChecked] = useState(false);
+	const [selectedDate, setSelectedDate] = useState<Dayjs | null>(dayjs(new Date()));
+	const [weekday, setWeekday] = useState<string>('');
+	const [isLoading, setIsLoading] = useState(false);
+	const router = useRouter();
+	const [messageApi, contextHolder] = message.useMessage();
+	const [note, setNote] = useState('');
+
+	const { data } = useFetch<OrderInfoResponse>(
+		`${PUBLIC_ENDPOINTS.GET_ORDERINFOR}?OrderDate=${selectedDate ?? dayjs(new Date()).format('YYYY-MM-DD')}`,
+		{},
+		{
+			onSucces: (data) => {
+				const existedMealTypeNames = data.Meal?.map((item) => item.mealTypeName) ?? [];
+				setIsNoonChecked(existedMealTypeNames?.includes('Suất ăn trưa (chính)'));
+				setIsAfternoonChecked(existedMealTypeNames?.includes('chiều'));
+				setIsEveningChecked(existedMealTypeNames?.includes('Suất ăn phụ ca chiều'));
+			},
+		},
+	);
+
+	console.log(data);
+	//const username = JSON.parse(getCookie(USERNAME)?.toString() ?? '') ;
 
 	const [totals, setTotals] = useState({
 		noon: 0,
@@ -55,7 +87,15 @@ export const CreateOrder = ({ order }: CreateOrderProps) => {
 		},
 	});
 
-	const updateTotal = () => {
+	const updateTotal = ({
+		isAfternoonChecked,
+		isEveningChecked,
+		isNoonChecked,
+	}: {
+		isNoonChecked?: boolean;
+		isAfternoonChecked?: boolean;
+		isEveningChecked?: boolean;
+	}) => {
 		setTotals({
 			noon: isNoonChecked ? values.noon.quantity30000 * 30000 + values.noon.quantity50000 * 50000 : 0,
 			afternoon: isAfternoonChecked
@@ -64,15 +104,43 @@ export const CreateOrder = ({ order }: CreateOrderProps) => {
 			evening: isEveningChecked ? values.evening.quantity30000 * 30000 + values.evening.quantity50000 * 50000 : 0,
 		});
 	};
-	useEffect(() => {
-		updateTotal();
-	});
 
-	const onFinish = () => {
-		console.log('Order Form Values:', values);
+	const onFinish = async () => {
+		try {
+			setIsLoading(true);
+			// const meals = data?.object.Meal?.map((item) => {
+			// 	return { mealID: 'string', menuID: 'string', menuPriceID: 'string', quantity: 0 };
+			// });
+
+			const payload = {
+				customerId: data?.object.Customer?.customerID,
+				orderdate: selectedDate,
+				totalPrice: totals.afternoon,
+				note: note,
+				orderItems: [{
+					mealID: data?.object.Meal?.[0].mealID, 
+					menuID: data?.object.Customer?.menuID,
+					menuPriceID: data?.object.Meal?.[0].mealPrice?.[1].mealPriceID,
+					quantity: values.afternoon.quantity30000 + values.afternoon.quantity50000
+				}
+				]
+			};
+
+			const responseData = await creatOrder(payload);
+			console.log(responseData);
+
+			messageApi.success('creatOrder successful! ');
+
+			// Redirect to home after a delay
+			setTimeout(() => {
+				router.push('/login');
+			}, 1500);
+		} catch (error) {
+			messageApi.error('creatOrder failed. Please try again.');
+		} finally {
+			setIsLoading(false);
+		}
 	};
-	const [selectedDate, setSelectedDate] = useState<Dayjs | null>(null);
-	const [weekday, setWeekday] = useState<string>('');
 
 	// Hàm cập nhật ngày và thứ
 	const handleDateChange = (date: Dayjs | null) => {
@@ -88,7 +156,7 @@ export const CreateOrder = ({ order }: CreateOrderProps) => {
 				<Input
 					className=''
 					readOnly
-					//value={username}
+					value={data?.object.Customer?.companyName}
 					placeholder='VD: Cty cổ phần ABC'
 				/>
 			</div>
@@ -96,6 +164,7 @@ export const CreateOrder = ({ order }: CreateOrderProps) => {
 				<label className='mr-3 text-nowrap font-semibold'> Người đại diện:</label>
 				<Input
 					className=''
+					value={data?.object.Customer?.representName}
 					readOnly
 					placeholder='Người đại diện'
 				/>
@@ -104,6 +173,7 @@ export const CreateOrder = ({ order }: CreateOrderProps) => {
 				<label className='mr-3 text-nowrap font-semibold'> Mã số thuế:</label>
 				<Input
 					className=''
+					value={data?.object.Customer?.taxcode}
 					readOnly
 					placeholder='Mã số thuế'
 				/>
@@ -112,11 +182,12 @@ export const CreateOrder = ({ order }: CreateOrderProps) => {
 				<label className='mr-3 text-nowrap font-semibold'> Địa chỉ:</label>
 				<Input
 					className=''
+					value={data?.object.Customer?.address}
 					readOnly
 					placeholder='địa chỉ'
 				/>
 			</div>
-			<div  className='mb-6 flex w-1/3 items-center'>
+			<div className='mb-6 flex w-1/3 items-center'>
 				<label className='mr-3 text-nowrap font-semibold'>Order Date:</label>
 				<DatePicker
 					className=''
@@ -138,15 +209,17 @@ export const CreateOrder = ({ order }: CreateOrderProps) => {
 						<Checkbox
 							onChange={(e) => {
 								setIsNoonChecked(e.target.checked);
-								updateTotal();
+								updateTotal({ isAfternoonChecked, isEveningChecked, isNoonChecked: e.target.checked });
 							}}
+							checked={isNoonChecked}
 						>
 							Suất ăn trưa
 						</Checkbox>
 					</div>
 					<div className='flex-1 text-center'>
-						<p>món 1</p>
-						<p>món 2</p>
+						{data?.object.Customer?.foodList.map((item) => {
+							return <p>{item}</p>;
+						})}
 					</div>
 					<div className='flex flex-1 flex-col items-center gap-2'>
 						<div className='flex items-center'>
@@ -157,7 +230,6 @@ export const CreateOrder = ({ order }: CreateOrderProps) => {
 									value={values.noon.quantity30000}
 									onChange={(value) => {
 										setValues((prev) => ({ ...prev, noon: { ...prev.noon, quantity30000: value ?? 0 } }));
-										updateTotal();
 									}}
 									placeholder='Số lượng'
 								/>
@@ -171,7 +243,6 @@ export const CreateOrder = ({ order }: CreateOrderProps) => {
 									value={values.noon.quantity50000}
 									onChange={(value) => {
 										setValues((prev) => ({ ...prev, noon: { ...prev.noon, quantity50000: value ?? 0 } }));
-										updateTotal();
 									}}
 									placeholder='Số lượng'
 								/>
@@ -182,7 +253,15 @@ export const CreateOrder = ({ order }: CreateOrderProps) => {
 				</div>
 				<div className='mb-3 flex items-center justify-between border-b pb-3'>
 					<div className='flex-1 text-center'>
-						<Checkbox onChange={(e) => setIsAfternoonChecked(e.target.checked)}>Suất ăn chiều</Checkbox>
+						<Checkbox
+							onChange={(e) => {
+								setIsAfternoonChecked(e.target.checked);
+								updateTotal({ isAfternoonChecked: e.target.checked, isEveningChecked, isNoonChecked });
+							}}
+							checked={isAfternoonChecked}
+						>
+							Suất ăn chiều
+						</Checkbox>
 					</div>
 					<div className='flex-1 text-center'>
 						<p>món 1</p>
@@ -228,7 +307,15 @@ export const CreateOrder = ({ order }: CreateOrderProps) => {
 				</div>
 				<div className='mb-3 flex items-center justify-between'>
 					<div className='flex-1 text-center'>
-						<Checkbox onChange={(e) => setIsEveningChecked(e.target.checked)}>Suất ăn Tối</Checkbox>
+						<Checkbox
+							onChange={(e) => {
+								setIsEveningChecked(e.target.checked);
+								updateTotal({ isAfternoonChecked, isEveningChecked: e.target.checked, isNoonChecked });
+							}}
+							checked={isEveningChecked}
+						>
+							Suất ăn Tối
+						</Checkbox>
 					</div>
 					<div className='flex-1 text-center'>
 						<p>món 1</p>
@@ -283,6 +370,7 @@ export const CreateOrder = ({ order }: CreateOrderProps) => {
 
 			<div className='mt-4'>
 				<Input.TextArea
+					value={note}
 					placeholder='Ghi chú'
 					rows={6}
 					style={{ width: '100%' }}

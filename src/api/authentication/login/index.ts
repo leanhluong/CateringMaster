@@ -1,7 +1,8 @@
-import { ENDPOINTS } from "../constants";
+import { ENDPOINTS } from "../../constants";
 
-export const register = async (body: any) => {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}${ENDPOINTS.REGISTER}`, {
+export const login = async (body: unknown) => {
+    try {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}${ENDPOINTS.LOGIN}`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
@@ -14,5 +15,8 @@ export const register = async (body: any) => {
         }
 
         return await response.json();
-
-    };
+    } catch (error) {
+        console.error("Error in login API:", error);
+        throw error;
+    }
+};

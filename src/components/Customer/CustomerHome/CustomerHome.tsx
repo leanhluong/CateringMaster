@@ -1,5 +1,9 @@
+'use client';
+
 import React from "react";
 import { Table } from "antd";
+import { useFetch } from "@/api/useFetch";
+import { PUBLIC_ENDPOINTS } from "@/api/constants";
 
 interface MealType {
   MealTypeID: number;
@@ -10,88 +14,47 @@ interface MealType {
   TimeEnd: string;
 }
 
-const data: MealType[] = [
-  {
-    MealTypeID: 1,
-    Name: "Suất ăn sáng",
-    Description: "",
-    Note: "- Cơm và canh ăn không hạn",
-    TimeBegin: "7h30",
-    TimeEnd: "8h30",
-  },
-  {
-    MealTypeID: 2,
-    Name: "Suất ăn trưa (chính)",
-    Description: "Chuẩn bị 1 thực đơn cơm gà",
-    Note: "- Cơm và canh ăn không hạn",
-    TimeBegin: "11h30",
-    TimeEnd: "12h30",
-  },
-  {
-    MealTypeID: 3,
-    Name: "Suất ăn phụ ca chiều",
-    Description: "Chuẩn bị 2 loại thực đơn, CN",
-    Note: "- Cơm và canh ăn không hạn",
-    TimeBegin: "17h30",
-    TimeEnd: "18h00",
-  },
-  {
-    MealTypeID: 4,
-    Name: "Suất ăn chính ca đêm",
-    Description: "Chuẩn bị 2 loại thực đơn, CN",
-    Note: "",
-    TimeBegin: "23h00",
-    TimeEnd: "00h30",
-  },
-  {
-    MealTypeID: 5,
-    Name: "Suất ăn phụ ca đêm",
-    Description: "",
-    Note: "",
-    TimeBegin: "4h00",
-    TimeEnd: "5h00",
-  },
-];
-
 const columns = [
   {
     title: "Meal Type ID",
-    dataIndex: "MealTypeID",
-    key: "MealTypeID",
+    dataIndex: "mealTypeID",
+    key: "mealTypeID",
   },
   {
     title: "Name",
-    dataIndex: "Name",
-    key: "Name",
+    dataIndex: "name",
+    key: "name",
   },
   {
     title: "Description",
-    dataIndex: "Description",
-    key: "Description",
+    dataIndex: "description",
+    key: "description",
   },
   {
     title: "Note",
-    dataIndex: "Note",
-    key: "Note",
+    dataIndex: "note",
+    key: "note",
   },
   {
     title: "Time Begin",
-    dataIndex: "TimeBegin",
-    key: "TimeBegin",
+    dataIndex: "timeBegin",
+    key: "timeBegin",
   },
   {
     title: "Time End",
-    dataIndex: "TimeEnd",
-    key: "TimeEnd",
+    dataIndex: "timeEnd",
+    key: "timeEnd",
   },
 ];
 
 const CustomerHome: React.FC = () => {
+  const { data,  } = useFetch<MealType[]>(PUBLIC_ENDPOINTS.LIST_MEALTYPE, {}, {isPublic: true});
+
   return (
     <div className="p-6 bg-gray-100 min-h-screen">
       <h1 className="text-2xl mb-4 text-center font-semibold text-primary">Meal Schedule</h1>
       <Table
-        dataSource={data}
+        dataSource={data?.object}
         columns={columns}
         rowKey="MealTypeID"
         pagination={false}

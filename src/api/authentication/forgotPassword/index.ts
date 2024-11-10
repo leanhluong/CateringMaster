@@ -1,4 +1,4 @@
-import { ENDPOINTS } from "../constants";
+import { ENDPOINTS } from "../../constants";
 
 export const forgotPassword = async (body: any) => {
     try {

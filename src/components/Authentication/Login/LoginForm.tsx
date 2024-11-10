@@ -1,6 +1,6 @@
 'use client';
 
-import { login } from '@/api/login';
+import { login } from '@/api/authentication/login';
 import { GoogleOutlined } from '@ant-design/icons';
 import { Button, Checkbox, Form, FormProps, Input, message } from 'antd';
 import Image from 'next/image';

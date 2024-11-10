@@ -1,12 +1,16 @@
 export interface MealType {
-    mealTypeID: string,
-    name: string,
-    description: string,
-    note: string,
-    timeBegin: string ,
-    timeEnd: string
+	name: string;
+	description: string;
+	note: string;
+	mealID: string;
+	mealTypeID: number;
+	mealTypeName: string;
+	timeBegin: string;
+	timeEnd: string;
+	mealPrice: MealPrice[];
 }
 
-export interface MealTypeResponse {
-    mealType?: MealType[]
-  }
+export interface MealPrice {
+	mealPriceID: string;
+	price: number;
+}
