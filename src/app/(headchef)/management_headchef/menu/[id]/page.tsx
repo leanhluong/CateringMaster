@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useState } from 'react';
-import { Table, Button, Form, Input, DatePicker, message } from 'antd';
+import { Table, Button, Form, DatePicker, message } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import isoWeek from 'dayjs/plugin/isoWeek';
@@ -8,6 +8,7 @@ import type { DatePickerProps } from 'antd';
 import FoodSelectorModal from '../components/FoodSelectorModal';
 import { useParams, useRouter } from 'next/navigation';
 import axiosInstance from '@/api/axiosInstance';
+dayjs.extend(isoWeek);
 
 interface FoodItem {
     id: number;
@@ -38,30 +39,14 @@ const transformData = (data: any, idCustomer: any): any[] => {
     }, []);
 };
 
-// const convertDataDetail = (rawData: any) => {
-//     console.log(rawData);
-//     return {
-//         "1-28/10": {
-//             "foodId": "01d0ad95-001e-4305-8941-3319c41d35dd",
-//             "name": "Canh ngao",
-//             "isExisted": true
-//         },
-//         "2-28/10": {
-//             "foodId": "1685e37e-afef-4de8-9c67-ad58fc94c4c1",
-//             "name": "Cá basa kho dứa",
-//             "isExisted": true
-//         }
-//     }
-// }
 const convertDataDetail = (rawData: any) => {
     const result: { [key: string]: { foodId: string, name: string, isExisted: boolean } } = {};
-
     rawData.Menu.forEach((menu: any) => {
         const menuDate = new Date(menu.menuDate);
         const dayMonth = `${menuDate.getDate()}/${menuDate.getMonth() + 1}`;
 
         menu.foods.forEach((food: any) => {
-            const key = `${food.itemID}-${dayMonth}`;
+            const key = `${food.itemID}-0${dayMonth}`;
             result[key] = {
                 foodId: food.foodId,
                 name: food.name,
@@ -73,7 +58,6 @@ const convertDataDetail = (rawData: any) => {
     return result;
 };
 
-dayjs.extend(isoWeek);
 
 const FoodSelectorTable = () => {
     const router = useRouter();
@@ -117,10 +101,12 @@ const FoodSelectorTable = () => {
     const [searchText, setSearchText] = useState('');
     const [weekStart, setWeekStart] = useState(dayjs().startOf('isoWeek'));
 
-    const rows = Array.from({ length: 5 }, (_, i) => i + 1);
+    const rows = Array.from({ length: 4 }, (_, i) => i + 1);
     const days = Array.from({ length: 7 }, (_, i) =>
         weekStart.add(i, 'day').format('DD/MM')
     );
+    const isLast = weekStart.add(7, 'day')
+
 
     const weekFormat = 'DD-MM-YYYY';
     const customWeekStartEndFormat: DatePickerProps['format'] = (value) =>
@@ -189,8 +175,6 @@ const FoodSelectorTable = () => {
     const handleSubmit = () => {
         createMenu(transformData(selectedMenu, id))
     };
-    console.log(selectedMenu);
-
     const dataSource = rows.map((row) => ({
         key: row,
         stt: row,
@@ -211,19 +195,29 @@ const FoodSelectorTable = () => {
             render: (_: any, record: { stt: number }) => {
                 const cellKey = `${record.stt}-${day}`;
                 return (
-                    selectedMenu[cellKey]?.name ?
+                    isLast.isBefore(dayjs()) ? (
                         <p
                             className="hover:text-blue-500 cursor-pointer"
                             onClick={() => handleShowFoodList(record.stt, day)}
                         >
                             {selectedMenu[cellKey]?.name}
-                        </p> : <Button
-                            className=""
-                            icon={<PlusOutlined />}
-                            onClick={() => handleShowFoodList(record.stt, day)}
-                        >
-                            Chọn món
-                        </Button>
+                        </p>
+                    ) : (
+                        selectedMenu[cellKey]?.name ?
+                            <p
+                                className="hover:text-blue-500 cursor-pointer"
+                                onClick={() => handleShowFoodList(record.stt, day)}
+                            >
+                                {selectedMenu[cellKey]?.name}
+                            </p> : <Button
+                                className=""
+                                icon={<PlusOutlined />}
+                                onClick={() => handleShowFoodList(record.stt, day)}
+                            >
+                                Chọn món
+                            </Button>
+                    )
+
                 );
             },
             width: 200,
@@ -272,7 +266,6 @@ const FoodSelectorTable = () => {
                             Gửi
                         </Button>
                     </div>
-
                 </div>
             </Form>
         </div >
