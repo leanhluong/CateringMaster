@@ -153,12 +153,17 @@ import { Avatar, Button, Dropdown, Menu, Modal, Input, Form, Upload, message } f
 import { BellOutlined, MenuFoldOutlined, MenuUnfoldOutlined, UploadOutlined } from '@ant-design/icons';
 import React, { useState, useEffect } from 'react';
 import axiosInstance from '@/api/axiosInstance';
+import { useFetch } from '@/api/useFetch';
+import { ENDPOINTS } from '@/api/constants';
+import { useRouter } from 'next/navigation';
 
 const Header = ({ toggleCollapsed, collapsed }: any) => {
 	const [isModalVisible, setIsModalVisible] = useState(false);
 	const [isEditing, setIsEditing] = useState(false);
 	const [avatar, setAvatar] = useState('/images/user.jpg');
 	const [form] = Form.useForm();
+	const router = useRouter();
+
 
 	const handleMenuClick = ({ key }: any) => {
 		if (key === '1') {
@@ -169,6 +174,10 @@ const Header = ({ toggleCollapsed, collapsed }: any) => {
 	};
 
 	const handleLogout = () => {
+		const { data,  } = useFetch<any>(ENDPOINTS.LOGOUT, {}, {isPublic: true});
+		setTimeout(() => {
+			router.push('/login');
+		}, 1500);
 		message.success('Đăng xuất thành công!');
 	};
 

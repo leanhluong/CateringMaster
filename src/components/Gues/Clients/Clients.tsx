@@ -4,8 +4,8 @@ import { PUBLIC_ENDPOINTS } from '@/api/constants';
 import { useFetch } from '@/api/useFetch';
 import { CustomerResponse } from '@/types';
 
-const Cliens = () => {
-	const { data,  } = useFetch<CustomerResponse>(PUBLIC_ENDPOINTS.LIST_CUSTOMER, {}, true);
+const ListCustomerName = () => {
+	const { data,  } = useFetch<CustomerResponse>(PUBLIC_ENDPOINTS.LIST_CUSTOMER, {}, {isPublic: true});
 	console.log('123123', data);
 	return (
 		<div className='flex min-h-screen items-center justify-center bg-gray-100'>
@@ -35,4 +35,4 @@ const Cliens = () => {
 		</div>
 	);
 };
-export default Cliens;
+export default ListCustomerName;

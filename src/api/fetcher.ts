@@ -6,9 +6,8 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL ?? '';
 
 const fetcher = async (endpoint: RequestInfo | URL, init?: RequestInit, isPublic: boolean = false) => {
 
-    const token = getCookie('token');
+    const token = await getCookie('token');
     const authorizationHeader: HeadersInit = token ? { Authorization: `Bearer ${token}` } : {};
-
     const _init: RequestInit = {
         credentials: 'same-origin',
         ...init,

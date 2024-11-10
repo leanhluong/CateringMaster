@@ -2,7 +2,6 @@
 
 import React from 'react';
 import Image from 'next/image';
-import styles from './styles.module.scss';
 import Link from 'next/link';
 import { MenuProps, Dropdown, Button } from 'antd';
 import { DownOutlined, UserOutlined, GlobalOutlined } from '@ant-design/icons';
@@ -59,7 +58,7 @@ export const Header = () => {
 						Thực đơn 
 					</Link>
 					<Link className="text-black hover:text-yellow-500" href="/blogs">Tin tức</Link>
-					<Link className="text-black hover:text-yellow-500" href="/clients">Khách hàng</Link>
+					<Link className="text-black hover:text-yellow-500" href="/customer">Khách hàng</Link>
 					<Link className="text-black hover:text-yellow-500" href="/contact">Tuyển dụng</Link>
 					<Link className="text-black hover:text-yellow-500" href="/contact">Liên hệ</Link>
 				</div>

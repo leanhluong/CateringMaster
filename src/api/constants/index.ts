@@ -1,2 +1,3 @@
 export * as ENDPOINTS from './ENDPOINTS'
 export * as PUBLIC_ENDPOINTS from './PUBLIC_ENDPOINTS'
+export * as CUSTOMER_ENDPOINTS from './CUSTOMER_ENDPOINTS'

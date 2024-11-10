@@ -5,7 +5,7 @@ import Image from 'next/image';
 import styles from './styles.module.scss';
 import Link from 'next/link';
 import { useState } from 'react';
-import { register } from '@/api/register';
+import { register } from '@/api/authentication/register';
 import { useRouter } from 'next/navigation';
 
 interface FormValues {
@@ -46,7 +46,6 @@ export const Register = () => {
 				router.push('/login');
 			}, 1500);
         } catch (error) {
-            console.error("Registration Error:", error);
             messageApi.error("Registration failed. Please try again.");
         } finally {
             setIsLoading(false);
