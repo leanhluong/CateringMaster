@@ -174,11 +174,12 @@ const Header = ({ toggleCollapsed, collapsed }: any) => {
 	};
 
 	const handleLogout = () => {
-		const { data,  } = useFetch<any>(ENDPOINTS.LOGOUT, {}, {isPublic: true});
-		setTimeout(() => {
+		const {error} = useFetch<any>(ENDPOINTS.LOGOUT, {}, {isPublic: true, onSucces: () => {
 			router.push('/login');
-		}, 1500);
-		message.success('Đăng xuất thành công!');
+		}});
+		if (error) {
+			message.success('Đăng xuất Thất bại!');
+		}
 	};
 
 	const menuItems = [
