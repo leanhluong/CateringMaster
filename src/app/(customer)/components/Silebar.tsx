@@ -8,7 +8,8 @@ import {
     UserOutlined,
     SettingOutlined,
     LogoutOutlined,
-    MessageOutlined,
+    SolutionOutlined ,
+    MessageOutlined, 
 } from '@ant-design/icons';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -47,14 +48,20 @@ const listMenu = [
     {
         key: '6',
         icon: <MessageOutlined />,
-        url: "#",
-        label: <Link href="#">Messeges</Link>,
+        url: "/manage_customer/messenger",
+        label: <Link href="/manage_customer/messenger">Messeges</Link>,
     },
     {
         key: '7',
         icon: <UserOutlined />,
         url: "#",
         label: <Link href="#">Profile</Link>,
+    },
+    {
+        key: '8',
+        icon: <SolutionOutlined />,
+        url: "#",
+        label: <Link href="#">Report</Link>,
     },
     {
         key: '8',
