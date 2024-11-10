@@ -2,7 +2,7 @@
 
 import { login } from '@/api/login';
 import { GoogleOutlined } from '@ant-design/icons';
-import { Button, Checkbox, Form, FormProps, Input } from 'antd';
+import { Button, Checkbox, Form, FormProps, Input, message } from 'antd';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -18,6 +18,8 @@ interface FormValues {
 export const LoginForm = () => {
 	const [isLoading, setIsLoading] = useState(false);
 	const router = useRouter();
+	const [messageApi, contextHolder] = message.useMessage();
+
 
 	const onFinish: FormProps<FormValues>['onFinish'] = async (values) => {
 		try {
@@ -27,13 +29,22 @@ export const LoginForm = () => {
 			console.log(responseData);
 			if (responseData?.isOk) {
 				await fetch('/api/login', { method: 'post', body: JSON.stringify(responseData) });
+				messageApi.success("Login successful! Redirecting to Home page...");
+
 				if(responseData.object.roleType === 2){
-					router.push('/manage_customer/menu');
-				}					
+					setTimeout(() => {
+						router.push('/manage_customer/home');
+					}, 1500);
+					
+				} else setTimeout(() => {
+					router.push('/manage_customer/home');
+					}, 1500);
+					
 			}
 
 		} catch (error) {
 			console.log('ERROR: ', error);
+			messageApi.error("Login failed. Please try again.");
 		} finally {
 			setIsLoading(false);
 		}
@@ -44,6 +55,7 @@ export const LoginForm = () => {
 	};
 	return (
 		<div>
+			{contextHolder}
 			<div className='mb-6'>
 				<div className='relative mx-auto aspect-square w-[70%]'>
 					<Image

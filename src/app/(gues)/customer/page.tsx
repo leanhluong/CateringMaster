@@ -1,10 +1,10 @@
-import Cliens from '@/components/Gues/Clients/Clients';
+import ListCustomerName from '@/components/Gues/Customer/ListCustomerName';
 import React from 'react';
 
 const page = () => {
 	return (
 		<div>
-			< Cliens/>
+			< ListCustomerName/>
 		</div>
 	);
 };

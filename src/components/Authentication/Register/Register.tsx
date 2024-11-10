@@ -46,7 +46,6 @@ export const Register = () => {
 				router.push('/login');
 			}, 1500);
         } catch (error) {
-            console.error("Registration Error:", error);
             messageApi.error("Registration failed. Please try again.");
         } finally {
             setIsLoading(false);

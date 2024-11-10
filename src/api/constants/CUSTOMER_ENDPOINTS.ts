@@ -1,0 +1,1 @@
+export const LIST_MEALTYPE = '/api/MealType/ListMealType'

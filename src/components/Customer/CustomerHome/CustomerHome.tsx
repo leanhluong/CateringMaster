@@ -97,6 +97,7 @@ const CustomerHome: React.FC = () => {
         pagination={false}
         bordered
       />
+      
     </div>
   );
 };

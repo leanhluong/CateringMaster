@@ -15,13 +15,13 @@ import { usePathname } from 'next/navigation';
 
 const listMenu = [
     {
-        key: '4',
+        key: '1',
         icon: <HomeOutlined />,
-        url: "#",
-        label: <Link href="#">Introduction</Link>,
+        url: "/manage_customer/home",
+        label: <Link href="/manage_customer/home">Introduction</Link>,
     },
     {
-        key: '1',
+        key: '2',
         icon: <ShoppingCartOutlined />,
         url: "/manage_customer/order",
         label: <Link href="/manage_customer/order">Đặt hàng</Link>,
@@ -33,37 +33,37 @@ const listMenu = [
         label: <Link href="/manage_customer/list-order">Đơn hàng</Link>,
     },
     {
-        key: '2',
+        key: '4',
         icon: <ProfileOutlined />,
         url: "/manage_customer/menu",
         label: <Link href="/manage_customer/menu">Thực đơn hàng tuần</Link>,
     },
     {
-        key: '4',
+        key: '5',
         icon: <MenuOutlined />,
         url: "#",
         label: <Link href="#">Thanh Toán</Link>,
     },
     {
-        key: '4',
+        key: '6',
         icon: <MessageOutlined />,
         url: "#",
         label: <Link href="#">Messeges</Link>,
     },
     {
-        key: '4',
+        key: '7',
         icon: <UserOutlined />,
         url: "#",
         label: <Link href="#">Profile</Link>,
     },
     {
-        key: '4',
+        key: '8',
         icon: <SettingOutlined />,
         url: "#",
         label: <Link href="#">Setting</Link>,
     },
     {
-        key: '4',
+        key: '9',
         icon: <LogoutOutlined />,
         url: "#",
         label: <Link href="#">Logout</Link>,

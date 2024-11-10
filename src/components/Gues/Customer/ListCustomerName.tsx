@@ -4,7 +4,7 @@ import { PUBLIC_ENDPOINTS } from '@/api/constants';
 import { useFetch } from '@/api/useFetch';
 import { CustomerResponse } from '@/types';
 
-const Cliens = () => {
+const ListCustomerName = () => {
 	const { data,  } = useFetch<CustomerResponse>(PUBLIC_ENDPOINTS.LIST_CUSTOMER, {}, true);
 	console.log('123123', data);
 	return (
@@ -35,4 +35,4 @@ const Cliens = () => {
 		</div>
 	);
 };
-export default Cliens;
+export default ListCustomerName;
