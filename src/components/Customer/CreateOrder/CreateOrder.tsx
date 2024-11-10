@@ -133,10 +133,10 @@ export const CreateOrder = ({ order }: CreateOrderProps) => {
 
 			// Redirect to home after a delay
 			setTimeout(() => {
-				router.push('/login');
+				router.push('/');
 			}, 1500);
 		} catch (error) {
-			messageApi.error('creatOrder failed. Please try again.');
+			messageApi.error('creatOrdergit failed. Please try again.');
 		} finally {
 			setIsLoading(false);
 		}
@@ -151,6 +151,7 @@ export const CreateOrder = ({ order }: CreateOrderProps) => {
 	return (
 		<div className='container mx-auto mt-8 rounded-lg bg-white p-8 shadow-lg'>
 			<h2 className='mb-10 text-center text-3xl font-semibold text-primary'>Order Form</h2>
+			{contextHolder}
 			<div className='mb-6 flex w-1/3 items-center'>
 				<label className='mr-3 text-nowrap font-semibold'> Tên công ty:</label>
 				<Input
@@ -230,6 +231,7 @@ export const CreateOrder = ({ order }: CreateOrderProps) => {
 									value={values.noon.quantity30000}
 									onChange={(value) => {
 										setValues((prev) => ({ ...prev, noon: { ...prev.noon, quantity30000: value ?? 0 } }));
+										updateTotal({ isAfternoonChecked, isEveningChecked, isNoonChecked });
 									}}
 									placeholder='Số lượng'
 								/>
@@ -243,6 +245,7 @@ export const CreateOrder = ({ order }: CreateOrderProps) => {
 									value={values.noon.quantity50000}
 									onChange={(value) => {
 										setValues((prev) => ({ ...prev, noon: { ...prev.noon, quantity50000: value ?? 0 } }));
+										updateTotal({ isAfternoonChecked, isEveningChecked, isNoonChecked });
 									}}
 									placeholder='Số lượng'
 								/>
@@ -370,7 +373,8 @@ export const CreateOrder = ({ order }: CreateOrderProps) => {
 
 			<div className='mt-4'>
 				<Input.TextArea
-					value={note}
+					//value={note}
+					name='note'
 					placeholder='Ghi chú'
 					rows={6}
 					style={{ width: '100%' }}
