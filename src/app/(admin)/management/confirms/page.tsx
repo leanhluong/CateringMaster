@@ -1,25 +1,9 @@
 "use client";
 import React, { useState, useEffect } from 'react';
-import { Table, Form, Select, Space, Button, Pagination } from 'antd';
-import dayjs from 'dayjs';
+import { Table, Form, Space, Button, Pagination, DatePicker } from 'antd';
 import { CheckCircleOutlined, CloseCircleOutlined } from '@ant-design/icons';
-
-const ingredientList = [
-    { index: 1, name: 'Phở Bò', quantity: 10, price: 50000, unit: 'kg', total: 50000, supplier: "Nhà cung cấp A", status: 'Còn hàng' },
-    { index: 2, name: 'Bánh Mì', quantity: 20, price: 30000, unit: 'kg', total: 600000, supplier: "Nhà cung cấp A", status: 'Còn hàng' },
-    { index: 3, name: 'Gỏi Cuốn', quantity: 15, price: 20000, unit: 'kg', total: 300000, supplier: "Nhà cung cấp A", status: 'Hết hàng' },
-    { index: 4, name: 'Cơm Tấm', quantity: 5, price: 45000, unit: 'kg', total: 225000, supplier: "Nhà cung cấp A", status: 'Còn hàng' },
-    { index: 5, name: 'Mì Quảng', quantity: 7, price: 55000, unit: 'kg', total: 385000, supplier: "Nhà cung cấp A", status: 'Còn hàng' },
-    { index: 6, name: 'Phở Bò', quantity: 10, price: 50000, unit: 'kg', total: 500000, supplier: "Nhà cung cấp A", status: 'Còn hàng' },
-    { index: 7, name: 'Bánh Mì', quantity: 20, price: 30000, unit: 'kg', total: 600000, supplier: "Nhà cung cấp A", status: 'Còn hàng' },
-    { index: 8, name: 'Gỏi Cuốn', quantity: 15, price: 20000, unit: 'kg', total: 300000, supplier: "Nhà cung cấp A", status: 'Hết hàng' },
-    { index: 9, name: 'Cơm Tấm', quantity: 5, price: 45000, unit: 'kg', total: 225000, supplier: "Nhà cung cấp A", status: 'Còn hàng' },
-    { index: 10, name: 'Mì Quảng', quantity: 7, price: 55000, unit: 'kg', total: 385000, supplier: "Nhà cung cấp A", status: 'Còn hàng' },
-    { index: 11, name: 'Phở Bò', quantity: 10, price: 50000, unit: 'kg', total: 500000, supplier: "Nhà cung cấp A", status: 'Còn hàng' },
-    { index: 12, name: 'Bánh Mì', quantity: 20, price: 30000, unit: 'kg', total: 600000, supplier: "Nhà cung cấp A", status: 'Còn hàng' },
-    { index: 13, name: 'Gỏi Cuốn', quantity: 15, price: 20000, unit: 'kg', total: 300000, supplier: "Nhà cung cấp A", status: 'Hết hàng' },
-    { index: 14, name: 'Cơm Tấm', quantity: 5, price: 45000, unit: 'kg', total: 225000, supplier: "Nhà cung cấp A", status: 'Còn hàng' },
-];
+import dayjs from 'dayjs';
+import axiosInstance from '@/api/axiosInstance';
 
 interface IngredientItem {
     key: number;
@@ -29,39 +13,55 @@ interface IngredientItem {
     price: number;
     total: number;
     supplier: string[];
-    status: string;
+    status: number;
     dateReceived: string;
 }
 const ConfirmIngredient = () => {
     const [data, setData] = useState<IngredientItem[]>([]);
-    const [currentPage, setCurrentPage] = useState(1);
-    const [pageSize, setPageSize] = useState(5);
+    const [total, setTotal] = useState<number>(0);
+    const [date, setDate] = useState(dayjs());
+    const [params, setParams] = useState({
+        TextSearch: "",
+        PageSize: 5,
+        CurrentPage: 1,
+    })
+    const [loading, setLoading] = useState<boolean>(false)
 
+    const getAllIngredientList = async () => {
+        try {
+            setLoading(true)
+            const res = await axiosInstance.get<any, any>("/Ingredient/GetAllIngredientList", {
+                params: {
+                    PageSize: params.PageSize,
+                    CurrentPage: params.CurrentPage,
+                    RequireDate: date
+                }
+            })
+            if (!!res?.isError) return
+            setData(res?.data?.object?.Ingredients)
+            setTotal(res?.data?.object?.Total)
+        } finally {
+            setLoading(false)
+        }
+    }
     useEffect(() => {
-        const updatedData = ingredientList.map(item => ({
-            key: item.index,
-            name: item.name,
-            quantity: item.quantity,
-            unit: item.unit,
-            price: item.price,
-            total: item.total,
-            status: item.status,
-            supplier: [item.supplier],
-            dateReceived: '',
-        }));
-        setData(updatedData);
-    }, []);
+        getAllIngredientList()
+    }, [params, date]);
 
     const columns = [
         {
             title: 'STT',
-            dataIndex: 'key',
-            key: 'key',
+            dataIndex: 'index',
+            key: 'index',
+            width: 50,
+            render: (_: any, record: IngredientItem, index: number) => (
+                <div className="text-center">{params?.PageSize * (params?.CurrentPage - 1) + index + 1}</div>
+            ),
         },
         {
             title: 'Tên nguyên liệu',
-            dataIndex: 'name',
-            key: 'name',
+            dataIndex: 'ingredientName',
+            key: 'ingredientName',
         },
         {
             title: 'Số lượng',
@@ -85,13 +85,20 @@ const ConfirmIngredient = () => {
         },
         {
             title: 'Nhà cung cấp',
-            dataIndex: 'supplier',
-            key: 'supplier',
+            dataIndex: 'supplierName',
+            key: 'supplierName',
         },
         {
             title: 'Trạng thái',
             dataIndex: 'status',
             key: 'status',
+            render: (status: number) => {
+                if (status === 1) {
+                    return 'Đã hoàn thành';
+                } else if (status === 2) {
+                    return 'Chờ xác nhận';
+                }
+            },
         },
         {
             title: 'Action',
@@ -110,19 +117,27 @@ const ConfirmIngredient = () => {
             <div className="p-4 mt-4">
                 <div className="flex items-center justify-between mb-4">
                     <h1 className="mb-4 uppercase font-semibold">Xác nhận nguyên liệu</h1>
+                    <DatePicker
+                        value={date}
+                        onChange={(newDate) => setDate(newDate)}
+                        className="w-48"
+                    />
                 </div>
                 <Table
                     columns={columns}
-                    dataSource={data.slice((currentPage - 1) * pageSize, currentPage * pageSize)}
+                    dataSource={data}
                     pagination={false}
                     rowKey="key"
                     size="small"
                 />
                 <Pagination
-                    current={currentPage}
-                    pageSize={pageSize}
-                    total={data.length}
-                    onChange={(page) => setCurrentPage(page)}
+                    current={params.CurrentPage}
+                    pageSize={params.PageSize}
+                    total={total}
+                    onChange={(page) => setParams(pre => ({
+                        ...pre,
+                        CurrentPage: page,
+                    }))}
                     style={{ marginTop: '16px' }}
                 />
             </div>

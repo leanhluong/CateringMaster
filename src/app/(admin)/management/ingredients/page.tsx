@@ -1,72 +1,124 @@
 "use client";
 import React, { useState, useEffect } from 'react';
-import { Table, Form, DatePicker, Select, Input, Pagination } from 'antd';
+import { Table, Form, DatePicker, Select, Input, Pagination, Spin } from 'antd';
 import dayjs from 'dayjs';
+import axiosInstance from '@/api/axiosInstance';
 
 const { Option } = Select;
 
-const ingredientList = [
-	{ index: 1, name: 'Phở Bò', quantity: 10, price: '', unit: 'kg', total: '', supplier: "Nhà cung cấp A", status: 'Còn hàng' },
-	{ index: 2, name: 'Bánh Mì', quantity: 20, price: '', unit: 'kg', total: '', supplier: "Nhà cung cấp A", status: 'Còn hàng' },
-	{ index: 3, name: 'Gỏi Cuốn', quantity: 15, price: '', unit: 'kg', total: '', supplier: "Nhà cung cấp A", status: 'Hết hàng' },
-	{ index: 4, name: 'Cơm Tấm', quantity: 5, price: '', unit: 'kg', total: '', supplier: "Nhà cung cấp A", status: 'Còn hàng' },
-	{ index: 5, name: 'Mì Quảng', quantity: 7, price: '', unit: 'kg', total: '', supplier: "Nhà cung cấp A", status: 'Còn hàng' },
-	{ index: 6, name: 'Phở Bò', quantity: 10, price: '', unit: 'kg', total: '', supplier: "Nhà cung cấp A", status: 'Còn hàng' },
-	{ index: 7, name: 'Bánh Mì', quantity: 20, price: '', unit: 'kg', total: '', supplier: "Nhà cung cấp A", status: 'Còn hàng' },
-	{ index: 8, name: 'Gỏi Cuốn', quantity: 15, price: '', unit: 'kg', total: '', supplier: "Nhà cung cấp A", status: 'Hết hàng' },
-	{ index: 9, name: 'Cơm Tấm', quantity: 5, price: '', unit: 'kg', total: '', supplier: "Nhà cung cấp A", status: 'Còn hàng' },
-	{ index: 10, name: 'Mì Quảng', quantity: 7, price: '', unit: 'kg', total: '', supplier: "Nhà cung cấp A", status: 'Còn hàng' },
-];
-
 interface IngredientItem {
-	key: number;
-	name: string;
+	dailyIngredientListID: string;
+	ingredientName: string;
 	quantity: number;
 	unit: string;
 	price: number;
 	total: number;
-	supplier: string[];
-	dateReceived: string;
+	supplierID?: string;
+	date: string;
 }
 
-const suppliersList = ['Nhà cung cấp B', 'Nhà cung cấp C', 'Nhà cung cấp D'];
+interface SupplierItem {
+	supplierID: string,
+	supplierName: string,
+	supplierCode: string
+}
+
 
 const Ingredient = () => {
 	const [data, setData] = useState<IngredientItem[]>([]);
+	const [total, setTotal] = useState<number>(0);
 	const [date, setDate] = useState(dayjs());
-	const [dropdownOpen, setDropdownOpen] = useState<number | null>(null);
-	const [currentPage, setCurrentPage] = useState(1);
-	const [pageSize, setPageSize] = useState(5);
+	const [params, setParams] = useState({
+		TextSearch: "",
+		PageSize: 5,
+		CurrentPage: 1,
+	})
+	const [loading, setLoading] = useState<boolean>(false)
+	const [suppliers, setSuppliers] = useState<SupplierItem[]>([])
+
+	const getListIngredient = async () => {
+		try {
+			setLoading(true)
+			const res = await axiosInstance.get<any, any>("Ingredient/GetAllIngredientListAssign", {
+				params: {
+					PageSize: params.PageSize,
+					CurrentPage: params.CurrentPage,
+					CreateDate: date
+					// CreateDate: date.add(7, "hour")
+				}
+			})
+			if (!!res?.isError) return
+			setData(res?.data?.object?.Ingredients)
+			setTotal(res?.data?.object?.Total)
+
+		} finally {
+			setLoading(false)
+		}
+	}
+
+	const getSuppliers = async () => {
+		try {
+			setLoading(true)
+			const res = await axiosInstance.get<any, any>("Supplier/GetListSupplierForAssign", {
+				params: {
+					TextSearch: ""
+				}
+			})
+			if (!!res?.isError) return
+			setSuppliers(res?.data?.object)
+		} finally {
+			setLoading(false)
+		}
+	}
 
 	useEffect(() => {
-		const updatedData = ingredientList.map(item => ({
-			key: item.index,
-			name: item.name,
-			quantity: item.quantity,
-			unit: item.unit,
-			price: Number(item.price),
-			total: Number(item.total),
-			supplier: [item.supplier],
-			dateReceived: '',
-		}));
-		setData(updatedData);
-	}, []);
+		getListIngredient()
+	}, [params, date])
 
-	const handleInputChange = (key: number, field: string, value: any) => {
-		const updatedData = data.map(item =>
-			item.key === key ? { ...item, [field]: value } : item
-		);
+	useEffect(() => {
+		getSuppliers()
+	}, [])
+
+	const handleInputChange = (dailyIngredientListID: string, field: string, value: any) => {
+		const updatedData = data.map(item => {
+			if (item.dailyIngredientListID === dailyIngredientListID) {
+				const newItem = { ...item, [field]: value };
+				if (field === 'price') {
+					newItem.total = newItem.quantity * Number(value);
+				}
+				return newItem;
+			}
+			return item;
+		});
 		setData(updatedData);
 	};
 
-	const handleSelectChange = (value: string[], key: number) => {
-		handleInputChange(key, 'supplier', value);
-		setDropdownOpen(null);
-	};
+	const assignSupplier = async (record: IngredientItem, value: string) => {
+		try {
+			setLoading(true)
+			const res = await axiosInstance.post<any, any>("Ingredient/AssignSupplier", {
+				dailyIngredientListID: record.dailyIngredientListID,
+				supplierID: value,
+				price: record?.price
+			})
+			if (!!res?.isError) return
+			getListIngredient()
+		} finally {
+			setLoading(false)
+		}
+	}
 
 	const columns = [
-		{ title: 'STT', dataIndex: 'key', key: 'key' },
-		{ title: 'Tên nguyên liệu', dataIndex: 'name', key: 'name' },
+		{
+			title: "STT",
+			dataIndex: 'STT',
+			key: 'STT',
+			width: 50,
+			render: (_: any, record: IngredientItem, index: number) => (
+				<div className="text-center">{params?.PageSize * (params?.CurrentPage - 1) + index + 1}</div>
+			),
+		},
+		{ title: 'Tên nguyên liệu', dataIndex: 'ingredientName', key: 'ingredientName' },
 		{ title: 'Số lượng', dataIndex: 'quantity', key: 'quantity' },
 		{ title: 'Đơn vị', dataIndex: 'unit', key: 'unit' },
 		{
@@ -76,7 +128,7 @@ const Ingredient = () => {
 			render: (_: any, record: IngredientItem) => (
 				<Input
 					value={record.price}
-					onChange={(e) => handleInputChange(record.key, 'price', e.target.value)}
+					onChange={(e) => handleInputChange(record.dailyIngredientListID, 'price', +e.target.value)}
 				/>
 			),
 		},
@@ -84,30 +136,25 @@ const Ingredient = () => {
 			title: 'Tổng tiền',
 			dataIndex: 'total',
 			key: 'total',
-			render: (_: any, record: IngredientItem) => (
-				<Input
-					value={record.total}
-					onChange={(e) => handleInputChange(record.key, 'total', e.target.value)}
-				/>
-			),
+			render: (total: number) => total.toLocaleString('vi-VN', { style: 'currency', currency: 'VND' }),
 		},
 		{
 			title: 'Nhà cung cấp',
-			dataIndex: 'supplier',
-			key: 'supplier',
+			dataIndex: 'supplierID',
+			key: 'supplierID',
 			render: (_: any, record: IngredientItem) => (
 				<Select
-					mode="tags"
-					value={record.supplier}
-					open={dropdownOpen === record.key}
-					onDropdownVisibleChange={(open) => setDropdownOpen(open ? record.key : null)}
-					onChange={(value) => handleSelectChange(value, record.key)}
+					value={record?.supplierID}
+					onChange={async (value) => {
+						await assignSupplier(record, value)
+					}}
 					style={{ width: '100%' }}
 					placeholder="Chọn nhà cung cấp"
+					disabled={!!record?.supplierID ? true : false}
 				>
-					{suppliersList.map((supplier) => (
-						<Option key={supplier} value={supplier}>
-							{supplier}
+					{suppliers.map((supplier, idx) => (
+						<Option key={idx} value={supplier.supplierID}>
+							{supplier.supplierName}
 						</Option>
 					))}
 				</Select>
@@ -115,45 +162,46 @@ const Ingredient = () => {
 		},
 		{
 			title: 'Ngày nhận hàng',
-			dataIndex: 'dateReceived',
-			key: 'dateReceived',
-			render: (_: any, record: IngredientItem) => (
-				<DatePicker
-					value={record.dateReceived ? dayjs(record.dateReceived) : null}
-					onChange={(date) => handleInputChange(record.key, 'dateReceived', date?.format('YYYY-MM-DD') || '')}
-					style={{ width: '100%' }}
-				/>
+			dataIndex: 'requireDate',
+			key: 'requireDate',
+			render: (value: any) => (
+				<div>{dayjs(value).format("YYYY/MM/DD")}</div>
 			),
 		},
 	];
 
 	return (
-		<Form layout="vertical">
-			<div className="p-4 mt-4">
-				<div className="flex items-center justify-between mb-4">
-					<h1 className="mb-4 uppercase font-semibold">Quản lý nguyên liệu</h1>
-					<DatePicker
-						value={date}
-						onChange={(newDate) => setDate(newDate)}
-						className="w-48"
+		<Spin spinning={loading}>
+			<Form layout="vertical">
+				<div className="p-4 mt-4">
+					<div className="flex items-center justify-between mb-4">
+						<h1 className="mb-4 uppercase font-semibold">Quản lý nguyên liệu</h1>
+						<DatePicker
+							value={date}
+							onChange={(newDate) => setDate(newDate)}
+							className="w-48"
+						/>
+					</div>
+					<Table
+						columns={columns}
+						dataSource={data}
+						rowKey="key"
+						size="small"
+						pagination={false}
+					/>
+					<Pagination
+						current={params.CurrentPage}
+						pageSize={params.PageSize}
+						total={total}
+						onChange={(page) => setParams(pre => ({
+							...pre,
+							CurrentPage: page,
+						}))}
+						style={{ marginTop: '16px' }}
 					/>
 				</div>
-				<Table
-					columns={columns}
-					dataSource={data.slice((currentPage - 1) * pageSize, currentPage * pageSize)}
-					pagination={false}
-					rowKey="key"
-					size="small"
-				/>
-				<Pagination
-					current={currentPage}
-					pageSize={pageSize}
-					total={data.length}
-					onChange={(page) => setCurrentPage(page)}
-					style={{ marginTop: '16px' }}
-				/>
-			</div>
-		</Form>
+			</Form>
+		</Spin>
 	);
 };
 
