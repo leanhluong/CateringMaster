@@ -16,12 +16,6 @@ import { usePathname } from 'next/navigation';
 
 const listMenu = [
     {
-        key: '4',
-        icon: <HomeOutlined />,
-        url: "#",
-        label: <Link href="#">Introduction</Link>,
-    },
-    {
         key: '1',
         icon: <HomeOutlined />,
         url: "/manage_customer/home",

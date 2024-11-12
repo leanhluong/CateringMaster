@@ -31,12 +31,26 @@ export const LoginForm = () => {
 				await fetch('/api/login', { method: 'post', body: JSON.stringify(responseData) });
 				messageApi.success("Login successful! Redirecting to Home page...");
 
-				if(responseData.object.roleType === 2){
+				if(responseData.object.roleType === 1){
+					setTimeout(() => {
+						router.push('/management/dashboard');
+					}, 1500);					
+				} else if(responseData.object.roleType === 2){
 					setTimeout(() => {
 						router.push('/manage_customer/home');
 					}, 1500);
-					
-				} else setTimeout(() => {
+				}
+				else if(responseData.object.roleType === 3){
+					setTimeout(() => {
+						router.push('/management_headchef/menu');
+					}, 1500);
+				}
+				else if(responseData.object.roleType === 5){
+					setTimeout(() => {
+						router.push('/management/dashboard');
+					}, 1500);
+				}				
+				else setTimeout(() => {
 					router.push('/manage_customer/home');
 					}, 1500);
 					

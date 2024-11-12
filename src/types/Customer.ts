@@ -14,6 +14,6 @@ export interface Customer {
 }
 
 export interface CustomerResponse {
-	total?: number;
+	Total?: number;
 	customers?: Customer[];
 }

@@ -122,6 +122,18 @@ export const CreateOrder = ({ order }: CreateOrderProps) => {
 					menuID: data?.object.Customer?.menuID,
 					menuPriceID: data?.object.Meal?.[0].mealPrice?.[1].mealPriceID,
 					quantity: values.afternoon.quantity30000 + values.afternoon.quantity50000
+				},
+				{
+					mealID: data?.object.Meal?.[0].mealID, // check xem có được k 
+					menuID: data?.object.Customer?.menuID,
+					menuPriceID: data?.object.Meal?.[0].mealPrice?.[1].mealPriceID,
+					quantity: values.afternoon.quantity30000 + values.afternoon.quantity50000
+				},
+				{
+					mealID: data?.object.Meal?.[0].mealID, // check xem có được k 
+					menuID: data?.object.Customer?.menuID,
+					menuPriceID: data?.object.Meal?.[0].mealPrice?.[1].mealPriceID,
+					quantity: values.afternoon.quantity30000 + values.afternoon.quantity50000
 				}
 				]
 			};

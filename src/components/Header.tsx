@@ -153,9 +153,9 @@ import { Avatar, Button, Dropdown, Menu, Modal, Input, Form, Upload, message } f
 import { BellOutlined, MenuFoldOutlined, MenuUnfoldOutlined, UploadOutlined } from '@ant-design/icons';
 import React, { useState, useEffect } from 'react';
 import axiosInstance from '@/api/axiosInstance';
-import { useFetch } from '@/api/useFetch';
 import { ENDPOINTS } from '@/api/constants';
 import { useRouter } from 'next/navigation';
+import fetcher from '@/api/fetcher';
 
 const Header = ({ toggleCollapsed, collapsed }: any) => {
 	const [isModalVisible, setIsModalVisible] = useState(false);
@@ -168,23 +168,38 @@ const Header = ({ toggleCollapsed, collapsed }: any) => {
 	const handleMenuClick = ({ key }: any) => {
 		if (key === '1') {
 			setIsModalVisible(true);
-		} else if (key === '2') {
+		} else if (key === '3') {
 			handleLogout();
 		}
 	};
 
-	const handleLogout = () => {
-		const {error} = useFetch<any>(ENDPOINTS.LOGOUT, {}, {isPublic: true, onSucces: () => {
-			router.push('/login');
-		}});
-		if (error) {
-			message.success('Đăng xuất Thất bại!');
+	const handleLogout = async () => {
+		try {
+			const response =  await fetcher(
+				ENDPOINTS.LOGOUT,
+				{method: 'GET'},
+				false,
+			)
+			if(response?.ok){
+				await fetch('/api/logout', {
+					method: 'GET',
+					credentials: 'include', // Đảm bảo cookies được gửi kèm theo request
+				  });
+				message.success('Logged out successfully');
+				router.push('/login');
+			} else {
+				message.error('Logout failed');
+			}
+		} catch (error) {
+			console.error('Error', error);
+			message.error('An error occurred while logging out');
 		}
 	};
 
 	const menuItems = [
 		{ key: '1', label: 'Thông tin cá nhân' },
-		{ key: '2', label: 'Đăng xuất' },
+		{ key: '2', label: 'Đổi mật khẩu' },
+		{ key: '3', label: 'Đăng xuất' },
 	];
 
 	const viewProfile = async () => {
