@@ -1,106 +1,51 @@
 'use client';
-import React, { useState } from 'react';
-import { Table, Input, Button, Space, Select, Form, Tag, Modal, Pagination } from 'antd';
+import React, { useEffect, useState } from 'react';
+import { Table, Input, Button, Space, Select, Form, Tag, Modal, Pagination, Divider, DatePicker } from 'antd';
 import { EditOutlined, DeleteOutlined, PlusOutlined } from '@ant-design/icons';
 import { CreateOrder, OrderFormValues } from '@/components/Customer/CreateOrder';
 import OrderDetailModal from '@/components/Customer/OrderDetail/OrderDetailModal';
-import { useFetch } from '@/api/useFetch';
 import { CUSTOMER_ENDPOINTS } from '@/api/constants';
+import fetcher from '@/api/fetcher';
 
-const orderList = [
-	{
-		id: 1,
-		companyName: 'ABC Corporation',
-		representative: 'Nguyen Van A',
-		taxCode: '123456789',
-		address: '123 Nguyen Trai, District 1, HCMC',
-		session: ['Suất ăn Trưa', 'Suất ăn Tối'],
-		mainCourse: 'Cơm gà xối mỡ',
-		mealTypePrice: '30,000',
-		quantity30000: 5,
-		quantity50000: 4,
-		notes: 'Vui lòng giao trước 11:30',
-		status: ['Chờ xác nhận'],
-		headchef: 'Lê Anh Lương',
-	},
-	{
-		id: 2,
-		companyName: 'XYZ Trading',
-		representative: 'Tran Thi B',
-		taxCode: '987654321',
-		address: '456 Le Loi, District 3, HCMC',
-		session: ['Suất ăn Tối'],
-		mainCourse: 'Bò kho bánh mì',
-		mealTypePrice: '50,000',
-		quantity30000: 0,
-		quantity50000: 3,
-		notes: 'Giao hàng vào lúc 18:00',
-		status: ['Xác nhận'],
-		headchef: 'Nguyễn Đăng Khoa',
-	},
-	{
-		id: 3,
-		companyName: 'Tech Solutions Ltd',
-		representative: 'Pham Minh C',
-		taxCode: '111222333',
-		address: '789 Hai Ba Trung, District 5, HCMC',
-		session: ['Suất ăn Trưa'],
-		mainCourse: 'Phở bò',
-		mealTypePrice: '30,000',
-		quantity30000: 7,
-		quantity50000: 0,
-		notes: '',
-		status: ['Đang giao'],
-		headchef: 'Hoàng Minh Quân',
-	},
-	{
-		id: 4,
-		companyName: 'Green Earth Co.',
-		representative: 'Le Thi D',
-		taxCode: '444555666',
-		address: '1010 Pham Van Dong, Thu Duc, HCMC',
-		session: ['Suất ăn Trưa', 'Suất ăn Tối'],
-		mainCourse: 'Cơm sườn, Canh chua cá',
-		mealTypePrice: '80,000',
-		quantity30000: 4,
-		quantity50000: 3,
-		notes: 'Không dùng ống hút nhựa',
-		status: ['Đã giao thành công'],
-		headchef: 'Jony',
-	},
-	{
-		id: 5,
-		companyName: 'Urban Foods',
-		representative: 'Nguyen Van E',
-		taxCode: '333444555',
-		address: '202 Vo Thi Sau, District 3, HCMC',
-		session: ['Suất ăn Sáng'],
-		mainCourse: 'Bánh mì ốp la',
-		mealTypePrice: '50,000',
-		quantity30000: 0,
-		quantity50000: 5,
-		notes: 'Giao đúng 8:00 sáng',
-		status: ['Đã nhận hàng'],
-		headchef: 'Kenly',
-	},
-] as OrderFormValues[];
 
 const ListOrder = () => {
 	const [searchText, setSearchText] = useState('');
 	const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 	const [orderInEdit, setOrderInEdit] = useState<OrderFormValues | undefined>();
-	const [form] = Form.useForm();
-	const [orders, setOrders] = useState(orderList);
 	const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
 	const [orderDetail, setOrderDetail] = useState<OrderFormValues | undefined>(); // State cho chi tiết đơn hàng
+	const [data, setData] = useState<any>();
+	const [loading, setLoading] = useState(false);
 	const [params, setParams] = useState({
         TextSearch: "",
-        PageSize: 2,
+        PageSize: 10,
         CurrentPage: 1,
     })
 
-	const { data,  } = useFetch<any>(CUSTOMER_ENDPOINTS.LIST_ORDER, {}, {isPublic: true});
+	//const { data,  } = useFetch<any>(CUSTOMER_ENDPOINTS.LIST_ORDER_FOR_CUSTOMER, {}, {isPublic: true});
+
+	const fetchCustomers = async () => {
+		setLoading(true);
+		try {
+			const response = await fetcher(
+				`${CUSTOMER_ENDPOINTS.LIST_ORDER_FOR_CUSTOMER}?PageSize=${params.PageSize}&CurrentPage=${params.CurrentPage}`,
+				{ method: 'GET' },
+				false,
+			);
+			const result = await response.json();
+			setData(result);
+		} catch (error) {
+			console.error('Error', error);
+		} finally {
+			setLoading(false);
+		}
+	};
+	useEffect(() => {
+		fetchCustomers();
+	}, [params]);
+	
 	console.log('12', data)
+
 	const handleEditOrder = (order: OrderFormValues) => {
 		setOrderInEdit(order);
 		setIsEditModalOpen(true);
@@ -115,86 +60,120 @@ const ListOrder = () => {
 	};
 
 	// chuyển đổi trạng thái
-	const handleReceived = (id: number | undefined) => {
-		if (id !== undefined) {
-			setOrders((prevOrders) =>
-				prevOrders.map((order) => (order.id === id ? { ...order, status: ['ĐÃ NHẬN HÀNG'] } : order)),
-			);
-		}
-	};
+	// const handleReceived = (id: number | undefined) => {
+	// 	if (id !== undefined) {
+	// 		setOrders((prevOrders) =>
+	// 			prevOrders.map((order) => (order.id === id ? { ...order, status: ['ĐÃ NHẬN HÀNG'] } : order)),
+	// 		);
+	// 	}
+	// };
 
 	const handleShowDetails = (order: OrderFormValues) => {
 		setOrderDetail(order); // Đặt chi tiết đơn hàng vào state
 		setIsDetailModalOpen(true);
 	};
 
+	  
+
 	const columns = [
-		{ title: 'ID', dataIndex: 'id', key: 'id' },
-		{ title: 'Thứ / Ngày', dataIndex: 'companyName', key: 'companyName' },
-		{ title: 'Người Bếp Trưởng', dataIndex: 'headchef', key: 'headchef' },
+		{ title: 'STT', dataIndex: 'index', key: 'index' },
+		{ title: ' Ngày', dataIndex: 'orderDate', key: 'orderDate',
+			render: (orderDate: string) => {
+				const formattedDate = new Date(orderDate)
+					.toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' }); 
+				return <span>{formattedDate}</span>;
+			}
+
+		 },
+		{ title: 'Ca ăn', dataIndex: 'orderDetail', key: 'orderDetail', 
+			render: (orderDetail: any[]) => 
+				orderDetail?.map(item => (
+					<div>
+						{item.name}
+					</div>
+				)
+			)
+		},
 		{
 			title: 'Số lượng suất ăn',
-			key: 'quantity',
-			render: (record: OrderFormValues) => (
-				<span>
-					xuất 30k: {record.quantity30000 || 0} ,
-					<br />
-					xuất 50k: {record.quantity50000 || 0}
-				</span>
-			),
+			dataIndex: 'orderDetail',
+			key: 'orderDetail',
+			render: (orderDetail: any[]) =>
+				orderDetail?.map(item => (
+					<div>
+						xuất ăn: {item.price} - SL: {item.quantity}
+					</div>
+				)
+			)
+
 		},
 		{
 			title: 'Tổng giá tiền',
-			key: 'totalAmount',
-			render: (record: OrderFormValues) => (
-				<span>{(record.quantity30000 || 0) * 30000 + 50000 * (record.quantity50000 || 0)} VND</span>
-			),
+			dataIndex: 'totalPrice',
+			key: 'totalPrice',
+			render: (totalPrice: any) => `${totalPrice} đ`
+
 		},
 		{
 			title: 'Trạng Thái',
 			dataIndex: 'status',
 			key: 'status',
-			render: (status: string[]) => (
-				<span>
-					{status.map((sta) => {
-						let color = sta === 'Chờ xác nhận' ? 'green' : 'geekblue';
-						if (sta === 'Đã nhận hàng') color = 'volcano';
-						return (
-							<Tag
-								color={color}
-								key={sta}
-							>
-								{sta.toUpperCase()}
-							</Tag>
-						);
-					})}
-				</span>
-			),
+			render: (status: number) =>{
+				let color = ''
+				let text =''
+				switch (status) {
+					case 1:
+						color = 'blue'
+						text = 'Chờ xác nhận'
+						break
+					case 2:
+						color = 'green'
+						text = 'Đã xác nhận'
+						break
+					case 3:
+						color = 'orange'
+						text = 'Đang giao'
+						break
+					case 4:
+						color = 'blue'
+						text = 'Đã giao'
+						break
+					case 5:
+						color = 'blue'
+						text = 'Đã nhận hàng'
+						break
+					default:
+						color = 'gray';
+						text = 'Không xác định';	
+				}
+				return <Tag color={color}>{text}</Tag>;
+
+			}
 		},
-		{
+		{	
 			title: 'Action',
+			dataIndex: 'status',
 			key: 'action',
-			render: (text: string, record: OrderFormValues) =>
-				record.status?.includes('Chờ xác nhận') ? (
-					<Space size='middle'>
-						<Button
-							icon={<EditOutlined />}
-							onClick={() => handleEditOrder(record)}
-						/>
-						<Button
-							icon={<DeleteOutlined />}
-							danger
-						/>
-					</Space>
-				) : null,
+			render: (status: number) =>
+				{if (status === 1) return(
+							<Space size='middle'>
+								<Button
+									icon={<EditOutlined />}
+								/>
+								<Button
+									icon={<DeleteOutlined />}
+									danger
+								/>
+							</Space>
+						)}
 		},
 		{
-			title: 'Detail', // Thêm cột Detail
+			title: 'Detail', 
 			key: 'detail',
 			render: (text: string, record: OrderFormValues) => (
 				<Button
 					type='link'
-					onClick={() => handleShowDetails(record)}
+					//onClick={() => handleShowDetails(record)}
 				>
 					Detail
 				</Button>
@@ -202,45 +181,48 @@ const ListOrder = () => {
 		},
 		{
 			title: '',
+			dataIndex: 'status',
 			key: 'receivedButton',
-			render: (text: string, record: OrderFormValues) =>
-				record.status?.includes('Đã giao thành công') ? (
+			render: (status: number) =>
+				{if (status === 4) return(
 					<Button
 						type='primary'
-						onClick={() => handleReceived(record.id)}
 					>
 						Đã nhận hàng thành công
 					</Button>
-				) : null,
+				)}
 		},
 	];
-
-	const filteredOrders = orderList.filter((order) =>
-		order.companyName?.toLowerCase().includes(searchText.toLowerCase()),
-	);
 
 	return (
 		<>
 			<div className='p-4'>
 				<div className='mb-4 flex justify-between'>
 					<Button
+						href='manage_customer/order'
 						type='primary'
 						icon={<PlusOutlined />}
 						onClick={() => {}}
 					>
-						Thêm người dùng
+						Order
 					</Button>
-					<Input.Search
-						placeholder='Tìm kiếm người dùng'
-						enterButton
-						onSearch={handleSearch}
-						style={{ width: 200 }}
+					<DatePicker
+					className=''
+					// onChange={}
+					// value={}
+					format='DD/MM/YYYY'
 					/>
 				</div>
 
 				<Table<OrderFormValues>
 					columns={columns}
-					dataSource={filteredOrders}
+					dataSource={data?.object?.Order.map((item: any, index: number) => {
+						return {
+							...item,
+							index: (index + 1 ) + (params.CurrentPage -1 ) * params.PageSize
+						}
+					})}
+					loading = {loading}
 					rowKey='id'
 					pagination={false}
 					size='small'
@@ -248,7 +230,7 @@ const ListOrder = () => {
 				<Pagination
 					current={params.CurrentPage}
 					pageSize={params.PageSize}
-					total={orderList.length}
+					total={data?.object?.Total}
 					onChange={(page) =>
 						setParams((pre) => ({
 							...pre,

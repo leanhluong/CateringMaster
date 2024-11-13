@@ -156,6 +156,7 @@ import axiosInstance from '@/api/axiosInstance';
 import { ENDPOINTS } from '@/api/constants';
 import { useRouter } from 'next/navigation';
 import fetcher from '@/api/fetcher';
+import { getCookie } from 'cookies-next';
 
 const Header = ({ toggleCollapsed, collapsed }: any) => {
 	const [isModalVisible, setIsModalVisible] = useState(false);
@@ -163,6 +164,8 @@ const Header = ({ toggleCollapsed, collapsed }: any) => {
 	const [avatar, setAvatar] = useState('/images/user.jpg');
 	const [form] = Form.useForm();
 	const router = useRouter();
+	const getFullName = getCookie('fullname')?.toString() ?? '' ;
+
 
 
 	const handleMenuClick = ({ key }: any) => {
@@ -292,8 +295,8 @@ const Header = ({ toggleCollapsed, collapsed }: any) => {
 				>
 					<div className="flex items-center gap-4">
 						<span className='hidden text-right lg:block'>
-							<span className='block text-sm font-medium text-black dark:text-white'>User</span>
-							<span className='block text-xs'>Developer</span>
+							<span className='block text-sm font-medium text-black dark:text-white'>Xin chào !</span>
+							<p className='block text-xs'>{getFullName}</p>
 						</span>
 						<span>
 							<Avatar
