@@ -6,6 +6,7 @@ import { CreateOrder, OrderFormValues } from '@/components/Customer/CreateOrder'
 import OrderDetailModal from '@/components/Customer/OrderDetail/OrderDetailModal';
 import { CUSTOMER_ENDPOINTS } from '@/api/constants';
 import fetcher from '@/api/fetcher';
+import dayjs from 'dayjs';
 
 
 const ListOrder = () => {
@@ -17,9 +18,11 @@ const ListOrder = () => {
 	const [data, setData] = useState<any>();
 	const [loading, setLoading] = useState(false);
 	const [params, setParams] = useState({
-        TextSearch: "",
-        PageSize: 10,
+		PageSize: 10,
         CurrentPage: 1,
+		StartDate:"",
+		EndDate:"",
+		status: '0',
     })
 
 	//const { data,  } = useFetch<any>(CUSTOMER_ENDPOINTS.LIST_ORDER_FOR_CUSTOMER, {}, {isPublic: true});
@@ -28,7 +31,8 @@ const ListOrder = () => {
 		setLoading(true);
 		try {
 			const response = await fetcher(
-				`${CUSTOMER_ENDPOINTS.LIST_ORDER_FOR_CUSTOMER}?PageSize=${params.PageSize}&CurrentPage=${params.CurrentPage}`,
+				`${CUSTOMER_ENDPOINTS.LIST_ORDER_FOR_CUSTOMER}?PageSize=${params.PageSize}&CurrentPage=${params.CurrentPage}
+				&StartDate=${params.StartDate}&EndDate=${params.EndDate}&status=${params.status}`,
 				{ method: 'GET' },
 				false,
 			);
@@ -59,28 +63,19 @@ const ListOrder = () => {
 		setIsEditModalOpen(false);
 	};
 
-	// chuyển đổi trạng thái
-	// const handleReceived = (id: number | undefined) => {
-	// 	if (id !== undefined) {
-	// 		setOrders((prevOrders) =>
-	// 			prevOrders.map((order) => (order.id === id ? { ...order, status: ['ĐÃ NHẬN HÀNG'] } : order)),
-	// 		);
-	// 	}
-	// };
-
 	const handleShowDetails = (order: OrderFormValues) => {
 		setOrderDetail(order); // Đặt chi tiết đơn hàng vào state
 		setIsDetailModalOpen(true);
 	};
 
-	  
-
 	const columns = [
 		{ title: 'STT', dataIndex: 'index', key: 'index' },
-		{ title: ' Ngày', dataIndex: 'orderDate', key: 'orderDate',
+		{ title: ' Ngày Order', dataIndex: 'orderDate', key: 'orderDate',
 			render: (orderDate: string) => {
-				const formattedDate = new Date(orderDate)
-					.toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' }); 
+				// const formattedDate = new Date(orderDate)
+				// 	.toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' }); 
+				const formattedDate = dayjs(orderDate).format('dddd, DD/MM/YYYY');
+
 				return <span>{formattedDate}</span>;
 			}
 
@@ -197,6 +192,7 @@ const ListOrder = () => {
 	return (
 		<>
 			<div className='p-4'>
+				<h2 className='my-5 text-center text-3xl font-semibold text-primary'>Order List</h2>
 				<div className='mb-4 flex justify-between'>
 					<Button
 						href='manage_customer/order'
@@ -206,12 +202,59 @@ const ListOrder = () => {
 					>
 						Order
 					</Button>
-					<DatePicker
-					className=''
-					// onChange={}
-					// value={}
-					format='DD/MM/YYYY'
-					/>
+					<div>
+						<div className='flex items-center gap-2'>
+							<p>StartDate: </p>
+							<DatePicker
+							onChange={(date) => 
+								setParams((prev) => ({
+									...prev,
+									StartDate: date ? dayjs(date).format('YYYY-MM-DD') : '',
+								}))
+							}
+							value={params.StartDate ? dayjs(params.StartDate) : null}
+							format='DD/MM/YYYY'
+							/>
+							<p>EndDate: </p>
+							<DatePicker
+							disabledDate={(current) =>
+								current && params.StartDate ? current.isBefore(dayjs(params.StartDate), 'day') : false
+							}
+							onChange={(date) => 
+								setParams((prev) => ({
+									...prev,
+									EndDate: date ? dayjs(date).format('YYYY-MM-DD') : '',
+								}))
+							}
+							value={params.EndDate ? dayjs(params.EndDate) : null}
+							format='DD/MM/YYYY'
+							/>
+						</div>
+						<div className='mt-3 flex gap-3 items-center'>
+							<p className='text-nowrap'>Filter by status: </p>
+							<div className='w-min-'>
+								<Select 
+									value={params.status}
+									onChange={(value)=>
+										setParams((prve)=>(
+											{
+												...prve,
+												status:value
+											}
+										))
+									}
+									options={[
+										{ value: '0', label: 'Tất cả' },
+										{ value: '1', label: 'Chờ xác nhận' },
+										{ value: '2', label: 'Đã xác nhận' },
+										{ value: '3', label: 'Đang giao' },
+										{ value: '4', label: 'Đã giao' },
+										{ value: '5', label: 'Đã nhận hàng' },
+									]}
+								/>
+							</div>
+						</div>
+					</div>
 				</div>
 
 				<Table<OrderFormValues>

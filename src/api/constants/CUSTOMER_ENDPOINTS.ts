@@ -1,5 +1,8 @@
 export const LIST_MEALTYPE = '/api/MealType/ListMealType'
 export const CREATE_ORDER = '/api/Order/CreateOrder'
 export const LIST_ORDER_FOR_CUSTOMER = '/api/Order/GetListOrderForCustomer'
+export const LIST_ORDER_FOR_MANAGER = '/api/Order/GetListOrderForManager'
+export const LIST_ORDER_FOR_HEADCHEF = '/api/Order/GetListOrderForManager'
+export const LIST_ORDER_FOR_DRIVE = '/api/Order/GetListOrderForManager'
 export const LIST_CUSTOMER = '/api/Customer/ListCustomer'
 

@@ -11,6 +11,8 @@ import { Customer } from '@/types';
 import { MealType } from '@/types/MealType';
 import { useRouter } from 'next/navigation';
 import { creatOrder } from '@/api/customer/createOrder';
+import 'dayjs/locale/vi';
+dayjs.locale('vi');
 
 interface OrderInfoResponse {
 	Customer?: Customer;
@@ -27,8 +29,8 @@ export interface OrderFormValues {
 	totalAmount?: string;
 	mainCourse?: string;
 	mealTypePrice?: string;
-	quantity30000?: number;
-	quantity50000?: number;
+	quantity1?: number;
+	quantity2?: number;
 	notes?: string;
 	status?: [string];
 	headchef?: string;
@@ -40,15 +42,47 @@ interface CreateOrderProps {
 }
 
 export const CreateOrder = ({ order }: CreateOrderProps) => {
-	const [isNoonChecked, setIsNoonChecked] = useState(false);
-	const [isAfternoonChecked, setIsAfternoonChecked] = useState(false);
-	const [isEveningChecked, setIsEveningChecked] = useState(false);
+	const [islunchChecked, setIslunchChecked] = useState(false);
+	const [isafternoonChecked, setIsafternoonChecked] = useState(false);
+	const [isdinnerChecked, setIsdinnerChecked] = useState(false);
+	const [isbreakfastChecked, setIsbreakfastChecked] = useState(false);
+	const [isnightChecked, setIsnightChecked] = useState(false);
 	const [selectedDate, setSelectedDate] = useState<Dayjs | null>(dayjs(new Date()));
 	const [weekday, setWeekday] = useState<string>('');
 	const [isLoading, setIsLoading] = useState(false);
 	const router = useRouter();
 	const [messageApi, contextHolder] = message.useMessage();
 	const [note, setNote] = useState('');
+	const [totals, setTotals] = useState({
+		breakfast: 0,
+		lunch: 0,
+		afternoon: 0,
+		dinner: 0,
+		night: 0,
+	});
+
+	const [values, setValues] = useState({
+		breakfast: {
+			quantity1: 0,
+			quantity2: 0,
+		},
+		lunch: {
+			quantity1: 0,
+			quantity2: 0,
+		},
+		afternoon: {
+			quantity1: 0,
+			quantity2: 0,
+		},
+		dinner: {
+			quantity1: 0,
+			quantity2: 0,
+		},
+		night: {
+			quantity1: 0,
+			quantity2: 0,
+		},
+	});
 
 	const { data } = useFetch<OrderInfoResponse>(
 		`${PUBLIC_ENDPOINTS.GET_ORDERINFOR}?OrderDate=${selectedDate ?? dayjs(new Date()).format('YYYY-MM-DD')}`,
@@ -56,9 +90,11 @@ export const CreateOrder = ({ order }: CreateOrderProps) => {
 		{
 			onSucces: (data) => {
 				const existedMealTypeNames = data.Meal?.map((item) => item.mealTypeName) ?? [];
-				setIsNoonChecked(existedMealTypeNames?.includes('Suất ăn trưa (chính)'));
-				setIsAfternoonChecked(existedMealTypeNames?.includes('chiều'));
-				setIsEveningChecked(existedMealTypeNames?.includes('Suất ăn phụ ca chiều'));
+				setIsbreakfastChecked(existedMealTypeNames?.includes('Suất ăn sáng'));
+				setIslunchChecked(existedMealTypeNames?.includes('Suất ăn trưa (chính)'));
+				setIsafternoonChecked(existedMealTypeNames?.includes('Suất ăn phụ ca chiều'));
+				setIsdinnerChecked(existedMealTypeNames?.includes('Suất ăn chính ca đêm'));
+				setIsnightChecked(existedMealTypeNames?.includes('Suất ăn phụ ca đêm'));
 			},
 		},
 	);
@@ -66,42 +102,25 @@ export const CreateOrder = ({ order }: CreateOrderProps) => {
 	console.log(data);
 	//const username = JSON.parse(getCookie(USERNAME)?.toString() ?? '') ;
 
-	const [totals, setTotals] = useState({
-		noon: 0,
-		afternoon: 0,
-		evening: 0,
-	});
-
-	const [values, setValues] = useState({
-		noon: {
-			quantity30000: 0,
-			quantity50000: 0,
-		},
-		afternoon: {
-			quantity30000: 0,
-			quantity50000: 0,
-		},
-		evening: {
-			quantity30000: 0,
-			quantity50000: 0,
-		},
-	});
-
 	const updateTotal = ({
-		isAfternoonChecked,
-		isEveningChecked,
-		isNoonChecked,
+		isbreakfastChecked,
+		isafternoonChecked,
+		isdinnerChecked,
+		islunchChecked,
+		isnightChecked,
 	}: {
-		isNoonChecked?: boolean;
-		isAfternoonChecked?: boolean;
-		isEveningChecked?: boolean;
+		isbreakfastChecked?: boolean
+		islunchChecked?: boolean;
+		isafternoonChecked?: boolean;
+		isdinnerChecked?: boolean;
+		isnightChecked?: boolean;
 	}) => {
 		setTotals({
-			noon: isNoonChecked ? values.noon.quantity30000 * 30000 + values.noon.quantity50000 * 50000 : 0,
-			afternoon: isAfternoonChecked
-				? values.afternoon.quantity30000 * 30000 + values.afternoon.quantity50000 * 50000
-				: 0,
-			evening: isEveningChecked ? values.evening.quantity30000 * 30000 + values.evening.quantity50000 * 50000 : 0,
+			breakfast: islunchChecked ? values.breakfast.quantity1 * 30000 + values.lunch.quantity2 * 50000 : 0,
+			lunch: islunchChecked ? values.lunch.quantity1 * 30000 + values.lunch.quantity2 * 50000 : 0,
+			afternoon: isafternoonChecked? values.afternoon.quantity1 * 30000 + values.afternoon.quantity2 * 50000: 0,
+			dinner: isdinnerChecked ? values.dinner.quantity1 * 30000 + values.dinner.quantity2 * 50000 : 0,
+			night: isdinnerChecked ? values.night.quantity1 * 30000 + values.dinner.quantity2 * 50000 : 0,
 		});
 	};
 
@@ -111,7 +130,6 @@ export const CreateOrder = ({ order }: CreateOrderProps) => {
 			// const meals = data?.object.Meal?.map((item) => {
 			// 	return { mealID: 'string', menuID: 'string', menuPriceID: 'string', quantity: 0 };
 			// });
-
 			const payload = {
 				customerId: data?.object.Customer?.customerID,
 				orderdate: selectedDate,
@@ -121,19 +139,13 @@ export const CreateOrder = ({ order }: CreateOrderProps) => {
 					mealID: data?.object.Meal?.[0].mealID, 
 					menuID: data?.object.Customer?.menuID,
 					menuPriceID: data?.object.Meal?.[0].mealPrice?.[1].mealPriceID,
-					quantity: values.afternoon.quantity30000 + values.afternoon.quantity50000
+					quantity: values.afternoon.quantity1 + values.afternoon.quantity2
 				},
 				{
 					mealID: data?.object.Meal?.[0].mealID, // check xem có được k 
 					menuID: data?.object.Customer?.menuID,
 					menuPriceID: data?.object.Meal?.[0].mealPrice?.[1].mealPriceID,
-					quantity: values.afternoon.quantity30000 + values.afternoon.quantity50000
-				},
-				{
-					mealID: data?.object.Meal?.[0].mealID, // check xem có được k 
-					menuID: data?.object.Customer?.menuID,
-					menuPriceID: data?.object.Meal?.[0].mealPrice?.[1].mealPriceID,
-					quantity: values.afternoon.quantity30000 + values.afternoon.quantity50000
+					quantity: values.afternoon.quantity1 + values.afternoon.quantity2
 				}
 				]
 			};
@@ -209,7 +221,6 @@ export const CreateOrder = ({ order }: CreateOrderProps) => {
 					format='DD/MM/YYYY'
 				/>
 			</div>
-
 			<div className='rounded-lg border p-4 shadow-md'>
 				<div className='mb-3 flex items-center justify-between border-b pb-3 font-semibold'>
 					<p className='flex-1 text-center'>Ca ăn</p>
@@ -221,12 +232,12 @@ export const CreateOrder = ({ order }: CreateOrderProps) => {
 					<div className='flex-1 text-center'>
 						<Checkbox
 							onChange={(e) => {
-								setIsNoonChecked(e.target.checked);
-								updateTotal({ isAfternoonChecked, isEveningChecked, isNoonChecked: e.target.checked });
+								setIsbreakfastChecked(e.target.checked);
+								updateTotal({ isafternoonChecked, isdinnerChecked, islunchChecked });
 							}}
-							checked={isNoonChecked}
+							checked={isbreakfastChecked}
 						>
-							Suất ăn trưa
+							Suất ăn sáng	
 						</Checkbox>
 					</div>
 					<div className='flex-1 text-center'>
@@ -240,10 +251,10 @@ export const CreateOrder = ({ order }: CreateOrderProps) => {
 							<div className='ml-2 w-20'>
 								<InputNumber
 									min={0}
-									value={values.noon.quantity30000}
+									value={values.breakfast.quantity1}
 									onChange={(value) => {
-										setValues((prev) => ({ ...prev, noon: { ...prev.noon, quantity30000: value ?? 0 } }));
-										updateTotal({ isAfternoonChecked, isEveningChecked, isNoonChecked });
+										setValues((prev) => ({ ...prev, breakfast: { ...prev.breakfast, quantity1: value ?? 0 } }));
+										updateTotal({ isafternoonChecked, isdinnerChecked, isbreakfastChecked });
 									}}
 									placeholder='Số lượng'
 								/>
@@ -254,28 +265,77 @@ export const CreateOrder = ({ order }: CreateOrderProps) => {
 							<div className='ml-2 w-20'>
 								<InputNumber
 									min={0}
-									value={values.noon.quantity50000}
+									value={values.breakfast.quantity2}
 									onChange={(value) => {
-										setValues((prev) => ({ ...prev, noon: { ...prev.noon, quantity50000: value ?? 0 } }));
-										updateTotal({ isAfternoonChecked, isEveningChecked, isNoonChecked });
+										setValues((prev) => ({ ...prev, breakfast: { ...prev.breakfast, quantity2: value ?? 0 } }));
+										updateTotal({ isafternoonChecked, isdinnerChecked, islunchChecked });
 									}}
 									placeholder='Số lượng'
 								/>
 							</div>
 						</div>
 					</div>
-					<div className='mr-5 flex-1 text-right font-semibold text-gray-700'>{totals.noon} VND</div>
+					<div className='mr-5 flex-1 text-right font-semibold text-gray-700'>{totals.lunch} VND</div>
 				</div>
 				<div className='mb-3 flex items-center justify-between border-b pb-3'>
 					<div className='flex-1 text-center'>
 						<Checkbox
 							onChange={(e) => {
-								setIsAfternoonChecked(e.target.checked);
-								updateTotal({ isAfternoonChecked: e.target.checked, isEveningChecked, isNoonChecked });
+								setIslunchChecked(e.target.checked);
+								updateTotal({ isafternoonChecked, isdinnerChecked, islunchChecked, });
 							}}
-							checked={isAfternoonChecked}
+							checked={islunchChecked}
 						>
-							Suất ăn chiều
+							Suất ăn trưa (chính)
+						</Checkbox>
+					</div>
+					<div className='flex-1 text-center'>
+						{data?.object.Customer?.foodList.map((item) => {
+							return <p>{item}</p>;
+						})}
+					</div>
+					<div className='flex flex-1 flex-col items-center gap-2'>
+						<div className='flex items-center'>
+							<p>Suất 30k</p>
+							<div className='ml-2 w-20'>
+								<InputNumber
+									min={0}
+									value={values.lunch.quantity1}
+									onChange={(value) => {
+										setValues((prev) => ({ ...prev, lunch: { ...prev.lunch, quantity1: value ?? 0 } }));
+										updateTotal({ isafternoonChecked, isdinnerChecked, islunchChecked });
+									}}
+									placeholder='Số lượng'
+								/>
+							</div>
+						</div>
+						<div className='flex items-center'>
+							<p>Suất 50k</p>
+							<div className='ml-2 w-20'>
+								<InputNumber
+									min={0}
+									value={values.lunch.quantity2}
+									onChange={(value) => {
+										setValues((prev) => ({ ...prev, lunch: { ...prev.lunch, quantity2: value ?? 0 } }));
+										updateTotal({ isafternoonChecked, isdinnerChecked, islunchChecked });
+									}}
+									placeholder='Số lượng'
+								/>
+							</div>
+						</div>
+					</div>
+					<div className='mr-5 flex-1 text-right font-semibold text-gray-700'>{totals.lunch} VND</div>
+				</div>
+				<div className='mb-3 flex items-center justify-between border-b pb-3'>
+					<div className='flex-1 text-center'>
+						<Checkbox
+							onChange={(e) => {
+								setIsafternoonChecked(e.target.checked);
+								updateTotal({ isafternoonChecked, isdinnerChecked, islunchChecked });
+							}}
+							checked={isafternoonChecked}
+						>
+							Suất ăn phụ ca chiều
 						</Checkbox>
 					</div>
 					<div className='flex-1 text-center'>
@@ -288,13 +348,13 @@ export const CreateOrder = ({ order }: CreateOrderProps) => {
 							<div className='ml-2 w-20'>
 								<InputNumber
 									min={0}
-									value={values.afternoon.quantity30000}
+									value={values.afternoon.quantity1}
 									onChange={(value) => {
 										setTotals((prev) => ({
 											...prev,
-											afternoon: values.afternoon.quantity50000 * 50000 + (value ?? 0) * 30000,
+											afternoon: values.afternoon.quantity2 * 50000 + (value ?? 0) * 30000,
 										}));
-										setValues((prev) => ({ ...prev, afternoon: { ...prev.afternoon, quantity30000: value ?? 0 } }));
+										setValues((prev) => ({ ...prev, afternoon: { ...prev.afternoon, quantity1: value ?? 0 } }));
 									}}
 									placeholder='Số lượng'
 								/>
@@ -305,13 +365,13 @@ export const CreateOrder = ({ order }: CreateOrderProps) => {
 							<div className='ml-2 w-20'>
 								<InputNumber
 									min={0}
-									value={values.afternoon.quantity50000}
+									value={values.afternoon.quantity2}
 									onChange={(value) => {
 										setTotals((prev) => ({
 											...prev,
-											afternoon: values.afternoon.quantity30000 * 30000 + (value ?? 0) * 50000,
+											afternoon: values.afternoon.quantity1 * 30000 + (value ?? 0) * 50000,
 										}));
-										setValues((prev) => ({ ...prev, afternoon: { ...prev.afternoon, quantity50000: value ?? 0 } }));
+										setValues((prev) => ({ ...prev, afternoon: { ...prev.afternoon, quantity2: value ?? 0 } }));
 									}}
 									placeholder='Số lượng'
 								/>
@@ -324,12 +384,12 @@ export const CreateOrder = ({ order }: CreateOrderProps) => {
 					<div className='flex-1 text-center'>
 						<Checkbox
 							onChange={(e) => {
-								setIsEveningChecked(e.target.checked);
-								updateTotal({ isAfternoonChecked, isEveningChecked: e.target.checked, isNoonChecked });
+								setIsdinnerChecked(e.target.checked);
+								updateTotal({ isafternoonChecked, isdinnerChecked, islunchChecked });
 							}}
-							checked={isEveningChecked}
+							checked={isdinnerChecked}
 						>
-							Suất ăn Tối
+							Suất ăn chính ca đêm
 						</Checkbox>
 					</div>
 					<div className='flex-1 text-center'>
@@ -342,13 +402,13 @@ export const CreateOrder = ({ order }: CreateOrderProps) => {
 							<div className='ml-2 w-20'>
 								<InputNumber
 									min={0}
-									value={values.evening.quantity30000}
+									value={values.dinner.quantity1}
 									onChange={(value) => {
 										setTotals((prev) => ({
 											...prev,
-											evening: values.evening.quantity50000 * 50000 + (value ?? 0) * 30000,
+											dinner: values.dinner.quantity2 * 50000 + (value ?? 0) * 30000,
 										}));
-										setValues((prev) => ({ ...prev, evening: { ...prev.evening, quantity30000: value ?? 0 } }));
+										setValues((prev) => ({ ...prev, dinner: { ...prev.dinner, quantity1: value ?? 0 } }));
 									}}
 									placeholder='Số lượng'
 								/>
@@ -359,26 +419,81 @@ export const CreateOrder = ({ order }: CreateOrderProps) => {
 							<div className='ml-2 w-20'>
 								<InputNumber
 									min={0}
-									value={values.evening.quantity50000}
+									value={values.dinner.quantity2}
 									onChange={(value) => {
 										setTotals((prev) => ({
 											...prev,
-											evening: values.evening.quantity30000 * 30000 + (value ?? 0) * 50000,
+											dinner: values.dinner.quantity1 * 30000 + (value ?? 0) * 50000,
 										}));
-										setValues((prev) => ({ ...prev, evening: { ...prev.evening, quantity50000: value ?? 0 } }));
+										setValues((prev) => ({ ...prev, dinner: { ...prev.dinner, quantity2: value ?? 0 } }));
 									}}
 									placeholder='Số lượng'
 								/>
 							</div>
 						</div>
 					</div>
-					<div className='mr-5 flex-1 text-right font-semibold text-gray-700'>{totals.evening} VND</div>
+					<div className='mr-5 flex-1 text-right font-semibold text-gray-700'>{totals.dinner} VND</div>
 				</div>
+				<div className='mb-3 flex items-center justify-between'>
+					<div className='flex-1 text-center'>
+						<Checkbox
+							onChange={(e) => {
+								setIsnightChecked(e.target.checked);
+								updateTotal({ isafternoonChecked, isdinnerChecked, islunchChecked });
+							}}
+							checked={isdinnerChecked}
+						>
+							Suất ăn phụ ca đêm
+						</Checkbox>
+					</div>
+					<div className='flex-1 text-center'>
+						<p>món 1</p>
+						<p>món 2</p>
+					</div>
+					<div className='flex flex-1 flex-col items-center gap-2'>
+						<div className='flex items-center'>
+							<p>Suất 30k</p>
+							<div className='ml-2 w-20'>
+								<InputNumber
+									min={0}
+									value={values.night.quantity1}
+									onChange={(value) => {
+										setTotals((prev) => ({
+											...prev,
+											night: values.night.quantity2 * 50000 + (value ?? 0) * 30000,
+										}));
+										setValues((prev) => ({ ...prev, night: { ...prev.night, quantity1: value ?? 0 } }));
+									}}
+									placeholder='Số lượng'
+								/>
+							</div>
+						</div>
+						<div className='flex items-center'>
+							<p>Suất 50k</p>
+							<div className='ml-2 w-20'>
+								<InputNumber
+									min={0}
+									value={values.night.quantity2}
+									onChange={(value) => {
+										setTotals((prev) => ({
+											...prev,
+											night: values.night.quantity1 * 30000 + (value ?? 0) * 50000,
+										}));
+										setValues((prev) => ({ ...prev, night: { ...prev.night, quantity2: value ?? 0 } }));
+									}}
+									placeholder='Số lượng'
+								/>
+							</div>
+						</div>
+					</div>
+					<div className='mr-5 flex-1 text-right font-semibold text-gray-700'>{totals.night} VND</div>
+				</div>
+
 
 				<div className='mt-4 flex items-center justify-between border-t pt-3'>
 					<p className='flex-1 font-medium text-gray-700'>Tổng tiền:</p>
 					<div className='flex-1 text-right font-semibold text-gray-700'>
-						{totals.noon + totals.afternoon + totals.evening} VND
+						{totals.breakfast + totals.lunch + totals.afternoon + totals.dinner + totals.night } VND
 					</div>
 				</div>
 			</div>

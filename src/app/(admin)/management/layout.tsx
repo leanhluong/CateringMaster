@@ -13,10 +13,12 @@ const AdminLayout = ({ children }: { children: ReactNode }) => {
 	};
 	return (
 		<div>
+			<div className='z-50'>
 			<Header
 				collapsed={collapsed}
 				toggleCollapsed={toggleCollapsed}
 			/>
+			</div>
 			<Sidebar collapsed={collapsed} />
 			<main>
 				<div className={clsx('', collapsed ? 'ml-20' : 'ml-64')}>{children}</div>
