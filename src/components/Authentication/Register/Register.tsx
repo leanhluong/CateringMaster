@@ -2,7 +2,6 @@
 
 import { Button, Form, FormProps, Input, message } from 'antd';
 import Image from 'next/image';
-import styles from './styles.module.scss';
 import Link from 'next/link';
 import { useState } from 'react';
 import { register } from '@/api/authentication/register';
@@ -34,19 +33,18 @@ export const Register = () => {
                 phoneNumber: values.phoneNumber,
                 email: values.email,
             };
-
             const responseData = await register(payload);
-            console.log(responseData);
-
-            // Hiển thị thông báo thành công và chuyển hướng về trang login
-			messageApi.success("Registration successful! Redirecting to login...");
-				
-			// Redirect to home after a delay
-			setTimeout(() => {
-				router.push('/login');
-			}, 1500);
+            if(responseData?.isOk){
+                console.log(responseData);
+                messageApi.success("Đăng ký thành công! Đang chuyển hướng đến trang đăng nhập...");				
+                setTimeout(() => {
+                    router.push('/login');
+                }, 1500);
+            }else {
+                messageApi.error(responseData?.object || "Đăng ký thất bại. Vui lòng thử lại.");
+            }     
         } catch (error) {
-            messageApi.error("Registration failed. Please try again.");
+            messageApi.error("Đăng ký thất bại. Vui lòng thử lại.");
         } finally {
             setIsLoading(false);
         }
@@ -74,7 +72,7 @@ export const Register = () => {
                 name='basic'
                 onFinish={onFinish}
                 onFinishFailed={onFinishFailed}
-                className={`${styles['login-wrapper']} w-[400px]`}
+                className= 'w-[400px]'
             >
                 <Form.Item<FormValues>
                     name='username'

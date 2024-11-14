@@ -48,7 +48,7 @@ const columns = [
 ];
 
 const CustomerHome: React.FC = () => {
-  const { data,  } = useFetch<MealType[]>(PUBLIC_ENDPOINTS.LIST_MEALTYPE, {}, {isPublic: true});
+  const { data,  } = useFetch<MealType[]>(PUBLIC_ENDPOINTS.LIST_MEALTYPE, {}, {isPublic: false});
 
   return (
     <div className="p-6 bg-gray-100 min-h-screen">

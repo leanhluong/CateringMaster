@@ -19,7 +19,7 @@ const listMenu = [
         key: '1',
         icon: <HomeOutlined />,
         url: "/manage_customer/home",
-        label: <Link href="/manage_customer/home">Introduction</Link>,
+        label: <Link href="/manage_customer/home">Trang chủ</Link>,
     },
     {
         key: '2',
@@ -49,31 +49,31 @@ const listMenu = [
         key: '6',
         icon: <MessageOutlined />,
         url: "/manage_customer/messenger",
-        label: <Link href="/manage_customer/messenger">Messeges</Link>,
+        label: <Link href="/manage_customer/messenger">Tin nhắn</Link>,
     },
     {
         key: '7',
         icon: <UserOutlined />,
         url: "#",
-        label: <Link href="#">Profile</Link>,
+        label: <Link href="#">Thông tin cá nhân</Link>,
     },
     {
         key: '8',
         icon: <SolutionOutlined />,
         url: "#",
-        label: <Link href="#">Report</Link>,
-    },
-    {
-        key: '8',
-        icon: <SettingOutlined />,
-        url: "#",
-        label: <Link href="#">Setting</Link>,
+        label: <Link href="#">Báo cáo</Link>,
     },
     {
         key: '9',
+        icon: <SettingOutlined />,
+        url: "#",
+        label: <Link href="#">Cài đặt</Link>,
+    },
+    {
+        key: '10',
         icon: <LogoutOutlined />,
         url: "#",
-        label: <Link href="#">Logout</Link>,
+        label: <Link href="#">Đăng xuất</Link>,
     },
 
 ];

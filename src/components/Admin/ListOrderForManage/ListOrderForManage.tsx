@@ -1,6 +1,6 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { Table, Input, Button, Space, Select, Form, Tag, Modal, Pagination, Divider, DatePicker } from 'antd';
+import { Table, Input, Button, Space, Select, Form, Tag, Modal, Pagination, Divider, DatePicker, Popconfirm } from 'antd';
 import { EditOutlined, DeleteOutlined, PlusOutlined } from '@ant-design/icons';
 import { CreateOrder, OrderFormValues } from '@/components/Customer/CreateOrder';
 import OrderDetailModal from '@/components/Customer/OrderDetail/OrderDetailModal';
@@ -18,6 +18,7 @@ const ListOrderForManager = () => {
 	const [data, setData] = useState<any>();
 	const [loading, setLoading] = useState(false);
 	const [params, setParams] = useState({
+		TextSearch:'',
         PageSize: 10,
         CurrentPage: 1,
 		StartDate:"",
@@ -29,7 +30,8 @@ const ListOrderForManager = () => {
 		setLoading(true);
 		try {
 			const response = await fetcher(
-				`${CUSTOMER_ENDPOINTS.LIST_ORDER_FOR_MANAGER}?PageSize=${params.PageSize}&CurrentPage=${params.CurrentPage}&status=`,
+				`${CUSTOMER_ENDPOINTS.LIST_ORDER_FOR_MANAGER}?TextSearch=${params.TextSearch}&PageSize=${params.PageSize}&CurrentPage=${params.CurrentPage}
+				&StartDate=${params.StartDate}&EndDate=${params.EndDate}&status=${params.status}`,
 				{ method: 'GET' },
 				false,
 			);
@@ -144,15 +146,22 @@ const ListOrderForManager = () => {
 			dataIndex: 'status',
 			key: 'action',
 			render: (status: number) =>
-				{if (status === 2) return(
+				{if (status === 1) return(
 						<Space size='middle'>
 							<Button
 								icon={<EditOutlined />}
 							/>
-							<Button
-								icon={<DeleteOutlined />}
-								danger
-							/>
+							<Popconfirm
+								title="Xóa khách hàng"
+								description="Bạn có chắc chắn muốn xóa khách hàng này"
+								onConfirm={() => {
+									//deleteCustomer(record.customerId);
+								}}
+								okText="Yes"
+								cancelText="No"
+							>
+								<Button icon={<DeleteOutlined />} danger />
+							</Popconfirm>
 						</Space>
 					)}
 		},
@@ -187,7 +196,7 @@ const ListOrderForManager = () => {
 		<>
 			<div className='p-4 z-0'>
 			<h2 className='my-5 text-center text-3xl font-semibold text-primary'>Order List</h2>
-				<div className='mb-4 flex justify-between'>
+			<div className='mb-4 flex justify-between'>
 					<Button
 						href='manage_customer/order'
 						type='primary'
@@ -196,30 +205,72 @@ const ListOrderForManager = () => {
 					>
 						Order
 					</Button>
-					
 					<div>
 						<div className='flex items-center gap-2'>
 							<p>StartDate: </p>
 							<DatePicker
-							className=''
-							// onChange={}
-							// value={}
+							onChange={(date) => 
+								setParams((prev) => ({
+									...prev,
+									StartDate: date ? dayjs(date).format('YYYY-MM-DD') : '',
+								}))
+							}
+							value={params.StartDate ? dayjs(params.StartDate) : null}
 							format='DD/MM/YYYY'
 							/>
 							<p>EndDate: </p>
 							<DatePicker
-							className=''
-							// onChange={}
-							// value={}
+							disabledDate={(current) =>
+								current && params.StartDate ? current.isBefore(dayjs(params.StartDate), 'day') : false
+							}
+							onChange={(date) => 
+								setParams((prev) => ({
+									...prev,
+									EndDate: date ? dayjs(date).format('YYYY-MM-DD') : '',
+								}))
+							}
+							value={params.EndDate ? dayjs(params.EndDate) : null}
 							format='DD/MM/YYYY'
 							/>
 						</div>
-						<div className='mt-3 flex gap-10'>
+						<div className='mt-3 flex gap-3 items-center'>
 							<p className='text-nowrap'>Filter by status: </p>
-							<div className='w-50'>
-								<Select value={data?.object}/>
+							<div className='w-min-'>
+								<Select 
+									style={{ width: 100 }}
+									value={params.status}
+									onChange={(value)=>
+										setParams((prve)=>(
+											{
+												...prve,
+												status:value
+											}
+										))
+									}
+									options={[
+										{ value: '0', label: 'Tất cả' },
+										{ value: '1', label: 'Chờ xác nhận' },
+										{ value: '2', label: 'Đã xác nhận' },
+										{ value: '3', label: 'Đang giao' },
+										{ value: '4', label: 'Đã giao' },
+										{ value: '5', label: 'Đã nhận hàng' },
+									]}
+								/>
 							</div>
-						</div>
+							<div>
+								<Input.Search
+									placeholder="Tìm kiếm "
+									enterButton
+									onChange={(value) => {
+										setParams(pre => ({
+											...pre,
+											TextSearch: value.target.value
+										}))
+									}}
+									style={{ width: 200 }}
+								/>
+							</div>							
+						</div>						
 					</div>
 				</div>
 

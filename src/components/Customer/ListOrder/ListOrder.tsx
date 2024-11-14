@@ -1,6 +1,6 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { Table, Input, Button, Space, Select, Form, Tag, Modal, Pagination, Divider, DatePicker } from 'antd';
+import { Table, Input, Button, Space, Select, Form, Tag, Modal, Pagination, Divider, DatePicker, Popconfirm } from 'antd';
 import { EditOutlined, DeleteOutlined, PlusOutlined } from '@ant-design/icons';
 import { CreateOrder, OrderFormValues } from '@/components/Customer/CreateOrder';
 import OrderDetailModal from '@/components/Customer/OrderDetail/OrderDetailModal';
@@ -155,10 +155,17 @@ const ListOrder = () => {
 								<Button
 									icon={<EditOutlined />}
 								/>
-								<Button
-									icon={<DeleteOutlined />}
-									danger
-								/>
+								<Popconfirm
+									title="Xóa khách hàng"
+									description="Bạn có chắc chắn muốn xóa khách hàng này"
+									onConfirm={() => {
+									    //deleteCustomer(record.customerId);
+									}}
+									okText="Yes"
+									cancelText="No"
+								>
+									<Button icon={<DeleteOutlined />} danger />
+								</Popconfirm>
 							</Space>
 						)}
 		},
@@ -234,6 +241,7 @@ const ListOrder = () => {
 							<p className='text-nowrap'>Filter by status: </p>
 							<div className='w-min-'>
 								<Select 
+									style={{ width: 100 }}
 									value={params.status}
 									onChange={(value)=>
 										setParams((prve)=>(
@@ -253,7 +261,20 @@ const ListOrder = () => {
 									]}
 								/>
 							</div>
-						</div>
+							<div>
+								<Input.Search
+									placeholder="Tìm kiếm "
+									enterButton
+									onChange={(value) => {
+										setParams(pre => ({
+											...pre,
+											TextSearch: value.target.value
+										}))
+									}}
+									style={{ width: 200 }}
+								/>
+							</div>							
+						</div>						
 					</div>
 				</div>
 
@@ -266,7 +287,7 @@ const ListOrder = () => {
 						}
 					})}
 					loading = {loading}
-					rowKey='id'
+					rowKey={data?.object?.Order?.orderDate}
 					pagination={false}
 					size='small'
 				/>

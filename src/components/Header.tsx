@@ -260,7 +260,7 @@ const Header = ({ toggleCollapsed, collapsed }: any) => {
 	};
 
 	return (
-		<header className='sticky top-0 flex items-center justify-between bg-white px-8 py-4 shadow-md'>
+		<header className='z-50 sticky top-0 flex items-center justify-between bg-white px-8 py-4 shadow-md'>
 			<div className='flex items-center gap-6'>
 				<div className='flex items-center gap-4'>
 					<span className='h-12 w-12 rounded-full'>
@@ -294,17 +294,17 @@ const Header = ({ toggleCollapsed, collapsed }: any) => {
 					trigger={['click']}
 				>
 					<div className="flex items-center gap-4">
-						<span className='hidden text-right lg:block'>
-							<span className='block text-sm font-medium text-black dark:text-white'>Xin chào !</span>
+						<div className='hidden text-right lg:block'>
+							<p className='block text-sm font-medium text-black dark:text-white'>Xin chào !</p>
 							<p className='block text-xs'>{getFullName}</p>
-						</span>
-						<span>
+						</div>
+						<div>
 							<Avatar
 								size='large'
 								src={avatar}
 								className='cursor-pointer'
 							/>
-						</span>
+						</div>
 					</div>
 				</Dropdown>
 			</div>

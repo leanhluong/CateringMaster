@@ -52,13 +52,14 @@ export const LoginForm = () => {
 				}				
 				else setTimeout(() => {
 					router.push('/manage_customer/home');
-					}, 1500);
-					
-			}
+					}, 1500);					
+			}else {
+				messageApi.error(responseData?.object || "Đăng nhập thất bại. Vui lòng thử lại ...");
+			  }
 
 		} catch (error) {
 			console.log('ERROR: ', error);
-			messageApi.error("Login failed. Please try again.");
+			messageApi.error("Nhập sai kiểu email")
 		} finally {
 			setIsLoading(false);
 		}
@@ -86,10 +87,11 @@ export const LoginForm = () => {
 				onFinish={onFinish}
 				onFinishFailed={onFinishFailed}
 				className={`${styles['login-wrapper']} w-[400px]`}
+				//className= 'w-[400px]col-start-9 col-span-8 text-nowrap'
 			>
 				<Form.Item<FormValues>
 					name='email'
-					rules={[{ required: true, message: 'Please input your username!' }]}
+					rules={[{ required: true, message: 'Please input your Email!' }]}
 					className='dasdas123 w-full'
 				>
 					<Input
