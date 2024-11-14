@@ -49,6 +49,7 @@ export const CreateOrder = ({ order }: CreateOrderProps) => {
 	const [note, setNote] = useState('');
 	const [quantities, setQuantities] = useState<{ [key: string]: number }>({});
 	const [totalAmounts, setTotalAmounts] = useState<{ [key: string]: number }>({});
+	const [orderTotal, setOrderTotal] = useState<number>(0);
 
 	const fetchData = async () =>{
 		try {
@@ -114,9 +115,22 @@ export const CreateOrder = ({ order }: CreateOrderProps) => {
 		setWeekday(date ? date.format('dddd, DD/MM/YYYY') : '');
 	};
 	
+	const handleQuantityChange = (mealID: string, priceID: string, price: number, value: number) => {
+		const key = `${mealID}-${priceID}`;
+		const updatedQuantities = { ...quantities, [key]: value };
+		setQuantities(updatedQuantities);
 
+		// Tính tiền cho từng loại meal dựa trên giá và số lượng
+		const totalAmountForMeal = price * value;	
+		// Cập nhật tổng tiền cho từng meal
+		const updatedTotalAmounts = { ...totalAmounts, [key]: totalAmountForMeal };	
+		// Tính tổng tiền của toàn bộ order
+		const newOrderTotal = Object.values(updatedTotalAmounts).reduce((sum, amount) => sum + amount, 0);
+		setTotalAmounts(updatedTotalAmounts);
+		setOrderTotal(newOrderTotal);
 
-
+	};
+	
 	return (
 		<div className='container mx-auto mt-8 rounded-lg bg-white p-8 shadow-lg'>
 			<h2 className='mb-10 text-center text-3xl font-semibold text-primary'>Order Form</h2>
@@ -168,8 +182,8 @@ export const CreateOrder = ({ order }: CreateOrderProps) => {
 			</div>
 			<div className='rounded-lg border p-4 shadow-md'>
 				<div className='mb-3 flex items-center justify-between border-b pb-3 font-semibold'>
-					<p className='flex-1 text-center'>Ca ăn</p>
-					<p className='flex-1 text-center'>{weekday || 'Chọn ngày'}</p>
+					<p className='flex-1 text-center ml-14'>Ca ăn</p>
+					<p className='flex-1 text-center '>{weekday || dayjs(new Date()).format('dddd, DD/MM/YYYY').toString()}</p>
 					<p className='flex-1 text-center'>Loại Suất ăn và số lượng</p>
 					<p className='flex-1 text-center'>Tổng tiền</p>
 				</div>
@@ -181,21 +195,10 @@ export const CreateOrder = ({ order }: CreateOrderProps) => {
 									{meal.mealTypeName}	
 								</Checkbox>
 							</div>
-							<div className='flex-1 text-center'>
+							<div className='flex-1 text-center '>
 								<p>{meal.timeBegin} - {meal.timeEnd} </p>
 							</div>
 							<div >
-								{/* {meal?.mealPrice?.map((al: any) =>{
-									return 	<div className='flex items-center m-2'>
-															<p> Xuất {al.price}:</p>
-															<div className='ml-2 w-20'>
-																<InputNumber
-																	min={0}
-																	placeholder='Số lượng'
-																/>
-															</div>
-													</div>									
-								})} */}
 								{meal?.mealPrice?.map((al: any, index: number) => (
 									<div className='flex items-center m-2' key={al.mealPriceID}>
 										<p>Xuất {al.price}:</p>
@@ -204,26 +207,39 @@ export const CreateOrder = ({ order }: CreateOrderProps) => {
 												min={0}
 												placeholder='Số lượng'
 												value={quantities[`${meal.mealID}-${al.mealPriceID}`] || 0}
+												// onChange={(value) =>
+												// 	setQuantities((prev) => ({
+												// 		...prev,
+												// 		[`${meal.mealID}-${al.mealPriceID}`]: value || 0,
+												// 	}))
+												// }
 												onChange={(value) =>
-													setQuantities((prev) => ({
-														...prev,
-														[`${meal.mealID}-${al.mealPriceID}`]: value || 0,
-													}))
+													handleQuantityChange(meal.mealID, al.mealPriceID, al.price, value || 0)
 												}
 											/>
 										</div>
 									</div>
 								))}
 							</div>
-							<div className='mr-5 flex-1 text-right font-semibold text-gray-700'> VND</div>
+							<div className='mr-5 flex-1 text-right font-semibold text-gray-700'>
+								{/* {Object.keys(totalAmounts).length > 0
+								? `${totalAmounts[`${meal.mealID}-${meal.mealPrice[0]?.mealPriceID}`] || 0} VND`
+								: '0 VND'} */}
+								{meal?.mealPrice?.reduce((sum: number, al: any) => {
+									const key = `${meal.mealID}-${al.mealPriceID}`;
+									return sum + (quantities[key] || 0) * al.price;
+								}, 0)} VND
+							</div>
 						</div>
 					</div>					
-				})}				
+				})}
+				<div className='mt-6 text-right font-semibold text-xl'>
+					{orderTotal.toLocaleString()} VND
+				</div>				
 			</div>
-
+			
 			<div className='mt-4'>
 				<Input.TextArea
-					//value={note}
 					name='note'
 					placeholder='Ghi chú'
 					rows={6}
