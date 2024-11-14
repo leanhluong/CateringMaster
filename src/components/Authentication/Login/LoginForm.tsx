@@ -1,13 +1,12 @@
 'use client';
 
 import { login } from '@/api/authentication/login';
-import { GoogleOutlined } from '@ant-design/icons';
+import { GoogleOutlined, LoginOutlined } from '@ant-design/icons';
 import { Button, Checkbox, Form, FormProps, Input, message } from 'antd';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import styles from './styles.module.scss';
 
 interface FormValues {
 	email?: string;
@@ -59,7 +58,7 @@ export const LoginForm = () => {
 
 		} catch (error) {
 			console.log('ERROR: ', error);
-			messageApi.error("Nhập sai kiểu email")
+			messageApi.error("Email hoặc mật khẩu không chính xác, vui lòng kiểm tra lại ....")
 		} finally {
 			setIsLoading(false);
 		}
@@ -69,52 +68,58 @@ export const LoginForm = () => {
 		console.log('Failed:', errorInfo);
 	};
 	return (
-		<div>
+		<div className="mt-20 p-8 min-w-sm mx-auto bg-white shadow-lg rounded-lg">
 			{contextHolder}
 			<div className='mb-6'>
-				<div className='relative mx-auto aspect-square w-[70%]'>
+				<div className='relative mx-auto aspect-square w-[50%]'>
 					<Image
 						src={'/images/logo.png'}
 						alt=''
 						fill
 					/>
 				</div>
-				<p className='text-center font-semibold'>Please login to your account</p>
+				<p className='text-center text-4xl font-bold italic mt-4'>Login</p>
 			</div>
 
 			<Form
+				layout="vertical"
 				name='basic'
 				onFinish={onFinish}
 				onFinishFailed={onFinishFailed}
-				className={`${styles['login-wrapper']} w-[400px]`}
-				//className= 'w-[400px]col-start-9 col-span-8 text-nowrap'
+				className= 'w-[500px] text-nowrap'
 			>
 				<Form.Item<FormValues>
 					name='email'
-					rules={[{ required: true, message: 'Please input your Email!' }]}
+					label='Email'
+					rules={[
+						{ required: true, message: 'Please input your Email!' },
+						{ type: 'email', message: 'The input is not valid E-mail!'}
+					]}
 					className='dasdas123 w-full'
 				>
 					<Input
-						placeholder='User name'
+						placeholder='Email'
 						className='123123 w-full'
 					/>
 				</Form.Item>
 
 				<Form.Item<FormValues>
 					name='password'
+					label='Password'
 					rules={[{ required: true, message: 'Please input your password!' }]}
 				>
 					<Input.Password placeholder='Password' />
 				</Form.Item>
 
-				<div className='flex w-full justify-between px-10'>
+				<div className='flex w-full justify-between px-3'>
 					<Form.Item<FormValues>
 						name='remember'
 						valuePropName='checked'
-						wrapperCol={{ offset: 8, span: 16 }}
+						//wrapperCol={{ offset: 8, span: 16 }}
 					>
 						<Checkbox>Remember me</Checkbox>
 					</Form.Item>
+					
 					<Link href='/forgot-password'>Forgot Password?</Link>
 				</div>
 
@@ -123,6 +128,7 @@ export const LoginForm = () => {
 					htmlType='submit'
 					className='w-full uppercase text-link'
 					loading={isLoading}
+					shape="round"
 				>
 					Sign in
 				</Button>
@@ -130,19 +136,17 @@ export const LoginForm = () => {
 
 			<div className='mt-8 text-center'>
 				<p>
-					Not a member?{' '}
+					Don’t have any account ? 
 					<Link
 						href={'/register'}
-						className='text-link'
+						className='ml-5'
 					>
-						Register
+						<Button icon={<LoginOutlined />} className="mt-2" >Register</Button>
 					</Link>
 				</p>
-				<div className='mt-6'>
-					<p>
-						or sign up with:
-						<GoogleOutlined />
-					</p>
+				<div className='mt-2'>
+					<p>or sign in with:</p>
+					<Button icon={<GoogleOutlined />} className="mt-2" shape="round">Google</Button>
 				</div>
 			</div>
 		</div>

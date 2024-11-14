@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { useState } from 'react';
 import { resetPassword } from '@/api/authentication/resetPassword';
 import { useRouter } from 'next/navigation';
+import { LoginOutlined } from '@ant-design/icons';
 
 interface FormValues {
     email?: string;
@@ -48,17 +49,23 @@ export const ResetPassword = () => {
     };
 
     return (
-        <div>
+        <div className="mt-20 p-8 min-w-sm mx-auto bg-white shadow-lg rounded-lg">
             {contextHolder}
             <div className='mb-6'>
-                <div className='relative mx-auto aspect-square w-[70%]'>
+                <div className='relative mx-auto aspect-square w-[50%]'>
                     <Image src={'/images/logo.png'} alt='' fill />
                 </div>
-                <p className='text-center font-semibold'>Please enter your Email</p>
+                <p className='text-center text-3xl font-bold italic my-2'>Change new password</p>
             </div>
-            <Form onFinish={onFinish} onFinishFailed={onFinishFailed} className='w-[400px]'>
+            <Form 
+                layout='vertical'
+                onFinish={onFinish} 
+                onFinishFailed={onFinishFailed} 
+                className='w-[400px]'
+                >
                 <Form.Item
                     name='email'
+                    label='email'
                     rules={[{ required: true, message: 'Please input your email!' }]}
                 >
                     <Input placeholder='Email' />
@@ -66,6 +73,7 @@ export const ResetPassword = () => {
 
                 <Form.Item
                     name='codeVerify'
+                    label='CodeVerify'
                     rules={[{ required: true, message: 'Please input the verification code!' }]}
                 >
                     <Input placeholder='Verification Code' />
@@ -73,13 +81,21 @@ export const ResetPassword = () => {
 
                 <Form.Item
                     name='newPassword'
-                    rules={[{ required: true, message: 'Please input your new password!' }]}
+                    label='NewPassword'
+                    rules={[
+                        { required: true, message: 'Please input your new password!' },
+                        {
+                            pattern: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/,
+                            message: 'Password must be at least 8 characters, including uppercase, lowercase, number, and special character',
+                        },
+                    ]}
                 >
                     <Input.Password placeholder='New Password' />
                 </Form.Item>
 
                 <Form.Item
                     name='rePassword'
+                    label='rePassword'
                     rules={[
                         { required: true, message: 'Please confirm your new password!' },
                         ({ getFieldValue }) => ({
@@ -105,20 +121,20 @@ export const ResetPassword = () => {
                 </Button>
             </Form>
             <div className='mt-8 text-center'>
-                <p>
-                    Not a member?{' '}
-                    <Link href={'/register'} className='text-link'>
-                        Register
-                    </Link>
-                </p>
-                <p> OR </p>
-                <p>
-                    Already a member?{' '}
-                    <Link href={'/login'} className='text-link'>
-                        Login
-                    </Link>
-                </p>
-            </div>
+				<p>
+					Not a member ?{' '}
+					<Link href={'/register'} className='ml-5'>
+                    <Button icon={<LoginOutlined />} className="my-2" >Register</Button>
+					</Link>
+				</p>
+				<p> OR </p>
+				<p>
+					Already a member ?{' '}
+					<Link href={'/login'} className='ml-5'>
+					<Button icon={<LoginOutlined />} className="my-2" >Login</Button>
+					</Link>
+				</p>
+			</div>
         </div>
     );
 };
