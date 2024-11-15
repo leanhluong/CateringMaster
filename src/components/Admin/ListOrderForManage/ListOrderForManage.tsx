@@ -1,20 +1,39 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { Table, Input, Button, Space, Select, Form, Tag, Modal, Pagination, Divider, DatePicker, Popconfirm } from 'antd';
+import { Table, Input, Button, Space, Select, Tag, Modal, Pagination, DatePicker, Popconfirm } from 'antd';
 import { EditOutlined, DeleteOutlined, PlusOutlined } from '@ant-design/icons';
-import { CreateOrder, OrderFormValues } from '@/components/Customer/CreateOrder';
-import OrderDetailModal from '@/components/Customer/OrderDetail/OrderDetailModal';
 import { CUSTOMER_ENDPOINTS } from '@/api/constants';
 import fetcher from '@/api/fetcher';
 import dayjs from 'dayjs';
+import OrderDetailModal from '../OrderDetail/OrderDetailManageModal';
+import EditOrderModal from '../EditOrder/EditOrderManageModal';
 
+export interface OrderForManeger {
+	orderID: string
+	companyName: string
+	address: string
+	nameRepresent: string
+	nameHeadChef: string
+	nameDriver: string
+	totalPrice: number
+	status: number
+	orderDate: string
+	orderDetail: OrderDetail[]
+  }
+  
+  export interface OrderDetail {
+	id: string
+	name: string
+	quantity: string
+	price: string
+  }
+  
 
 const ListOrderForManager = () => {
-	const [searchText, setSearchText] = useState('');
 	const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-	const [orderInEdit, setOrderInEdit] = useState<OrderFormValues | undefined>();
+	const [orderInEdit, setOrderInEdit] = useState<OrderForManeger | undefined>();
 	const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
-	const [orderDetail, setOrderDetail] = useState<OrderFormValues | undefined>(); // State cho chi tiết đơn hàng
+	const [orderDetail, setOrderDetail] = useState<OrderForManeger | undefined>(); // State cho chi tiết đơn hàng
 	const [data, setData] = useState<any>();
 	const [loading, setLoading] = useState(false);
 	const [params, setParams] = useState({
@@ -49,20 +68,16 @@ const ListOrderForManager = () => {
 	
 	console.log('12', data)
 
-	const handleEditOrder = (order: OrderFormValues) => {
+	const handleEditOrder = (order: any) => {
 		setOrderInEdit(order);
 		setIsEditModalOpen(true);
-	};
-
-	const handleSearch = (value: string) => {
-		setSearchText(value);
 	};
 
 	const handleModalCancel = () => {
 		setIsEditModalOpen(false);
 	};
 
-	const handleShowDetails = (order: OrderFormValues) => {
+	const handleShowDetails = (order: any) => {
 		setOrderDetail(order); // Đặt chi tiết đơn hàng vào state
 		setIsDetailModalOpen(true);
 	};
@@ -145,11 +160,12 @@ const ListOrderForManager = () => {
 			title: 'Action',
 			dataIndex: 'status',
 			key: 'action',
-			render: (status: number) =>
-				{if (status === 1) return(
+			render: (status: number, record: OrderForManeger) =>
+				{if (status === 2) return(
 						<Space size='middle'>
 							<Button
 								icon={<EditOutlined />}
+								onClick={() => handleEditOrder(record)}
 							/>
 							<Popconfirm
 								title="Xóa khách hàng"
@@ -168,10 +184,10 @@ const ListOrderForManager = () => {
 		{
 			title: 'Detail', 
 			key: 'detail',
-			render: (text: string, record: OrderFormValues) => (
+			render: (text: string, record: any) => (
 				<Button
 					type='link'
-					//onClick={() => handleShowDetails(record)}
+					onClick={() => handleShowDetails(record)}
 				>
 					Detail
 				</Button>
@@ -182,7 +198,7 @@ const ListOrderForManager = () => {
 			dataIndex: 'status',
 			key: 'receivedButton',
 			render: (status: number) =>
-				{if (status === 1) return(
+				{if (status === 2) return(
 					<Button
 						type='primary'
 					>
@@ -274,7 +290,7 @@ const ListOrderForManager = () => {
 					</div>
 				</div>
 
-				<Table<OrderFormValues>
+				<Table<any>
 					columns={columns}
 					dataSource={data?.object?.Order.map((item: any, index: number) => {
 						return {
@@ -300,15 +316,12 @@ const ListOrderForManager = () => {
 					style={{ marginTop: '16px' }}
 				/>
 			</div>
+			{/* <EditOrderModal
+				isModalVisible={isEditModalOpen}
+				handleModalCancel={() => setIsEditModalOpen(false)}
+				orderDetails={orderInEdit}
+			/> */}
 
-			<Modal
-				open={isEditModalOpen}
-				onCancel={handleModalCancel}
-				width={'60%'}
-				footer={null}
-			>
-				<CreateOrder order={orderInEdit} />
-			</Modal>
 			<OrderDetailModal
 				isModalVisible={isDetailModalOpen}
 				handleModalCancel={() => setIsDetailModalOpen(false)}

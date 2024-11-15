@@ -1,21 +1,14 @@
 'use client';
 
-import { Button, Checkbox, Flex, Form, Input, InputNumber, Table, DatePicker, message } from 'antd';
+import { Button, Checkbox, Input, InputNumber, DatePicker, message } from 'antd';
 import { useState, useEffect } from 'react';
 import dayjs, { Dayjs } from 'dayjs';
-import { Customer } from '@/types';
-import { MealType } from '@/types/MealType';
 import { useRouter } from 'next/navigation';
 import { creatOrder } from '@/api/customer/createOrder';
 import 'dayjs/locale/vi';
 import { PUBLIC_ENDPOINTS } from '@/api/constants';
 import fetcher from '@/api/fetcher';
 dayjs.locale('vi');
-
-interface OrderInfoResponse {
-	Customer?: Customer;
-	Meal?: MealType[];
-}
 
 export interface OrderFormValues {
 	id?: number;
@@ -82,9 +75,7 @@ export const CreateOrder = ({ order }: CreateOrderProps) => {
 			console.log(orderItems);
 
 			setIsLoading(true);
-			// const meals = data?.object.Meal?.map((item) => {
-			// 	return { mealID: 'string', menuID: 'string', menuPriceID: 'string', quantity: 0 };
-			// });
+			
 			const payload = {
 				customerId: data?.object.Customer?.customerID,
 				orderdate: selectedDate,
@@ -96,13 +87,13 @@ export const CreateOrder = ({ order }: CreateOrderProps) => {
 			console.log(responseData);
 			// if(responseData?.isOk){
             //     console.log(responseData);
-                 messageApi.success("Đăng ký thành công! Đang chuyển hướng đến trang đăng nhập...");				
+                 messageApi.success("tạo đơn hàng thành công! Đang chuyển hướng đến trang đăng nhập...");				
             //     setTimeout(() => {
             //         router.push('/login');
             //     }, 1500);
             // }else {
             //     messageApi.error(responseData?.object || "Đăng ký thất bại. Vui lòng thử lại.");
-            // }  
+            // }
 		} catch (error) {
 			messageApi.error('creatOrdergit failed. Please try again.');
 		} finally {
@@ -222,13 +213,10 @@ export const CreateOrder = ({ order }: CreateOrderProps) => {
 								))}
 							</div>
 							<div className='mr-5 flex-1 text-right font-semibold text-gray-700'>
-								{/* {Object.keys(totalAmounts).length > 0
-								? `${totalAmounts[`${meal.mealID}-${meal.mealPrice[0]?.mealPriceID}`] || 0} VND`
-								: '0 VND'} */}
 								{meal?.mealPrice?.reduce((sum: number, al: any) => {
 									const key = `${meal.mealID}-${al.mealPriceID}`;
 									return sum + (quantities[key] || 0) * al.price;
-								}, 0)} VND
+								}, 0).toLocaleString()} VND
 							</div>
 						</div>
 					</div>					
@@ -242,6 +230,9 @@ export const CreateOrder = ({ order }: CreateOrderProps) => {
 				<Input.TextArea
 					name='note'
 					placeholder='Ghi chú'
+					onChange={(value) => {
+						setNote( value.target.value);
+					}}
 					rows={6}
 					style={{ width: '100%' }}
 				/>
