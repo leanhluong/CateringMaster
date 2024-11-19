@@ -6,7 +6,7 @@ const axiosInstance = axios.create({
     timeout: 10000,
     headers: {
         'Content-Type': 'application/json',
-        'Authorization': "iOPSkUs0ek2Sgr53P5/8xQ=="
+        'Authorization': "2AgYmlHqIkWW24DjPJt4Iw=="
     },
 });
 

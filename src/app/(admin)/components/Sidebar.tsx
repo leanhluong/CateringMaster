@@ -2,7 +2,6 @@ import { Menu } from 'antd';
 import {
     DashboardOutlined,
     UserOutlined,
-    SettingOutlined,
     MenuOutlined,
     TeamOutlined,
 } from '@ant-design/icons';
@@ -20,25 +19,31 @@ const listMenu = [
         key: '2',
         icon: <UserOutlined />,
         url: "/management/users",
-        label: <Link href="/management/users">Người dùng</Link>,
+        label: <Link href="/management/users">Quản lí người dùng</Link>,
     },
     {
         key: '3',
         icon: <TeamOutlined />,
         url: "/management/customers",
-        label: <Link href="/management/customers">Khách hàng</Link>,
+        label: <Link href="/management/customers">Quản lí khách hàng</Link>,
     },
     {
         key: '4',
         icon: <MenuOutlined />,
         url: "/management/ingredients",
-        label: <Link href="/management/ingredients">Nguyên liệu</Link>,
+        label: <Link href="/management/ingredients">Quản lí nguyên liệu</Link>,
     },
     {
         key: '5',
-        icon: <SettingOutlined />,
+        icon: <MenuOutlined />,
         url: "/management/confirms",
         label: <Link href="/management/confirms">Xác nhận nguyên liệu</Link>,
+    },
+    {
+        key: '6',
+        icon: <MenuOutlined />,
+        url: "/management/blogs",
+        label: <Link href="/management/blogs">Quản lí bài viết</Link>,
     },
 
 ];
