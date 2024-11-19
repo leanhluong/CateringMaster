@@ -131,7 +131,7 @@ export const CreateOrder = ({ order }: CreateOrderProps) => {
 				<Input
 					className=''
 					readOnly
-					value={data?.object.Customer?.companyName}
+					value={data?.object?.Customer?.companyName}
 					placeholder='VD: Cty cổ phần ABC'
 				/>
 			</div>
@@ -139,7 +139,7 @@ export const CreateOrder = ({ order }: CreateOrderProps) => {
 				<label className='mr-3 text-nowrap font-semibold'> Người đại diện:</label>
 				<Input
 					className=''
-					value={data?.object.Customer?.representName}
+					value={data?.object?.Customer?.representName}
 					readOnly
 					placeholder='Người đại diện'
 				/>
@@ -148,7 +148,7 @@ export const CreateOrder = ({ order }: CreateOrderProps) => {
 				<label className='mr-3 text-nowrap font-semibold'> Mã số thuế:</label>
 				<Input
 					className=''
-					value={data?.object.Customer?.taxcode}
+					value={data?.object?.Customer?.taxcode}
 					readOnly
 					placeholder='Mã số thuế'
 				/>
@@ -157,7 +157,7 @@ export const CreateOrder = ({ order }: CreateOrderProps) => {
 				<label className='mr-3 text-nowrap font-semibold'> Địa chỉ:</label>
 				<Input
 					className=''
-					value={data?.object.Customer?.address}
+					value={data?.object?.Customer?.address}
 					readOnly
 					placeholder='địa chỉ'
 				/>

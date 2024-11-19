@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Modal, Form, Input, Button, Select, Table, Space, InputNumber } from 'antd';
-import { OrderForManeger } from '../ListOrderForManage/ListOrderForManage';
+import { OrderDetail, OrderForManeger } from '../ListOrderForManage/ListOrderForManage';
 import dayjs from 'dayjs';
+import { ColumnsType } from 'antd/es/table';
 
 interface EditOrderModalProps {
 	isModalVisible: boolean;
@@ -9,12 +10,15 @@ interface EditOrderModalProps {
 	orderDetails: OrderForManeger | undefined;
 }
 
-const EditOrderModal: React.FC<EditOrderModalProps> = ({ isModalVisible, handleModalCancel, orderDetails }: any) => {
+const EditOrderModal: React.FC<EditOrderModalProps> = ({ isModalVisible, handleModalCancel, orderDetails }) => {
 	if (!orderDetails) return null;
 
 	const [form] = Form.useForm();
+	const initialValues = useMemo(() => {
+		return {...orderDetails, q	}
+	}, [])
 
-	const columns = [
+	const columns: ColumnsType<OrderDetail> = [
 		{
 			title: 'Ca ăn',
 			dataIndex: 'name',
@@ -24,6 +28,14 @@ const EditOrderModal: React.FC<EditOrderModalProps> = ({ isModalVisible, handleM
 			title: 'Số lượng',
 			dataIndex: 'quantity',
 			key: 'quantity',
+			render: (value, record) => {
+				console.log(record);
+				return (
+					<Form.Item name={`quantity-${record.id}`}>
+						<InputNumber min={0} />
+					</Form.Item>
+				);
+			},
 		},
 		{
 			title: 'Đơn giá',
@@ -32,6 +44,10 @@ const EditOrderModal: React.FC<EditOrderModalProps> = ({ isModalVisible, handleM
 			render: (price: number) => `${price} đ`,
 		},
 	];
+
+	const onFinish = (values: any) => {
+		console.log('values', values);
+	}
 
 	return (
 		<Modal
@@ -44,31 +60,27 @@ const EditOrderModal: React.FC<EditOrderModalProps> = ({ isModalVisible, handleM
 			<Form
 				form={form}
 				layout='vertical'
+				initialValues={}
+				onFinish={onFinish}
 			>
 				<Form.Item
 					label='Tên công ty'
 					name='companyName'
 				>
-					<Input
-                        value={orderDetails.companyName}
-                        readOnly
-                    />
+					<Input readOnly />
 				</Form.Item>
 				<Form.Item
 					label='Người đại diện'
 					name='nameRepresent'
 				>
-					<Input
-                        value={orderDetails.nameRepresent}
-                        readOnly
-                    />
+					<Input readOnly />
 				</Form.Item>
 				<Form.Item
 					label='Đầu bếp'
 					name='nameHeadChef'
 				>
 					<Select
-                        placeholder = {orderDetails.nameHeadChef}
+						placeholder={orderDetails.nameHeadChef}
 						options={[
 							{ value: 1, label: 'Chờ xác nhận' },
 							{ value: 2, label: 'Đã xác nhận' },
@@ -83,8 +95,7 @@ const EditOrderModal: React.FC<EditOrderModalProps> = ({ isModalVisible, handleM
 					name='nameDriver'
 				>
 					<Select
-                        placeholder = {orderDetails.nameHeadChef}
-
+						placeholder={orderDetails.nameHeadChef}
 						options={[
 							{ value: 1, label: 'Chờ xác nhận' },
 							{ value: 2, label: 'Đã xác nhận' },
@@ -117,7 +128,12 @@ const EditOrderModal: React.FC<EditOrderModalProps> = ({ isModalVisible, handleM
 				<Space className='mt-4'>
 					<Button
 						type='primary'
-						onClick={() => console.log('Saving changes...')}
+						htmlType='submit'
+						// onClick={() => {
+						// 	console.log('Saving changes...');
+
+						// 	console.log('adasd', form.getFieldsValue());
+						// }}
 					>
 						Lưu
 					</Button>

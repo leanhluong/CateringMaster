@@ -316,11 +316,11 @@ const ListOrderForManager = () => {
 					style={{ marginTop: '16px' }}
 				/>
 			</div>
-			{/* <EditOrderModal
+			<EditOrderModal
 				isModalVisible={isEditModalOpen}
 				handleModalCancel={() => setIsEditModalOpen(false)}
 				orderDetails={orderInEdit}
-			/> */}
+			/>
 
 			<OrderDetailModal
 				isModalVisible={isDetailModalOpen}
