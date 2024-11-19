@@ -1,4 +1,4 @@
-import ListOrderForManager from '@/components/Admin/ListOrderForManage/ListOrderForManage'
+import ListOrderForManager from '@/components/Admin/Order/ListOrderForManage/ListOrderForManage'
 import React from 'react'
 
 const page = () => {

@@ -5,9 +5,8 @@ import { EditOutlined, DeleteOutlined, PlusOutlined } from '@ant-design/icons';
 import { CUSTOMER_ENDPOINTS } from '@/api/constants';
 import fetcher from '@/api/fetcher';
 import dayjs from 'dayjs';
-import OrderDetailModal from '../OrderDetail/OrderDetailManageModal';
 import EditOrderModal from '../EditOrder/EditOrderManageModal';
-
+import OrderDetailModal from '../OrderDetail/OrderDetailManageModal';
 export interface OrderForManeger {
 	orderID: string
 	companyName: string

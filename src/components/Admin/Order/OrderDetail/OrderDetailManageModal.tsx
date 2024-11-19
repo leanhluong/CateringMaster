@@ -1,7 +1,7 @@
 import React from 'react';
 import { Modal, Table, Tag } from 'antd';
-import { OrderForManeger } from '../ListOrderForManage/ListOrderForManage';
 import dayjs from 'dayjs';
+import { OrderForManeger } from '../ListOrderForManage/ListOrderForManage';
 
 interface OrderDetailModalProps {
 	isModalVisible: boolean;

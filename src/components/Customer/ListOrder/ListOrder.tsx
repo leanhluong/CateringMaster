@@ -247,7 +247,7 @@
 							</div>
 							<div className='mt-3 flex gap-3 items-center'>
 								<p className='text-nowrap'>Filter by status: </p>
-								<div className='w-min-'>
+								<div className='w-min'>
 									<Select 
 										style={{ width: 100 }}
 										value={params.status}

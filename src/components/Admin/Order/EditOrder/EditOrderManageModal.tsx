@@ -1,8 +1,8 @@
 import React, { useMemo } from 'react';
 import { Modal, Form, Input, Button, Select, Table, Space, InputNumber } from 'antd';
-import { OrderDetail, OrderForManeger } from '../ListOrderForManage/ListOrderForManage';
 import dayjs from 'dayjs';
 import { ColumnsType } from 'antd/es/table';
+import { OrderDetail, OrderForManeger } from '../ListOrderForManage/ListOrderForManage';
 
 interface EditOrderModalProps {
 	isModalVisible: boolean;
@@ -15,7 +15,7 @@ const EditOrderModal: React.FC<EditOrderModalProps> = ({ isModalVisible, handleM
 
 	const [form] = Form.useForm();
 	const initialValues = useMemo(() => {
-		return {...orderDetails, q	}
+		return {...orderDetails	}
 	}, [])
 
 	const columns: ColumnsType<OrderDetail> = [
@@ -60,7 +60,7 @@ const EditOrderModal: React.FC<EditOrderModalProps> = ({ isModalVisible, handleM
 			<Form
 				form={form}
 				layout='vertical'
-				initialValues={}
+				initialValues={orderDetails}
 				onFinish={onFinish}
 			>
 				<Form.Item
