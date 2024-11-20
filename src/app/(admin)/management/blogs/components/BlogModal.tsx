@@ -7,9 +7,9 @@ import axiosInstance from '@/api/axiosInstance';
 
 const BlogModal = ({ id, open, handleModalCancel, initialValues = {}, isView }: any) => {
     const [form] = Form.useForm();
-    const [content, setContent] = useState('');
-    const [detail, setDetail] = useState();
-    const [image, setImage] = useState(null)
+    const [content, setContent] = useState();
+    const [detail, setDetail] = useState({} as any);
+    const [image, setImage] = useState<any>()
 
     const getPostDetail = async () => {
         try {
