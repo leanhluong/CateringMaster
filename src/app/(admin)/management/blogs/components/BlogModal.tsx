@@ -1,110 +1,202 @@
-import React, { useState } from 'react';
-import { Modal, Form, Input, Select, DatePicker, Upload, Button } from 'antd';
-import { UploadOutlined } from '@ant-design/icons';
+import React, { useEffect, useState } from 'react';
+import { Modal, Form, Input, DatePicker, Upload, Button, message, Image } from 'antd';
+import { CameraOutlined } from '@ant-design/icons';
 import { Editor } from '@tinymce/tinymce-react';
 import dayjs from 'dayjs';
+import axiosInstance from '@/api/axiosInstance';
 
-const { Option } = Select;
-
-const BlogModal = ({ visible, onClose, onSubmit = {} }: any) => {
+const BlogModal = ({ id, open, handleModalCancel, initialValues = {}, isView }: any) => {
     const [form] = Form.useForm();
     const [content, setContent] = useState('');
+    const [detail, setDetail] = useState();
+    const [image, setImage] = useState(null)
 
-    const handleSubmit = () => {
-        form
-            .validateFields()
-            .then((values) => {
-                const formData = { ...values, content };
-                console.log('Blog Data:', formData);
-                onSubmit(formData);
-                form.resetFields();
-                setContent('');
-            })
-            .catch((info) => {
-                console.log('Validation Failed:', info);
+    const getPostDetail = async () => {
+        try {
+            const response = await axiosInstance.get('/Post/GetPostDetail', {
+                params: {
+                    PostID: id,
+                },
             });
+            setDetail(response.data.object);
+        } catch (error) {
+            console.error('Error fetching data:', error);
+        }
     };
+
+    useEffect(() => {
+        if (id) {
+            getPostDetail();
+        }
+    }, [id]);
+
+    useEffect(() => {
+        if (id) {
+            const date = dayjs(open.publishDate, "YYYY-MM-DD")
+            form.setFieldsValue({
+                ...open,
+                publishDate: date.add(24, "hour"),
+                summary: detail?.summary,
+            })
+            setImage(detail?.coverImageUrl);
+            setContent(detail?.content);
+        }
+    }, [detail, form, open]);
+
+    const handleBeforeUpload = (img: any) => {
+        const allowedImageTypes = ["image/jpeg", "image/png", "image/gif"]
+        const isAllowedType = allowedImageTypes.includes(img.type)
+        if (!isAllowedType) {
+            message.open({
+                content: 'Vui lòng chọn file hình ảnh đúng định dạng (JPG, PNG, GIF).',
+                type: 'error',
+                style: {
+                    marginTop: '10vh',
+                },
+            })
+        } else {
+            setImage(URL.createObjectURL(img))
+        }
+        return isAllowedType ? false : Upload.LIST_IGNORE
+    }
+
+
+    const handleSubmit = (values: any) => {
+        if (!!id) {
+            updatePost(values)
+        } else {
+            createPost(values)
+        }
+    }
+
+
+    const createPost = async (data: any) => {
+        try {
+            const file = data.coverImage.file;
+            const formData = new FormData();
+            formData.append("file", file);
+            const response2 = await axiosInstance.post(`File/UploadFile?fileName=b`, formData,
+                {
+                    headers: {
+                        "Content-Type": "multipart/form-data",
+                    },
+                })
+            const imageUrl = response2.data.object
+            const value2 = { ...data, content: content, publishDate: dayjs(data.publishDate.$d).format(), coverImageUrl: imageUrl }
+            const response = await axiosInstance.post('Post/CreatePost', value2);
+            if (response?.data?.statusCode === 200) {
+                message.success('Thêm bài viết thành công !');
+                handleModalCancel();
+            }
+        } catch (error) {
+            console.error('Error fetching data:', error);
+        }
+    }
     const handleEditorChange = (newContent: any) => {
         setContent(newContent);
     };
 
+    const updatePost = async (data: any) => {
+        try {
+            console.log(data);
+            console.log(image);
+            let url = ''
+            if (!!data.coverImage) {
+                const file = data.coverImage.file;
+                const formData = new FormData();
+                formData.append("file", file);
+                const response2 = await axiosInstance.post(`File/UploadFile?fileName=b`, formData,
+                    {
+                        headers: {
+                            "Content-Type": "multipart/form-data",
+                        },
+                    })
+                url = response2.data.object
+            }
+
+            const value2 = {
+                postID: id,
+                title: detail?.title,
+                ...data,
+                isPublic: detail?.isPublic,
+                content: content,
+                publishDate: dayjs(data.publishDate.$d).format(),
+                coverImageUrl: data.coverImage ? url : detail?.coverImageUrl
+            }
+
+            const response = await axiosInstance.put('Post/UpdatePost', value2);
+            if (response?.data?.statusCode === 200) {
+                message.success('Sửa bài viết thành công !');
+                handleModalCancel();
+            }
+        } catch (error) {
+            console.error('Error fetching data:', error);
+        }
+    }
+
     return (
         <Modal
-            title="Tạo Bài Viết"
-            open={visible}
-            onCancel={onClose}
+            title={isView ? 'Xem bài viết' : (id ? "Chỉnh sửa bài viết" : "Tạo bài viết")}
+            open={true}
+            onCancel={handleModalCancel}
             style={{ marginTop: "-80px" }}
             width={800}
-            footer={[
-                <Button key="cancel" onClick={onClose}>
-                    Hủy
-                </Button>,
-                <Button key="submit" type="primary" onClick={handleSubmit}>
-                    Lưu
-                </Button>,
-            ]}
+            footer={null}
         >
-            <Form form={form} layout="vertical">
+            <Form form={form} layout="vertical" initialValues={initialValues} onFinish={handleSubmit}>
                 <Form.Item
                     label="Tiêu đề"
                     name="title"
                     rules={[{ required: true, message: 'Vui lòng nhập tiêu đề' }]}
                 >
-                    <Input placeholder="Nhập tiêu đề bài viết" />
+                    <Input placeholder="Nhập tiêu đề bài viết" disabled={isView ? true : false} />
                 </Form.Item>
-                <div className="flex justify-between">
-                    <div className="w-1/2 pr-2">
-                        <Form.Item
-                            label="Loại bài viết"
-                            name="category"
-                            rules={[{ required: true, message: 'Vui lòng chọn loại bài viết' }]}
-                        >
-                            <Select placeholder="Chọn loại bài viết">
-                                <Option value="Tin tức">Tin tức</Option>
-                                <Option value="Công nghệ">Công nghệ</Option>
-                            </Select>
-                        </Form.Item>
+                <div><span style={{ color: 'red' }}>*</span>Ảnh</div>
+                <div className="flex justify-between" style={{ marginBottom: '20px' }}>
+                    <div className="w-1/2 pr-2" style={{ display: 'flex', alignItems: 'center' }}>
+                        {!!image && <Image src={image} alt='logo' width={100} />}
+                        {
+                            isView ? null
+                                : <Form.Item
+                                    name="coverImage"
+                                    rules={[{ required: !id, message: 'Vui lòng upload ảnh' }]}
+                                >
+                                    <Upload.Dragger
+                                        className="dragger"
+                                        beforeUpload={file => handleBeforeUpload(file)}
+                                        style={{ width: '150px', height: '150px', border: 'none' }}
+                                        accept="image/*"
+                                        multiple={false}
+                                        maxCount={1}
+                                        fileList={[]}
+                                    >
+                                        <CameraOutlined className="fs-20" />
+                                    </Upload.Dragger>
+                                </Form.Item>
+                        }
                     </div>
                     <div className="w-1/2 pl-2">
                         <Form.Item
                             label="Ngày công bố"
                             name="publishDate"
-                            rules={[
-                                {
-                                    validator: (_, value) =>
-                                        value && value.isBefore(dayjs(), 'day')
-                                            ? Promise.reject('Ngày công bố phải là hôm nay hoặc sau hôm nay')
-                                            : Promise.resolve(),
-                                },
-                            ]}
+                            rules={[{ required: true, message: 'Vui lòng chọn ngày' }]}
                         >
                             <DatePicker
+                                placeholder='Chọn ngày'
                                 style={{ width: '100%' }}
-                                format="DD/MM/YYYY"
-                                defaultValue={dayjs()}
                                 disabledDate={(current) => current && current.isBefore(dayjs(), 'day')}
+                                format="YYYY-MM-DD"
+                                disabled={isView ? true : false}
                             />
                         </Form.Item>
                     </div>
                 </div>
                 <Form.Item
-                    label="Ảnh bìa"
-                    name="coverImage"
-                    valuePropName="fileList"
-                    getValueFromEvent={(e) => (Array.isArray(e) ? e : e?.fileList)}
-                    rules={[{ required: true, message: 'Vui lòng upload ảnh bìa' }]}
-                >
-                    <Upload listType="picture" beforeUpload={() => false}>
-                        <Button icon={<UploadOutlined />}>Tải lên</Button>
-                    </Upload>
-                </Form.Item>
-
-                <Form.Item
                     label="Tóm tắt"
                     name="summary"
                     rules={[{ required: true, message: 'Vui lòng nhập tóm tắt bài viết' }]}
                 >
-                    <Input.TextArea rows={3} placeholder="Nhập tóm tắt bài viết" />
+                    <Input.TextArea rows={3} placeholder="Nhập tóm tắt bài viết" disabled={isView ? true : false} />
                 </Form.Item>
 
                 <Form.Item
@@ -112,36 +204,44 @@ const BlogModal = ({ visible, onClose, onSubmit = {} }: any) => {
                     required
                     rules={[
                         {
-                            validator: () => {
-                                if (!content) return Promise.reject('Vui lòng nhập nội dung bài viết!');
-                                return Promise.resolve();
-                            },
+                            required: true, message: 'Vui lòng nhập nội dung bài viết'
                         },
                     ]}
                 >
-                    <Editor
-                        onEditorChange={handleEditorChange}
-                        apiKey='5o040oempq7odh2w4oixd051gxzc9f2r91rk9epg978xn09s'
-                        init={{
-                            height: 300,
-                            width: '100%',
-                            menubar: false,
-                            branding: false,
-                            statusbar: false,
-                            plugins: [
-                                'advlist autolink lists link image charmap print preview anchor',
-                                'searchreplace visualblocks code fullscreen',
-                                'insertdatetime media table paste code help wordcount'
-                            ],
-                            toolbar:
-                                'undo redo | formatselect | bold italic backcolor | \
-                    alignleft aligncenter alignright alignjustify | \
-                    bullist numlist outdent indent | removeformat | help'
-                        }}
-                    />
+                    <div style={{ cursor: 'move' }}>
+                        <Editor
+                            onEditorChange={handleEditorChange}
+                            disabled={isView ? true : false}
+                            apiKey='5o040oempq7odh2w4oixd051gxzc9f2r91rk9epg978xn09s'
+                            init={{
+                                height: 300,
+                                width: '100%',
+                                menubar: false,
+                                branding: false,
+                                statusbar: false,
+                                plugins: [
+                                    'advlist autolink lists link image charmap print preview anchor',
+                                    'searchreplace visualblocks code fullscreen',
+                                    'insertdatetime media table paste code help wordcount'
+                                ],
+                                toolbar:
+                                    'undo redo | formatselect | bold italic backcolor | \
+                                    alignleft aligncenter alignright alignjustify | \
+                                    bullist numlist outdent indent | removeformat | help'
+                            }}
+                            initialValue={detail?.content}
+                        />
+                    </div>
                 </Form.Item>
+                {
+                    !isView
+                        ? <div className="flex gap-6 justify-end">
+                            <Button className="w-[100px]" onClick={handleModalCancel}>Hủy</Button>
+                            <Button className="w-[100px]" htmlType="submit" type="primary">Lưu</Button>
+                        </div>
+                        : null
+                }
             </Form>
-
         </Modal>
     );
 };
