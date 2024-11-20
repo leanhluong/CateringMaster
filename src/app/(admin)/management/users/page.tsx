@@ -5,19 +5,6 @@ import { EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import UserModal from './components/UserModal';
 import axiosInstance from '@/api/axiosInstance';
 
-interface UserItem {
-    roleNames: Role[];
-}
-interface Role {
-    // roleID: number;
-    // roleName: string;
-    // description: string;
-    // isDelete: boolean;
-    // lastUpdate: string;
-    // type: number;
-    // roleType: string | null;
-}
-
 const Users = () => {
     const [data, setData] = useState({} as any)
     const [isLoading, setLoading] = useState(true)
@@ -149,7 +136,7 @@ const Users = () => {
                 />
             </div>
 
-            <Table<UserItem>
+            <Table
                 columns={columns}
                 loading={isLoading}
                 dataSource={data?.User?.map((item: any, index: number) => {

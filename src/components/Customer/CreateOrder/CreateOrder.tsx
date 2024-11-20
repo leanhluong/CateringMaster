@@ -44,11 +44,11 @@ export const CreateOrder = ({ order }: CreateOrderProps) => {
 	const [totalAmounts, setTotalAmounts] = useState<{ [key: string]: number }>({});
 	const [orderTotal, setOrderTotal] = useState<number>(0);
 
-	const fetchData = async () =>{
+	const fetchData = async () => {
 		try {
 			const response = await fetcher(
 				`${PUBLIC_ENDPOINTS.GET_ORDER_INFOR}?OrderDate=${selectedDate}`,
-				{method: 'GET'},
+				{ method: 'GET' },
 				false);
 			const result = await response.json();
 			setData(result);
@@ -59,9 +59,9 @@ export const CreateOrder = ({ order }: CreateOrderProps) => {
 	useEffect(() => {
 		fetchData();
 	}, [selectedDate]);
-	console.log('123',data);
+	console.log('123', data);
 
-	
+
 	const onFinish = async () => {
 		try {
 			const orderItems = data?.object?.Meal?.flatMap((meal: any) =>
@@ -75,25 +75,25 @@ export const CreateOrder = ({ order }: CreateOrderProps) => {
 			console.log(orderItems);
 
 			setIsLoading(true);
-			
+
 			const payload = {
 				customerId: data?.object.Customer?.customerID,
 				orderdate: selectedDate,
 				totalPrice: 99,
 				note: note,
 				orderItems
-			};			
+			};
 			const responseData = await creatOrder(payload);
 			console.log(responseData);
 			// if(responseData?.isOk){
-            //     console.log(responseData);
-                 messageApi.success("tạo đơn hàng thành công! Đang chuyển hướng đến trang đăng nhập...");				
-            //     setTimeout(() => {
-            //         router.push('/login');
-            //     }, 1500);
-            // }else {
-            //     messageApi.error(responseData?.object || "Đăng ký thất bại. Vui lòng thử lại.");
-            // }
+			//     console.log(responseData);
+			messageApi.success("tạo đơn hàng thành công! Đang chuyển hướng đến trang đăng nhập...");
+			//     setTimeout(() => {
+			//         router.push('/login');
+			//     }, 1500);
+			// }else {
+			//     messageApi.error(responseData?.object || "Đăng ký thất bại. Vui lòng thử lại.");
+			// }
 		} catch (error) {
 			messageApi.error('creatOrdergit failed. Please try again.');
 		} finally {
@@ -105,23 +105,23 @@ export const CreateOrder = ({ order }: CreateOrderProps) => {
 		setSelectedDate(date);
 		setWeekday(date ? date.format('dddd, DD/MM/YYYY') : '');
 	};
-	
+
 	const handleQuantityChange = (mealID: string, priceID: string, price: number, value: number) => {
 		const key = `${mealID}-${priceID}`;
 		const updatedQuantities = { ...quantities, [key]: value };
 		setQuantities(updatedQuantities);
 
 		// Tính tiền cho từng loại meal dựa trên giá và số lượng
-		const totalAmountForMeal = price * value;	
+		const totalAmountForMeal = price * value;
 		// Cập nhật tổng tiền cho từng meal
-		const updatedTotalAmounts = { ...totalAmounts, [key]: totalAmountForMeal };	
+		const updatedTotalAmounts = { ...totalAmounts, [key]: totalAmountForMeal };
 		// Tính tổng tiền của toàn bộ order
 		const newOrderTotal = Object.values(updatedTotalAmounts).reduce((sum, amount) => sum + amount, 0);
 		setTotalAmounts(updatedTotalAmounts);
 		setOrderTotal(newOrderTotal);
 
 	};
-	
+
 	return (
 		<div className='container mx-auto mt-8 rounded-lg bg-white p-8 shadow-lg'>
 			<h2 className='mb-10 text-center text-3xl font-semibold text-primary'>Order Form</h2>
@@ -178,12 +178,12 @@ export const CreateOrder = ({ order }: CreateOrderProps) => {
 					<p className='flex-1 text-center'>Loại Suất ăn và số lượng</p>
 					<p className='flex-1 text-center'>Tổng tiền</p>
 				</div>
-				{data?.object?.Meal?.map((meal: any)=>{
-					return <div>
+				{data?.object?.Meal?.map((meal: any, idx: number) => {
+					return <div key={idx}>
 						<div className='mb-3 flex items-center justify-between border-b pb-3'>
 							<div className='flex-1 text-center'>
 								<Checkbox checked>
-									{meal.mealTypeName}	
+									{meal.mealTypeName}
 								</Checkbox>
 							</div>
 							<div className='flex-1 text-center '>
@@ -219,19 +219,19 @@ export const CreateOrder = ({ order }: CreateOrderProps) => {
 								}, 0).toLocaleString()} VND
 							</div>
 						</div>
-					</div>					
+					</div>
 				})}
 				<div className='mt-6 text-right font-semibold text-xl'>
 					{orderTotal.toLocaleString()} VND
-				</div>				
+				</div>
 			</div>
-			
+
 			<div className='mt-4'>
 				<Input.TextArea
 					name='note'
 					placeholder='Ghi chú'
 					onChange={(value) => {
-						setNote( value.target.value);
+						setNote(value.target.value);
 					}}
 					rows={6}
 					style={{ width: '100%' }}

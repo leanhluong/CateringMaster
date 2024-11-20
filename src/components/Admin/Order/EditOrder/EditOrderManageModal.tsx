@@ -11,12 +11,10 @@ interface EditOrderModalProps {
 }
 
 const EditOrderModal: React.FC<EditOrderModalProps> = ({ isModalVisible, handleModalCancel, orderDetails }) => {
-	if (!orderDetails) return null;
-
 	const [form] = Form.useForm();
-	const initialValues = useMemo(() => {
-		return {...orderDetails	}
-	}, [])
+	// const initialValues = useMemo(() => {
+	// 	return {...orderDetails	}
+	// }, [])
 
 	const columns: ColumnsType<OrderDetail> = [
 		{
@@ -48,6 +46,7 @@ const EditOrderModal: React.FC<EditOrderModalProps> = ({ isModalVisible, handleM
 	const onFinish = (values: any) => {
 		console.log('values', values);
 	}
+	if (!orderDetails) return null;
 
 	return (
 		<Modal
@@ -129,11 +128,11 @@ const EditOrderModal: React.FC<EditOrderModalProps> = ({ isModalVisible, handleM
 					<Button
 						type='primary'
 						htmlType='submit'
-						// onClick={() => {
-						// 	console.log('Saving changes...');
+					// onClick={() => {
+					// 	console.log('Saving changes...');
 
-						// 	console.log('adasd', form.getFieldsValue());
-						// }}
+					// 	console.log('adasd', form.getFieldsValue());
+					// }}
 					>
 						Lưu
 					</Button>

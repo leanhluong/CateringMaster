@@ -5,13 +5,10 @@ import { EyeOutlined, PlusOutlined, EditOutlined } from '@ant-design/icons';
 import { useRouter } from 'next/navigation';
 import axiosInstance from '@/api/axiosInstance';
 
-interface FoodItem {
-
-}
-
 const Menu = () => {
     const [data, setData] = useState({} as any)
     const [isLoading, setLoading] = useState(true)
+    const router = useRouter();
     const [params, setParams] = useState({
         TextSearch: "",
         PageSize: 10,
@@ -43,7 +40,6 @@ const Menu = () => {
             title: 'Hành động',
             key: 'action',
             render: (text: any, record: any) => {
-                const router = useRouter();
                 return (
                     <Space size="middle" >
                         <Button
@@ -77,7 +73,7 @@ const Menu = () => {
                     style={{ width: 300 }}
                 />
             </div>
-            <Table<FoodItem>
+            <Table
                 columns={columns}
                 loading={isLoading}
                 dataSource={data?.customers?.map((item: any, index: number) => {

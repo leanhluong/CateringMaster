@@ -18,15 +18,15 @@ export interface OrderForManeger {
 	status: number
 	orderDate: string
 	orderDetail: OrderDetail[]
-  }
-  
-  export interface OrderDetail {
+}
+
+export interface OrderDetail {
 	id: string
 	name: string
 	quantity: string
 	price: string
-  }
-  
+}
+
 
 const ListOrderForManager = () => {
 	const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -36,13 +36,13 @@ const ListOrderForManager = () => {
 	const [data, setData] = useState<any>();
 	const [loading, setLoading] = useState(false);
 	const [params, setParams] = useState({
-		TextSearch:'',
-        PageSize: 10,
-        CurrentPage: 1,
-		StartDate:"",
-		EndDate:"",
+		TextSearch: '',
+		PageSize: 10,
+		CurrentPage: 1,
+		StartDate: "",
+		EndDate: "",
 		status: '0',
-    })
+	})
 
 	const fetchCustomers = async () => {
 		setLoading(true);
@@ -64,7 +64,7 @@ const ListOrderForManager = () => {
 	useEffect(() => {
 		fetchCustomers();
 	}, [params]);
-	
+
 	console.log('12', data)
 
 	const handleEditOrder = (order: any) => {
@@ -80,39 +80,41 @@ const ListOrderForManager = () => {
 		setOrderDetail(order); // Đặt chi tiết đơn hàng vào state
 		setIsDetailModalOpen(true);
 	};
-	
+
 	const columns = [
 		{ title: 'STT', dataIndex: 'index', key: 'index' },
-		{ title: 'CompanyName', dataIndex: 'companyName', key: 'companyName'},
-		{ title: 'Represent', dataIndex: 'nameRepresent', key: 'nameRepresent'},
-		{ title: 'HeadChef', dataIndex: 'nameHeadChef', key: 'nameHeadChef'},
-		{ title: 'Driver', dataIndex: 'nameDriver', key: 'nameDriver'},
-		{ title: ' Ngày', dataIndex: 'orderDate', key: 'orderDate',
+		{ title: 'CompanyName', dataIndex: 'companyName', key: 'companyName' },
+		{ title: 'Represent', dataIndex: 'nameRepresent', key: 'nameRepresent' },
+		{ title: 'HeadChef', dataIndex: 'nameHeadChef', key: 'nameHeadChef' },
+		{ title: 'Driver', dataIndex: 'nameDriver', key: 'nameDriver' },
+		{
+			title: ' Ngày', dataIndex: 'orderDate', key: 'orderDate',
 			render: (orderDate: string) => {
 				const formattedDate = dayjs(orderDate).format('dddd, DD/MM/YYYY');
 				return <span>{formattedDate}</span>;
 			}
-		 },
-		{ title: 'Ca ăn', dataIndex: 'orderDetail', key: 'orderDetail', 
-			render: (orderDetail: any[]) => 
-				orderDetail?.map(item => (
-					<div>
+		},
+		{
+			title: 'Ca ăn', dataIndex: 'orderDetail', key: 'orderDetail',
+			render: (orderDetail: any[]) =>
+				orderDetail?.map((item, idx) => (
+					<div key={idx}>
 						{item.name}
 					</div>
 				)
-			)
+				)
 		},
 		{
 			title: 'Số lượng suất ăn',
 			dataIndex: 'orderDetail',
 			key: 'orderDetail',
 			render: (orderDetail: any[]) =>
-				orderDetail?.map(item => (
-					<div>
+				orderDetail?.map((item, idx) => (
+					<div key={idx}>
 						xuất ăn: {item.price} - SL: {item.quantity}
 					</div>
 				)
-			)
+				)
 		},
 		{
 			title: 'Tổng giá tiền',
@@ -124,9 +126,9 @@ const ListOrderForManager = () => {
 			title: 'Trạng Thái',
 			dataIndex: 'status',
 			key: 'status',
-			render: (status: number) =>{
+			render: (status: number) => {
 				let color = ''
-				let text =''
+				let text = ''
 				switch (status) {
 					case 1:
 						color = 'blue'
@@ -150,38 +152,39 @@ const ListOrderForManager = () => {
 						break
 					default:
 						color = 'gray';
-						text = 'Không xác định';	
+						text = 'Không xác định';
 				}
 				return <Tag color={color}>{text}</Tag>;
 			}
 		},
-		{	
+		{
 			title: 'Action',
 			dataIndex: 'status',
 			key: 'action',
-			render: (status: number, record: OrderForManeger) =>
-				{if (status === 2) return(
-						<Space size='middle'>
-							<Button
-								icon={<EditOutlined />}
-								onClick={() => handleEditOrder(record)}
-							/>
-							<Popconfirm
-								title="Xóa khách hàng"
-								description="Bạn có chắc chắn muốn xóa khách hàng này"
-								onConfirm={() => {
-									//deleteCustomer(record.customerId);
-								}}
-								okText="Yes"
-								cancelText="No"
-							>
-								<Button icon={<DeleteOutlined />} danger />
-							</Popconfirm>
-						</Space>
-					)}
+			render: (status: number, record: OrderForManeger) => {
+				if (status === 2) return (
+					<Space size='middle'>
+						<Button
+							icon={<EditOutlined />}
+							onClick={() => handleEditOrder(record)}
+						/>
+						<Popconfirm
+							title="Xóa khách hàng"
+							description="Bạn có chắc chắn muốn xóa khách hàng này"
+							onConfirm={() => {
+								//deleteCustomer(record.customerId);
+							}}
+							okText="Yes"
+							cancelText="No"
+						>
+							<Button icon={<DeleteOutlined />} danger />
+						</Popconfirm>
+					</Space>
+				)
+			}
 		},
 		{
-			title: 'Detail', 
+			title: 'Detail',
 			key: 'detail',
 			render: (text: string, record: any) => (
 				<Button
@@ -196,27 +199,28 @@ const ListOrderForManager = () => {
 			title: '',
 			dataIndex: 'status',
 			key: 'receivedButton',
-			render: (status: number) =>
-				{if (status === 2) return(
+			render: (status: number) => {
+				if (status === 2) return (
 					<Button
 						type='primary'
 					>
 						Xác nhận
 					</Button>
-				)}
+				)
+			}
 		},
 	];
 
 	return (
 		<>
 			<div className='p-4 z-0'>
-			<h2 className='my-5 text-center text-3xl font-semibold text-primary'>Order List</h2>
-			<div className='mb-4 flex justify-between'>
+				<h2 className='my-5 text-center text-3xl font-semibold text-primary'>Order List</h2>
+				<div className='mb-4 flex justify-between'>
 					<Button
 						href='manage_customer/order'
 						type='primary'
 						icon={<PlusOutlined />}
-						onClick={() => {}}
+						onClick={() => { }}
 					>
 						Order
 					</Button>
@@ -224,41 +228,41 @@ const ListOrderForManager = () => {
 						<div className='flex items-center gap-2'>
 							<p>StartDate: </p>
 							<DatePicker
-							onChange={(date) => 
-								setParams((prev) => ({
-									...prev,
-									StartDate: date ? dayjs(date).format('YYYY-MM-DD') : '',
-								}))
-							}
-							value={params.StartDate ? dayjs(params.StartDate) : null}
-							format='DD/MM/YYYY'
+								onChange={(date) =>
+									setParams((prev) => ({
+										...prev,
+										StartDate: date ? dayjs(date).format('YYYY-MM-DD') : '',
+									}))
+								}
+								value={params.StartDate ? dayjs(params.StartDate) : null}
+								format='DD/MM/YYYY'
 							/>
 							<p>EndDate: </p>
 							<DatePicker
-							disabledDate={(current) =>
-								current && params.StartDate ? current.isBefore(dayjs(params.StartDate), 'day') : false
-							}
-							onChange={(date) => 
-								setParams((prev) => ({
-									...prev,
-									EndDate: date ? dayjs(date).format('YYYY-MM-DD') : '',
-								}))
-							}
-							value={params.EndDate ? dayjs(params.EndDate) : null}
-							format='DD/MM/YYYY'
+								disabledDate={(current) =>
+									current && params.StartDate ? current.isBefore(dayjs(params.StartDate), 'day') : false
+								}
+								onChange={(date) =>
+									setParams((prev) => ({
+										...prev,
+										EndDate: date ? dayjs(date).format('YYYY-MM-DD') : '',
+									}))
+								}
+								value={params.EndDate ? dayjs(params.EndDate) : null}
+								format='DD/MM/YYYY'
 							/>
 						</div>
 						<div className='mt-3 flex gap-3 items-center'>
 							<p className='text-nowrap'>Filter by status: </p>
 							<div className='w-min-'>
-								<Select 
+								<Select
 									style={{ width: 100 }}
 									value={params.status}
-									onChange={(value)=>
-										setParams((prve)=>(
+									onChange={(value) =>
+										setParams((prve) => (
 											{
 												...prve,
-												status:value
+												status: value
 											}
 										))
 									}
@@ -284,8 +288,8 @@ const ListOrderForManager = () => {
 									}}
 									style={{ width: 200 }}
 								/>
-							</div>							
-						</div>						
+							</div>
+						</div>
 					</div>
 				</div>
 
@@ -294,10 +298,10 @@ const ListOrderForManager = () => {
 					dataSource={data?.object?.Order.map((item: any, index: number) => {
 						return {
 							...item,
-							index: (index + 1 ) + (params.CurrentPage -1 ) * params.PageSize
+							index: (index + 1) + (params.CurrentPage - 1) * params.PageSize
 						}
 					})}
-					loading = {loading}
+					loading={loading}
 					rowKey='id'
 					pagination={false}
 					size='small'
