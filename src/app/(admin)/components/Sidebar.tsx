@@ -45,6 +45,18 @@ const listMenu = [
         url: "/management/blogs",
         label: <Link href="/management/blogs">Quản lí bài viết</Link>,
     },
+    {
+        key: '7',
+        icon: <MenuOutlined />,
+        url: "/management/order",
+        label: <Link href="/management/order">Quản lí đơn hàng</Link>,
+    },
+    {
+        key: '8',
+        icon: <MenuOutlined />,
+        url: "/management/contact",
+        label: <Link href="/management/contact">Quản lí liên hệ</Link>,
+    },
 
 ];
 

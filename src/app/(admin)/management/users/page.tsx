@@ -67,15 +67,15 @@ const Users = () => {
         { title: 'Giới tính', dataIndex: 'sex', key: 'sex' },
         { title: 'Email', dataIndex: 'email', key: 'email' },
         { title: 'Phone', dataIndex: 'phoneNumber', key: 'phoneNumber' },
-        {
-            title: 'RoleName',
-            key: 'roleName',
-            render: (_: any, record: any) => (
-                <span>
-                    {record.roleNames.length > 0 ? record.roleNames[0].roleName : 0}
-                </span>
-            ),
-        },
+        // {
+        //     title: 'RoleName',
+        //     key: 'roleName',
+        //     render: (_: any, record: any) => (
+        //         <span>
+        //             {record.roleNames.length > 0 ? record.roleNames[0].roleName : 0}
+        //         </span>
+        //     ),
+        // },
         // {
         //     title: 'Description',
         //     key: 'description',
