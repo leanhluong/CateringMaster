@@ -1,22 +1,47 @@
 'use client';
 
-import { Button, Form, Input, Select } from 'antd';
-import { FormProps } from 'antd/lib';
+import { Button, Form, FormProps, Input, message, Select } from 'antd';
 import styles from './style.module.scss';
 import { SectionTitle } from '../../ui/SectionTitle';
 import Image from 'next/image';
+import { MailOutlined, PhoneOutlined, EnvironmentOutlined } from '@ant-design/icons';
+import { useState } from 'react';
+import { insertContact } from '@/api/gues/insert_contact';
 
-interface FormValues {
-	name?: string;
+interface ContactForm {
+	fullname?: string;
 	email?: string;
-	phone?: string;
-	service?: string;
+	phoneNumber?: string;
+	address?: string;
+	title?: string;
 	content?: string;
 }
 
 export const Contact = () => {
-	const onFinish: FormProps<FormValues>['onFinish'] = (values) => {
-		console.log('Form Values:', values);
+	const [isLoading, setIsLoading] = useState(false);
+	const [messageApi, contextHolder] = message.useMessage();
+
+	const onFinish: FormProps<ContactForm>['onFinish'] = async (values) => {
+		try {
+			setIsLoading(true);
+			const payload = {
+				fullname: values.fullname,
+				email: values.email,
+				phoneNumber: values.phoneNumber,
+				address: values.address,
+				title: values.title,
+				content: values.content
+			}		
+			const responseData = await insertContact(payload)
+			if(responseData.ok){
+				messageApi.success("Đã gửi thông tin thành công!");				
+			}
+		} catch (error) {
+			messageApi.error("Gửi thông tin thất bại. Vui lòng thử lại.");
+
+		}finally {
+			setIsLoading(false);
+		}
 	};
 
 	return (
@@ -37,63 +62,64 @@ export const Contact = () => {
 						tin tiệc của mình dưới form này. Nhân viên của An Anh sẽ liên hệ và tư vấn ngay cho khách hàng!!!
 					</p>
 
-					<div className='mt-3 flex'>
-						<Form
-							onFinish={onFinish}
-							style={{ width: '100%', display: 'flex', gap: 10, flexDirection: 'column' }}
+					<div className=" mt-5 w-full">
+					<Form
+						name="contact"
+						onFinish={onFinish}
+						className="contact-form"
+						style={{ width: '100%', display: 'flex', gap: 5, flexDirection: 'column' }}
+
+					>
+						<Form.Item<ContactForm>
+							name="fullname"
+							rules={[{ required: true, message: 'Vui lòng nhập họ và tên!' }]}
 						>
-							<Form.Item<FormValues>
-								name='name'
-								rules={[{ required: true, message: 'name!' }]}
-							>
-								<Input placeholder='Name' />
-							</Form.Item>
+							<Input placeholder="Họ và tên" />
+						</Form.Item>
 
-							<div
-								className='flex'
-								style={{ gap: 10 }}
-							>
-								<Form.Item<FormValues>
-									name='phone'
-									rules={[{ required: true, message: 'Phone' }]}
-									className='flex-1'
-								>
-									<Input placeholder='Phone' />
-								</Form.Item>
-								<Form.Item<FormValues>
-									name='email'
-									rules={[{ required: true, message: 'Email' }]}
-									className='flex-1'
-								>
-									<Input placeholder='Email' />
-								</Form.Item>
-							</div>
+						<Form.Item<ContactForm>
+							name="email"
+							rules={[
+								{ required: true, message: 'Vui lòng nhập email!' },
+								{ type: 'email', message: 'Email không hợp lệ!' },
+							]}
+						>
+							<Input placeholder="Email" prefix={<MailOutlined />} />
+						</Form.Item>
 
-							<Form.Item name='service'>
-								<Select placeholder={'Dịch vụ cần hỗ trợ *'}>
-									<Select.Option value='order'>Dat mon</Select.Option>
-									<Select.Option value='advisory'>Tu van</Select.Option>
-								</Select>
-							</Form.Item>
+						<Form.Item<ContactForm>
+							name="phoneNumber"
+							rules={[{ required: true, message: 'Vui lòng nhập số điện thoại!' }]}
+						>
+							<Input placeholder="Điện thoại" prefix={<PhoneOutlined />} />
+						</Form.Item>
 
-							<Form.Item<FormValues>
-								name='content'
-								rules={[{ required: true, message: 'Concontent' }]}
-								className='flex-1'
-							>
-								<Input.TextArea placeholder='Concontent' />
-							</Form.Item>
+						<Form.Item<ContactForm>
+							name="address"
+							rules={[{ required: true, message: 'Vui lòng nhập địa chỉ!' }]}
+						>
+							<Input placeholder="Địa chỉ" prefix={<EnvironmentOutlined />} />
+						</Form.Item>
 
-							<div>
-								<Button
-									htmlType='submit'
-									type='primary'
-								>
-									Liên hệ
-								</Button>
-							</div>
-						</Form>
-					</div>
+						<Form.Item<ContactForm>
+							name="title"
+							rules={[{ required: true, message: 'Vui lòng nhập title!' }]}
+						>
+							<Input placeholder="Tiêu đề" prefix={<EnvironmentOutlined />} />
+						</Form.Item>
+
+						<Form.Item<ContactForm>
+							name="content"
+							rules={[{ required: true, message: 'Vui lòng nhập ghi chú!' }]}
+						>
+							<Input.TextArea placeholder="Ghi chú" rows={4} />
+						</Form.Item>
+
+						<Button type="primary" htmlType="submit" className="w-full uppercase">
+							Đặt lịch ngay
+						</Button>
+					</Form>
+				</div>
 				</div>
 				<div className='relative flex-[3]'>
 					<Image

@@ -1,36 +1,91 @@
 'use client';
 
 import { PUBLIC_ENDPOINTS } from '@/api/constants';
-import { useFetch } from '@/api/useFetch';
-import { CustomerResponse } from '@/types';
+import fetcher from '@/api/fetcher';
+import { CustomerResponse, ResponseData } from '@/types';
+import { Pagination, Table } from 'antd';
+import { useEffect, useState } from 'react';
 
 const ListCustomerName = () => {
-	const { data,  } = useFetch<CustomerResponse>(PUBLIC_ENDPOINTS.LIST_CUSTOMER, {}, {isPublic: true});
+	const [data, setData] = useState<ResponseData<CustomerResponse>>();
+	const [loading, setLoading] = useState(false);
+
+	const [params, setParams] = useState({
+		TextSearch: '',
+		PageSize: 10,
+		CurrentPage: 1,
+	});
+
+	const fetchCustomers = async () => {
+		setLoading(true);
+		try {
+			const response = await fetcher(
+				`${PUBLIC_ENDPOINTS.LIST_CUSTOMER}?PageSize=${params.PageSize}&CurrentPage=${params.CurrentPage}`,
+				{ method: 'GET' },
+				true,
+			);
+			const result = await response.json();
+			setData(result);
+		} catch (error) {
+			console.error('Error', error);
+		} finally {
+			setLoading(false);
+		}
+	};
+
+	useEffect(() => {
+		fetchCustomers();
+	}, [params]);
+
 	console.log('123123', data);
+
+	const columns = [
+		{
+			title: 'STT',
+			dataIndex: 'index',
+			key: 'index',
+		},
+		{
+			title: 'Company Name',
+			dataIndex: 'companyName',
+			key: 'companyName',
+		},
+		{
+			title: 'Address',
+			dataIndex: 'address',
+			key: 'address',
+		},
+	];
+
 	return (
-		<div className='flex min-h-screen items-center justify-center bg-gray-100'>
-			<div className='mx-auto w-full max-w-4xl rounded-lg bg-white p-8 shadow-lg'>
+		<div className='flex min-h-svh items-center bg-gray-100'>
+			<div className='mx-auto max-w-6xl rounded-lg bg-white p-8 shadow-lg'>
 				<h2 className='mb-6 text-center text-3xl font-semibold text-gray-800'>Customer List</h2>
-				<div className='overflow-x-auto'>
-					<table className='min-w-full border border-gray-300 bg-white'>
-						<thead>
-							<tr className='border-b text-left text-gray-700'>
-								<th className='p-4 font-semibold'>Company Name</th>
-								<th className='p-4 font-semibold'>Address</th>
-							</tr>
-						</thead>
-						<tbody>
-							{data?.object?.customers?.map((customer) => {
-								return (
-									<tr className='border-b transition duration-300 hover:bg-gray-100'>
-										<td className='p-4'>{customer.companyName}</td>
-										<td className='p-4'>{customer.address}</td>
-									</tr>
-								);
-							})}
-						</tbody>
-					</table>
-				</div>
+				<Table
+					columns={columns}
+					//dataSource={data?.object?.customers || []}
+					dataSource={data?.object?.customers?.map((item: any, index: number) => {
+						return {
+							...item,
+							index: index + 1 + (params.CurrentPage - 1) * params.PageSize,
+						};
+					})}
+					loading={loading}
+					pagination={false}
+					rowKey='companyName'
+				/>
+				<Pagination
+					current={params.CurrentPage}
+					pageSize={params.PageSize}
+					total={data?.object?.Total}
+					onChange={(page) =>
+						setParams((pre) => ({
+							...pre,
+							CurrentPage: page,
+						}))
+					}
+					style={{ marginTop: '16px' }}
+				/>
 			</div>
 		</div>
 	);

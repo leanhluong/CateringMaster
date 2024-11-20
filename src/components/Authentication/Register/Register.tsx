@@ -2,11 +2,11 @@
 
 import { Button, Form, FormProps, Input, message } from 'antd';
 import Image from 'next/image';
-import styles from './styles.module.scss';
 import Link from 'next/link';
 import { useState } from 'react';
 import { register } from '@/api/authentication/register';
 import { useRouter } from 'next/navigation';
+import { GoogleOutlined, LoginOutlined } from '@ant-design/icons';
 
 interface FormValues {
     username?: string;
@@ -34,19 +34,18 @@ export const Register = () => {
                 phoneNumber: values.phoneNumber,
                 email: values.email,
             };
-
             const responseData = await register(payload);
-            console.log(responseData);
-
-            // Hiển thị thông báo thành công và chuyển hướng về trang login
-			messageApi.success("Registration successful! Redirecting to login...");
-				
-			// Redirect to home after a delay
-			setTimeout(() => {
-				router.push('/login');
-			}, 1500);
+            if(responseData?.isOk){
+                console.log(responseData);
+                messageApi.success("Đăng ký thành công! Đang chuyển hướng đến trang đăng nhập...");				
+                setTimeout(() => {
+                    router.push('/login');
+                }, 1500);
+            }else {
+                messageApi.error(responseData?.object || "Đăng ký thất bại. Vui lòng thử lại.");
+            }     
         } catch (error) {
-            messageApi.error("Registration failed. Please try again.");
+            messageApi.error("Đăng ký thất bại. Vui lòng thử lại.");
         } finally {
             setIsLoading(false);
         }
@@ -57,27 +56,29 @@ export const Register = () => {
     };
 
     return (
-        <div>
+        <div className="my-10 p-8 min-w-sm mx-auto bg-white shadow-lg rounded-lg">
 			{contextHolder}
-            <div className='mb-6'>
-                <div className='relative mx-auto aspect-square w-[70%]'>
+            <div className='mb-8'>
+                <div className='relative mx-auto aspect-square w-[50%]'>
                     <Image
                         src={'/images/logo.png'}
                         alt=''
                         fill
                     />
                 </div>
-                <p className='text-center font-semibold'>Sign up here</p>
+                <p className='text-center text-4xl font-bold italic'>Sign up</p>
             </div>
 
             <Form
+                layout='vertical'
                 name='basic'
                 onFinish={onFinish}
                 onFinishFailed={onFinishFailed}
-                className={`${styles['login-wrapper']} w-[400px]`}
+                className= 'w-[500px]'
             >
                 <Form.Item<FormValues>
                     name='username'
+                    label='Username'
                     rules={[{ required: true, message: 'Please input your username!' }]}
                     className='w-full'
                 >
@@ -86,6 +87,7 @@ export const Register = () => {
 
                 <Form.Item<FormValues>
                     name='fullName'
+                    label='FullName'
                     rules={[{ required: true, message: 'Please input your full name!' }]}
                     className='w-full'
                 >
@@ -94,7 +96,11 @@ export const Register = () => {
 
                 <Form.Item<FormValues>
                     name='phoneNumber'
-                    rules={[{ required: true, message: 'Please input your phone number!' }]}
+                    label='PhoneNumber'
+                    rules={[
+                        { required: true, message: 'Please input your phone number!' },
+                        { pattern: /^0\d*$/, message: 'Phone number must start with 0 and contain only numbers' },
+                    ]}
                     className='w-full'
                 >
                     <Input placeholder='Phone number' className='w-full' />
@@ -102,6 +108,7 @@ export const Register = () => {
 
                 <Form.Item<FormValues>
                     name='email'
+                    label='Email'
                     rules={[
                         { required: true, message: 'Please input your email!' },
                         { type: 'email', message: 'The input is not valid E-mail!' }
@@ -113,7 +120,14 @@ export const Register = () => {
 
                 <Form.Item<FormValues>
                     name='password'
-                    rules={[{ required: true, message: 'Please input your password!' }]}
+                    label='Password'
+                    rules={[
+                        { required: true, message: 'Please input your password!' },
+                        {
+                            pattern: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/,
+                            message: 'Password must be at least 8 characters, including uppercase, lowercase, number, and special character',
+                        },
+                    ]}
                     className='w-full'
                 >
                     <Input.Password placeholder='Password' />
@@ -121,7 +135,19 @@ export const Register = () => {
 
                 <Form.Item<FormValues>
                     name='repassword'
-                    rules={[{ required: true, message: 'Please confirm your password!' }]}
+                    label='Re-Password'
+                    dependencies={['password']}
+                    rules={[
+                        { required: true, message: 'Please confirm your password!' },
+                        ({ getFieldValue }) => ({
+                            validator(_, value) {
+                                if (!value || getFieldValue('password') === value) {
+                                    return Promise.resolve();
+                                }
+                                return Promise.reject(new Error('Passwords do not match'));
+                            },
+                        }),
+                    ]}
                     className='w-full'
                 >
                     <Input.Password placeholder='Confirm Password' />
@@ -132,6 +158,7 @@ export const Register = () => {
                     htmlType='submit'
                     className='w-full uppercase text-link'
                     loading={isLoading}
+                    shape="round"
                 >
                     Sign up
                 </Button>
@@ -139,11 +166,15 @@ export const Register = () => {
 
             <div className='mt-8 text-center'>
                 <p>
-                    Already a member?{' '}
-                    <Link href='/login' className='text-link'>
-                        Login
+                    Already have an account ?{' '}
+                    <Link href='/login' className='ml-5'>
+                    <Button icon={<LoginOutlined />} className="mt-2" >Login</Button>
                     </Link>
                 </p>
+                <div className='mt-2'>
+					<p>or sign up with:</p>
+					<Button icon={<GoogleOutlined />} className="mt-2" shape="round">Google</Button>
+				</div>
             </div>
         </div>
     );

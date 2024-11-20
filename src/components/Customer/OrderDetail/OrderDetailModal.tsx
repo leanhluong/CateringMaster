@@ -1,85 +1,99 @@
-import { Modal } from "antd";
+import React from 'react';
+import { Modal, Table, Tag } from 'antd';
+import { OrderForCustomer } from '../ListOrder';
 
-const OrderDetailModal = ({ isModalVisible, handleModalCancel, orderDetails } : any) => {
-    return (
-        <Modal
-            title={<h1 className="text-xl text-center">Chi Tiết Đơn Hàng</h1>}
-            open={isModalVisible}
-            onCancel={handleModalCancel}
-            width={'40%'}
-            footer={null} 
-        >
-            {
-            orderDetails ? ( 
-                <div className="m-8" style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-                    <div>
-                        <strong>Tên công ty:</strong>
-                        <br />
-                        <span>{orderDetails.companyName}</span>
-                    </div>
-                    <div>
-                        <strong>Đại diện:</strong> 
-                        <br />
-                        <span>{orderDetails.representative}</span>
-                    </div>
-                    <div>
-                        <strong>Mã số thuế:</strong> 
-                        <br />
-                        <span>{orderDetails.taxCode}</span>
-                    </div>
-                    <div>
-                        <strong>Địa chỉ:</strong> 
-                        <br />
-                        <span>{orderDetails.address}</span>
-                    </div>
-                    <div>
-                        <strong>Suất ăn:</strong> 
-                        <br />
-                        <span>{orderDetails.session.join(", ")}</span>
-                    </div>
-                    <div>
-                        <strong>Món chính:</strong> 
-                        <br />
-                        <span>{orderDetails.mainCourse}</span>
-                    </div>
-                    <div>
-                        <strong>Giá suất ăn:</strong> 
-                        <br />
-                        <span>{orderDetails.mealTypePrice}</span>
-                    </div>
-                    <div>
-                        <strong>Số lượng (30,000 VND):</strong> 
-                        <br />
-                        <span>{orderDetails.quantity30000}</span>
-                    </div>
-                    <div>
-                        <strong>Số lượng (50,000 VND):</strong> 
-                        <br />
-                        <span>{orderDetails.quantity50000}</span>
-                    </div>
-                    <div>
-                        <strong>Ghi chú:</strong> 
-                        <br />
-                        <span>{orderDetails.notes}</span>
-                    </div>
-                    <div>
-                        <strong>Trạng thái:</strong> 
-                        <br />
-                        <span>{orderDetails.status.join(", ")}</span>
-                    </div>
-                    <div>
-                        <strong>Bếp trưởng:</strong> 
-                        <br />
-                        <span>{orderDetails.headchef}</span>
-                    </div>
-                </div>
-            ) :
-                (
-                <div>Không có thông tin đơn hàng để hiển thị.</div> 
-                )
-            }
-        </Modal>
-    );
+interface OrderDetailModalProps {
+	isModalVisible: boolean;
+	handleModalCancel: () => void;
+	orderDetails: OrderForCustomer | undefined;
+}
+
+const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
+	isModalVisible,
+	handleModalCancel,
+	orderDetails,
+}: any) => {
+	if (!orderDetails) return null;
+
+	const columns = [
+		{
+			title: 'Ca ăn',
+			dataIndex: 'name',
+			key: 'name',
+		},
+		{
+			title: 'Số lượng',
+			dataIndex: 'quantity',
+			key: 'quantity',
+		},
+		{
+			title: 'Đơn giá',
+			dataIndex: 'price',
+			key: 'price',
+			render: (price: number) => `${price} đ`,
+		},
+	];
+
+	return (
+		<Modal
+			title={`Chi tiết đơn hàng: ${orderDetails.orderID}`}
+			open={isModalVisible}
+			onCancel={handleModalCancel}
+			footer={null}
+			width={800}
+		>
+			<div className='mb-4'>
+				<p>
+					<strong>Ngày đặt hàng:</strong>{' '}
+					{orderDetails.orderDate && new Date(orderDetails.orderDate).toLocaleDateString('vi-VN')}
+				</p>
+				<p>
+					<strong>Tổng tiền:</strong> {orderDetails.totalPrice} đ
+				</p>
+				<p>
+					<strong>Trạng thái: </strong>
+					{(() => {
+						let color = '';
+						let text = '';
+
+						switch (orderDetails.status) {
+							case 1:
+								color = 'blue';
+								text = 'Chờ xác nhận';
+								break;
+							case 2:
+								color = 'green';
+								text = 'Đã xác nhận';
+								break;
+							case 3:
+								color = 'orange';
+								text = 'Đang giao';
+								break;
+							case 4:
+								color = 'purple';
+								text = 'Đã giao';
+								break;
+							case 5:
+								color = 'cyan';
+								text = 'Đã nhận hàng';
+								break;
+							default:
+								color = 'gray';
+								text = 'Không xác định';
+						}
+
+						return <Tag color={color}>{text}</Tag>;
+					})()}
+				</p>
+			</div>
+			<Table
+				dataSource={orderDetails.orderDetail}
+				columns={columns}
+				rowKey='id'
+				pagination={false}
+			/>
+		</Modal>
+	);
 };
 
 export default OrderDetailModal;

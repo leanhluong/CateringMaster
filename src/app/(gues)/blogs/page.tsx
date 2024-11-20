@@ -1,9 +1,9 @@
+import Blogs from '@/components/Gues/Blogs/Blog';
 import React from 'react';
 
 const page = () => {
 	return (
-		<div>
-		</div>
+		<Blogs/>
 	);
 };
 
