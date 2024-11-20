@@ -23,7 +23,6 @@
 	  }
 
 	const ListOrder = () => {
-		const [searchText, setSearchText] = useState('');
 		const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 		const [orderInEdit, setOrderInEdit] = useState<OrderForCustomer | undefined>();
 		const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
