@@ -157,20 +157,26 @@ import { ENDPOINTS } from '@/api/constants';
 import { useRouter } from 'next/navigation';
 import fetcher from '@/api/fetcher';
 import { getCookie } from 'cookies-next';
+import ChangePasswordModal from './Authentication/ChangePassword/ChangePasswordModel';
+import EditProfileModal from './User/EditProfile/EditProfileModel';
 
 const Header = ({ toggleCollapsed, collapsed }: any) => {
 	const [isModalVisible, setIsModalVisible] = useState(false);
+	const [isProfileModalVisible, setProfileModalVisible] = useState(false);
+	const [isPasswordModalVisible, setPasswordModalVisible] = useState(false);
 	const [isEditing, setIsEditing] = useState(false);
 	const [avatar, setAvatar] = useState('/images/user.jpg');
+	const [data, setData] = useState<any>();
 	const [form] = Form.useForm();
 	const router = useRouter();
-	const getFullName = getCookie('fullname')?.toString() ?? '' ;
-
-
+	const getRoleType = getCookie('roleType')?.toString() ?? '' ;
 
 	const handleMenuClick = ({ key }: any) => {
 		if (key === '1') {
-			setIsModalVisible(true);
+			//setIsModalVisible(true);
+			setProfileModalVisible(true);
+		} else if (key === '2') {
+			setPasswordModalVisible(true);
 		} else if (key === '3') {
 			handleLogout();
 		}
@@ -186,15 +192,14 @@ const Header = ({ toggleCollapsed, collapsed }: any) => {
 			if(response?.ok){
 				await fetch('/api/logout', {
 					method: 'GET',
-					credentials: 'include', // Đảm bảo cookies được gửi kèm theo request
+					credentials: 'include', 
 				  });
-				message.success('Logged out successfully');
+				message.success('Đăng xuất thành công ... ');
 				router.push('/login');
 			} else {
-				message.error('Logout failed');
+				message.error('Đăng xuất thất bại');
 			}
 		} catch (error) {
-			console.error('Error', error);
 			message.error('An error occurred while logging out');
 		}
 	};
@@ -210,6 +215,7 @@ const Header = ({ toggleCollapsed, collapsed }: any) => {
 			const response = await axiosInstance.get('/User/ViewProfile', {});
 			form.setFieldsValue(response.data.object);
 			setAvatar(response.data.object.avatar || '/images/user.jpg'); // Set avatar if exists
+			setData(response.data.object)
 		} catch (error) {
 			console.error('Error fetching data:', error);
 		}
@@ -296,7 +302,7 @@ const Header = ({ toggleCollapsed, collapsed }: any) => {
 					<div className="flex items-center gap-4">
 						<div className='hidden text-right lg:block'>
 							<p className='block text-sm font-medium text-black dark:text-white'>Xin chào !</p>
-							<p className='block text-xs'>{getFullName}</p>
+							<p className='block text-xs'>{data?.fullName}</p>
 						</div>
 						<div>
 							<Avatar
@@ -308,20 +314,21 @@ const Header = ({ toggleCollapsed, collapsed }: any) => {
 					</div>
 				</Dropdown>
 			</div>
-
 			<Modal
 				title='Thông Tin Cá Nhân'
 				open={isModalVisible}
 				onCancel={handleCancel}
 				footer={[
-					<Button
-						key='edit'
-						type='primary'
-						onClick={handleEdit}
-						disabled={isEditing}
-					>
-						Chỉnh sửa
-					</Button>,
+					getRoleType !== '2' && (
+						<Button
+							key='edit'
+							type='primary'
+							onClick={handleEdit}
+							disabled={isEditing}
+						>
+							Chỉnh sửa
+						</Button>
+					),
 					<Button
 						key='cancel'
 						onClick={handleCancel}
@@ -390,6 +397,14 @@ const Header = ({ toggleCollapsed, collapsed }: any) => {
 					</Form.Item>
 				</Form>
 			</Modal>
+			<EditProfileModal
+				isVisible={isProfileModalVisible}
+				onClose={() => setProfileModalVisible(false)}
+			/>
+			<ChangePasswordModal
+				isVisible={isPasswordModalVisible}
+				onClose={() => setPasswordModalVisible(false)}
+			/>
 		</header>
 	);
 };

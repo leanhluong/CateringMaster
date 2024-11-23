@@ -72,10 +72,7 @@ export const CreateOrder = ({ order }: CreateOrderProps) => {
 					quantity: quantities[`${meal.mealID}-${al.mealPriceID}`] || 0,
 				}))
 			);
-			console.log(orderItems);
-
 			setIsLoading(true);
-
 			const payload = {
 				customerId: data?.object.Customer?.customerID,
 				orderdate: selectedDate,
@@ -85,15 +82,7 @@ export const CreateOrder = ({ order }: CreateOrderProps) => {
 			};
 			const responseData = await creatOrder(payload);
 			console.log(responseData);
-			// if(responseData?.isOk){
-			//     console.log(responseData);
-			messageApi.success("tạo đơn hàng thành công! Đang chuyển hướng đến trang đăng nhập...");
-			//     setTimeout(() => {
-			//         router.push('/login');
-			//     }, 1500);
-			// }else {
-			//     messageApi.error(responseData?.object || "Đăng ký thất bại. Vui lòng thử lại.");
-			// }
+			messageApi.success("tạo đơn hàng thành công");
 		} catch (error) {
 			messageApi.error('creatOrdergit failed. Please try again.');
 		} finally {
