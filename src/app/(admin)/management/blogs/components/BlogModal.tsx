@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Modal, Form, Input, DatePicker, Upload, Button, message, Image } from 'antd';
 import { CameraOutlined } from '@ant-design/icons';
-import { Editor } from '@tinymce/tinymce-react';
 import dayjs from 'dayjs';
 import axiosInstance from '@/api/axiosInstance';
+import { CKEditor } from '@ckeditor/ckeditor5-react';
+import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
 
 const BlogModal = ({ id, open, handleModalCancel, initialValues = {}, isView }: any) => {
     const [form] = Form.useForm();
@@ -92,8 +93,9 @@ const BlogModal = ({ id, open, handleModalCancel, initialValues = {}, isView }: 
             console.error('Error fetching data:', error);
         }
     }
-    const handleEditorChange = (newContent: any) => {
-        setContent(newContent);
+    const handleEditorChange = (event: any, editor: any) => {
+        const data = editor.getData();
+        setContent(data);
     };
 
     const updatePost = async (data: any) => {
@@ -208,30 +210,33 @@ const BlogModal = ({ id, open, handleModalCancel, initialValues = {}, isView }: 
                         },
                     ]}
                 >
-                    <div style={{ cursor: 'move' }}>
-                        <Editor
-                            onEditorChange={handleEditorChange}
-                            disabled={isView ? true : false}
-                            apiKey='5o040oempq7odh2w4oixd051gxzc9f2r91rk9epg978xn09s'
-                            init={{
-                                height: 300,
-                                width: '100%',
-                                menubar: false,
-                                branding: false,
-                                statusbar: false,
-                                plugins: [
-                                    'advlist autolink lists link image charmap print preview anchor',
-                                    'searchreplace visualblocks code fullscreen',
-                                    'insertdatetime media table paste code help wordcount'
-                                ],
-                                toolbar:
-                                    'undo redo | formatselect | bold italic backcolor | \
-                                    alignleft aligncenter alignright alignjustify | \
-                                    bullist numlist outdent indent | removeformat | help'
-                            }}
-                            initialValue={detail?.content}
-                        />
-                    </div>
+                    <CKEditor
+                        editor={ClassicEditor}
+                        data={content || ''}
+                        onChange={handleEditorChange}
+                        config={{
+                            toolbar: [
+                                'heading',
+                                '|',
+                                'bold',
+                                'italic',
+                                'link',
+                                'bulletedList',
+                                'numberedList',
+                                'blockQuote',
+                                '|',
+                                'imageUpload',
+                                'insertTable',
+                                'mediaEmbed',
+                                '|',
+                                'undo',
+                                'redo',
+                            ],
+                            ckfinder: {
+                                uploadUrl: 'http://localhost:6322/api/File/UploadImagePost', // Thay bằng API upload ảnh của bạn
+                            },
+                        }}
+                    />
                 </Form.Item>
                 {
                     !isView
