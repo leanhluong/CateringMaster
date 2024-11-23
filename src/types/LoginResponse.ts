@@ -1,12 +1,21 @@
 export interface LoginResponse {
-    isOk?: boolean;
-    isError?: boolean;
-    object?: {
-        fullName?: string;
-        username?: string;
-        email?: string;
-        token?: string;
-        expiredDate?: string;
-        companyName?: string;
-    }
+	isOk?: boolean;
+	isError?: boolean;
+	object?: {
+		id: string;
+		userID: string;
+		accountID: string;
+		username: string;
+		fullName: string;
+		phoneNumber: string;
+		email: string;
+		isRememberPassword: boolean;
+		token: string;
+		expiredDate: string;
+		createDate: string;
+		timeUpdateExpiredDateToDB: string;
+		ipAddress: string;
+		accountType: number;
+		roleType: number;
+	};
 }

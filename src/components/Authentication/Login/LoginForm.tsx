@@ -19,7 +19,6 @@ export const LoginForm = () => {
 	const router = useRouter();
 	const [messageApi, contextHolder] = message.useMessage();
 
-
 	const onFinish: FormProps<FormValues>['onFinish'] = async (values) => {
 		try {
 			setIsLoading(true);
@@ -28,37 +27,34 @@ export const LoginForm = () => {
 			console.log(responseData);
 			if (responseData?.isOk) {
 				await fetch('/api/login', { method: 'post', body: JSON.stringify(responseData) });
-				messageApi.success("Login successful! Redirecting to Home page...");
+				messageApi.success('Đăng nhập thành công .......');
 
-				if(responseData.object.roleType === 1){
-					setTimeout(() => {
+				switch (responseData.object.roleType) {
+					case 1:
 						router.push('/management/dashboard');
-					}, 1500);					
-				} else if(responseData.object.roleType === 2){
-					setTimeout(() => {
+						break;
+					case 2:
 						router.push('/manage_customer/home');
-					}, 1500);
-				}
-				else if(responseData.object.roleType === 3){
-					setTimeout(() => {
+						break;
+					case 3:
 						router.push('/management_headchef/menu');
-					}, 1500);
+						break;
+					case 4:
+						router.push('/management_headchef/menu');
+						break;
+					case 5:
+						router.push('/management_headchef/menu');
+						break;
+					default:
+						router.push('/manage_customer/home');
+						break;
 				}
-				else if(responseData.object.roleType === 5){
-					setTimeout(() => {
-						router.push('/management/dashboard');
-					}, 1500);
-				}				
-				else setTimeout(() => {
-					router.push('/manage_customer/home');
-					}, 1500);					
-			}else {
-				messageApi.error(responseData?.object || "Đăng nhập thất bại. Vui lòng thử lại ...");
-			  }
-
+			} else {
+				messageApi.error(responseData?.object || 'Đăng nhập thất bại. Vui lòng thử lại ...');
+			}
 		} catch (error) {
 			console.log('ERROR: ', error);
-			messageApi.error("Email hoặc mật khẩu không chính xác, vui lòng kiểm tra lại ....")
+			messageApi.error('Email hoặc mật khẩu không chính xác, vui lòng kiểm tra lại ....');
 		} finally {
 			setIsLoading(false);
 		}
@@ -68,7 +64,7 @@ export const LoginForm = () => {
 		console.log('Failed:', errorInfo);
 	};
 	return (
-		<div className="mt-20 p-8 min-w-sm mx-auto bg-white shadow-lg rounded-lg">
+		<div className='min-w-sm mx-auto mt-20 rounded-lg bg-white p-8 shadow-lg'>
 			{contextHolder}
 			<div className='mb-6'>
 				<div className='relative mx-auto aspect-square w-[50%]'>
@@ -78,22 +74,22 @@ export const LoginForm = () => {
 						fill
 					/>
 				</div>
-				<p className='text-center text-4xl font-bold italic mt-4'>Login</p>
+				<p className='mt-4 text-center text-4xl font-bold italic'>Login</p>
 			</div>
 
 			<Form
-				layout="vertical"
+				layout='vertical'
 				name='basic'
 				onFinish={onFinish}
 				onFinishFailed={onFinishFailed}
-				className= 'w-[500px] text-nowrap'
+				className='w-[500px] text-nowrap'
 			>
 				<Form.Item<FormValues>
 					name='email'
 					label='Email'
 					rules={[
 						{ required: true, message: 'Please input your Email!' },
-						{ type: 'email', message: 'The input is not valid E-mail!'}
+						{ type: 'email', message: 'The input is not valid E-mail!' },
 					]}
 					className='dasdas123 w-full'
 				>
@@ -119,7 +115,7 @@ export const LoginForm = () => {
 					>
 						<Checkbox>Remember me</Checkbox>
 					</Form.Item>
-					
+
 					<Link href='/forgot-password'>Forgot Password?</Link>
 				</div>
 
@@ -128,7 +124,7 @@ export const LoginForm = () => {
 					htmlType='submit'
 					className='w-full uppercase text-link'
 					loading={isLoading}
-					shape="round"
+					shape='round'
 				>
 					Sign in
 				</Button>
@@ -136,17 +132,28 @@ export const LoginForm = () => {
 
 			<div className='mt-8 text-center'>
 				<p>
-					Don’t have any account ? 
+					Don’t have any account ?
 					<Link
 						href={'/register'}
 						className='ml-5'
 					>
-						<Button icon={<LoginOutlined />} className="mt-2" >Register</Button>
+						<Button
+							icon={<LoginOutlined />}
+							className='mt-2'
+						>
+							Register
+						</Button>
 					</Link>
 				</p>
 				<div className='mt-2'>
 					<p>or sign in with:</p>
-					<Button icon={<GoogleOutlined />} className="mt-2" shape="round">Google</Button>
+					<Button
+						icon={<GoogleOutlined />}
+						className='mt-2'
+						shape='round'
+					>
+						Google
+					</Button>
 				</div>
 			</div>
 		</div>

@@ -3,4 +3,4 @@ export const EXPIRED_DATE = 'expiredDate';
 export const FULLNAME = 'fullname';
 export const EMAIL = 'email';
 export const USERNAME = 'username';
-export const COMPANY_NAME = 'companyName';
+export const ROLE_TYPE = 'companyName';
