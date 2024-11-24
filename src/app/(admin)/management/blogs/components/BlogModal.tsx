@@ -76,7 +76,7 @@ const BlogModal = ({ id, open, handleModalCancel, initialValues = {}, isView }: 
             const file = data.coverImage.file;
             const formData = new FormData();
             formData.append("file", file);
-            const response2 = await axiosInstance.post(`File/UploadFile?fileName=b`, formData,
+            const response2 = await axiosInstance.post('File/UploadFileCloudinary', formData,
                 {
                     headers: {
                         "Content-Type": "multipart/form-data",
@@ -107,7 +107,7 @@ const BlogModal = ({ id, open, handleModalCancel, initialValues = {}, isView }: 
                 const file = data.coverImage.file;
                 const formData = new FormData();
                 formData.append("file", file);
-                const response2 = await axiosInstance.post(`File/UploadFile?fileName=b`, formData,
+                const response2 = await axiosInstance.post('File/UploadFileCloudinary', formData,
                     {
                         headers: {
                             "Content-Type": "multipart/form-data",
