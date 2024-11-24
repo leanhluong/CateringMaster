@@ -1,22 +1,28 @@
 "use client";
 import React, { useEffect, useState } from 'react';
-import { Table, Input, Button, Space, Pagination, Popconfirm, message, Form } from 'antd';
-import { EditOutlined, DeleteOutlined } from '@ant-design/icons';
-import UserModal from './components/UserModal';
+import { Table, Input, Button, Space, Pagination, Popconfirm, Select, Switch } from 'antd';
 import axiosInstance from '@/api/axiosInstance';
+import ModalChangeStatus from './components/SwitchModal';
+
+const { Option } = Select;
+
+interface RoleItem {
+    roleID: string,
+    roleName: string,
+}
 
 const Users = () => {
     const [data, setData] = useState({} as any)
     const [isLoading, setLoading] = useState(true)
-    const [isModalVisible, setIsModalVisible] = useState(false);
-    const [form] = Form.useForm();
+    const [openModalChangeStatus, setOpenModalChangeStatus] = useState(false)
+    const [roles, setRoles] = useState<RoleItem[]>([])
     const [params, setParams] = useState({
         TextSearch: "",
         RoleName: "",
         PageSize: 10,
         CurrentPage: 1,
     })
-    const fetchData = async () => {
+    const getListUser = async () => {
         try {
             const response = await axiosInstance.get('/User/ListUser', {
                 params: params,
@@ -27,96 +33,136 @@ const Users = () => {
         }
     };
 
-    const deleteUser = async (id: any) => {
+    const updateRole = async (record: any, roleID: string) => {
         try {
-            const response = await axiosInstance.delete('/User/DeleteUser', {
-                params: {
-                    UserID: id,
+            setLoading(true);
+            const res = await axiosInstance.put<any, any>(`User/UpdateRole`,
+                {
+                    roleID
                 },
-            });
-            if (response?.data.statusCode === 200) {
-                message.success("Xóa khách hàng thành công")
-                fetchData();
-            }
-        } catch (error) {
-            console.error('Error fetching data:', error);
+                {
+                    params: {
+                        UserID: record.userID,
+                    },
+                }
+            );
+            if (!!res?.isError) return
+            getListUser();
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const getListRole = async () => {
+        try {
+            setLoading(true)
+            const res = await axiosInstance.get<any, any>("Role/GetListRole", {})
+            if (!!res?.isError) return
+            setRoles(res?.data?.object)
+        } finally {
+            setLoading(false)
         }
     }
     useEffect(() => {
+        getListRole()
+    }, [])
+
+    useEffect(() => {
         setLoading(true);
-        fetchData();
+        getListUser();
         setLoading(false)
     }, [params])
 
     const columns = [
         { title: 'STT', dataIndex: 'index', key: 'index' },
-        { title: 'Họ và tên', dataIndex: 'fullName', key: 'fullName' },
-        { title: 'Giới tính', dataIndex: 'sex', key: 'sex' },
-        { title: 'Email', dataIndex: 'email', key: 'email' },
-        { title: 'Phone', dataIndex: 'phoneNumber', key: 'phoneNumber' },
-        // {
-        //     title: 'RoleName',
-        //     key: 'roleName',
-        //     render: (_: any, record: any) => (
-        //         <span>
-        //             {record.roleNames.length > 0 ? record.roleNames[0].roleName : 0}
-        //         </span>
-        //     ),
-        // },
-        // {
-        //     title: 'Description',
-        //     key: 'description',
-        //     render: (_: any, record: any) => (
-        //         <span>
-        //             {record.roleNames.length > 0 ? record.roleNames[0].description : 'No description available'}
-        //         </span>
-        //     ),
-        // },
-        // {
-        //     title: 'Status',
-        //     dataIndex: 'isActive',
-        //     key: 'isActive',
-        //     // render: (status: string | string[]) => {
-        //     //     const statuses = Array.isArray(status) ? status : [status]; // Kiểm tra nếu `status` là mảng, nếu không, chuyển thành mảng
-        //     //     return (
-        //     //         <span>
-        //     //             {statuses.map((sta) => {
-        //     //                 let color = sta === 'Active' ? 'green' : 'geekblue';
-        //     //                 if (sta === 'Suspended') {
-        //     //                     color = 'volcano';
-        //     //                 }
-        //     //                 return (
-        //     //                     <Tag color={color} key={sta}>
-        //     //                         {sta.toUpperCase()}
-        //     //                     </Tag>
-        //     //                 );
-        //     //             })}
-        //     //         </span>
-        //     //     );
-        //     // },
-        // },
         {
-            title: 'Action',
+            title: 'Họ và tên',
+            dataIndex: 'fullName',
+            key: 'fullName',
+            render: (text: string, record: any) => (
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <img
+                        src={record.avatar || '/default-avatar.png'}
+                        alt="avatar"
+                        style={{
+                            width: '40px',
+                            height: '40px',
+                            borderRadius: '50%',
+                            objectFit: 'cover',
+                        }}
+                    />
+                    <span>{text}</span>
+                </div>
+            ),
+        },
+        {
+            title: 'Giới tính',
+            dataIndex: 'sex',
+            key: 'sex',
+            render: (sex: number) => (sex === 1 ? 'Nam' : sex === 2 ? 'Nữ' : 'Không xác định'),
+        },
+        { title: 'Email', dataIndex: 'email', key: 'email' },
+        { title: 'Số điện thoại', dataIndex: 'phoneNumber', key: 'phoneNumber' },
+        {
+            title: 'Vai trò',
+            dataIndex: 'roleName',
+            key: 'roleName',
+            render: (_: any, record: RoleItem) => (
+                <Select
+                    value={record?.roleName}
+                    onChange={async (value) => {
+                        await updateRole(record, value)
+                    }}
+                    style={{ width: '100%' }}
+                >
+                    {roles.map((role, idx) => (
+                        <Option key={idx} value={role.roleID}>
+                            {role.roleName}
+                        </Option>
+                    ))}
+                </Select>
+            ),
+        },
+        {
+            title: "Trạng thái",
+            dataIndex: "isActive",
+            key: "isActive",
+            render: (isActive: boolean) => (
+                <span
+                    className={`px-2 py-1 text-sm font-medium rounded border ${isActive
+                        ? "bg-green-100 text-green-700 border-green-500"
+                        : "bg-red-100 text-red-700 border-red-500"
+                        }`}
+                >
+                    {isActive ? "Đang hoạt động" : "Đã chặn"}
+                </span>
+            ),
+        },
+        {
+            title: 'Hành động',
             key: 'action',
             render: (text: any, record: any) => (
                 <Space size="middle">
-                    <Button icon={<EditOutlined />}
-                    // onClick={() => handleEdit(record)}
-                    />
-                    <Popconfirm
-                        title="Xóa khách hàng"
-                        description="Bạn có chắc chắn muốn xóa khách hàng này"
-                        onConfirm={() => {
-                            deleteUser(record.userID);
-                        }}
-                        okText="Yes"
-                        cancelText="No"
-                    >
-                        <Button icon={<DeleteOutlined />} danger />
-                    </Popconfirm>
+                    {record.isActive ? (
+                        <Button
+                            type="primary"
+                            danger
+                            onClick={() => setOpenModalChangeStatus(record)}
+                        >
+                            Vô hiệu hóa
+                        </Button>
+                    ) : (
+                        <Button
+                            type="primary"
+                            onClick={() => setOpenModalChangeStatus(record)}
+                        >
+                            Mở tài khoản
+                        </Button>
+                    )}
                 </Space>
             ),
         },
+
     ];
 
     return (
@@ -159,7 +205,15 @@ const Users = () => {
                 }))}
                 style={{ marginTop: '16px' }}
             />
-            {/* <UserModal isModalVisible={isModalVisible} handleModalOk={handleModalOk} handleModalCancel={handleModalCancel} form={form} /> */}
+            {
+                !!openModalChangeStatus && (
+                    <ModalChangeStatus
+                        open={openModalChangeStatus}
+                        onCancel={() => setOpenModalChangeStatus(false)}
+                        onOk={getListUser}
+                    />
+                )
+            }
         </div>
     );
 };

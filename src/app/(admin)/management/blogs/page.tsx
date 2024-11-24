@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import { Table, Input, Button, Space, Pagination, Select, Modal, Switch } from "antd";
+import { Table, Input, Button, Space, Pagination, Select, Switch } from "antd";
 import { EditOutlined, EyeOutlined, PlusOutlined } from "@ant-design/icons";
 import BlogModal from "./components/BlogModal";
 import axiosInstance from '@/api/axiosInstance';
@@ -57,16 +57,28 @@ const BlogManagement = () => {
             title: "Tiêu đề",
             dataIndex: "title",
             key: "title",
-            render: (text: string, record: any) => (
-                <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                    <img
-                        src={record.coverImageUrl}
-                        alt={text}
-                        style={{ width: "40px", height: "40px", objectFit: "cover", borderRadius: "4px" }}
-                    />
-                    <span>{text}</span>
-                </div>
-            ),
+            render: (text: string, record: any) => {
+                const maxWords = 10;
+                const truncatedText = text.split(" ").length > maxWords
+                    ? text.split(" ").slice(0, maxWords).join(" ") + "..."
+                    : text;
+
+                return (
+                    <div className="flex items-center gap-2">
+                        <img
+                            src={record.coverImageUrl}
+                            alt={text}
+                            className="w-10 h-10 object-cover rounded-md"
+                        />
+                        <span
+                            className="truncate overflow-hidden whitespace-nowrap"
+                            title={text}
+                        >
+                            {truncatedText}
+                        </span>
+                    </div>
+                );
+            },
         },
         {
             title: "Ngày công bố",
@@ -90,21 +102,21 @@ const BlogManagement = () => {
             key: "createdBy",
 
         },
-        {
-            title: "Trạng thái",
-            dataIndex: "isPublic",
-            key: "isPublic",
-            render: (isPublic: boolean) => (
-                <span
-                    className={`px-2 py-1 text-sm font-medium rounded border ${isPublic
-                        ? "bg-green-100 text-green-700 border-green-500"
-                        : "bg-red-100 text-red-700 border-red-500"
-                        }`}
-                >
-                    {isPublic ? "Đã bật" : "Đã tắt"}
-                </span>
-            ),
-        },
+        // {
+        //     title: "Trạng thái",
+        //     dataIndex: "isPublic",
+        //     key: "isPublic",
+        //     render: (isPublic: boolean) => (
+        //         <span
+        //             className={`px-2 py-1 text-sm font-medium rounded border ${isPublic
+        //                 ? "bg-green-100 text-green-700 border-green-500"
+        //                 : "bg-red-100 text-red-700 border-red-500"
+        //                 }`}
+        //         >
+        //             {isPublic ? "Đã bật" : "Đã tắt"}
+        //         </span>
+        //     ),
+        // },
         {
             title: "Hành động",
             key: "action",
