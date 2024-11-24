@@ -182,6 +182,8 @@ const Header = ({ toggleCollapsed, collapsed }: any) => {
 		}
 	};
 
+	console.log('12', data?.avatar);
+	console.log('13	', avatar);
 	const handleLogout = async () => {
 		try {
 			const response =  await fetcher(
@@ -307,7 +309,7 @@ const Header = ({ toggleCollapsed, collapsed }: any) => {
 						<div>
 							<Avatar
 								size='large'
-								src={avatar}
+								src={data?.avatar}
 								className='cursor-pointer'
 							/>
 						</div>
@@ -400,6 +402,8 @@ const Header = ({ toggleCollapsed, collapsed }: any) => {
 			<EditProfileModal
 				isVisible={isProfileModalVisible}
 				onClose={() => setProfileModalVisible(false)}
+				setData={setData}
+				SAvatar={setAvatar}
 			/>
 			<ChangePasswordModal
 				isVisible={isPasswordModalVisible}

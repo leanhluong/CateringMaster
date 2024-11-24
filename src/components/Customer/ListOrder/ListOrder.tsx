@@ -1,7 +1,7 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import { Table, Input, Button, Space, Select, Form, Tag, Modal, Pagination, Divider, DatePicker, Popconfirm } from 'antd';
-import { EditOutlined, DeleteOutlined, PlusOutlined } from '@ant-design/icons';
+import { EditOutlined, DeleteOutlined, PlusOutlined, ConsoleSqlOutlined } from '@ant-design/icons';
 import OrderDetailModal from '@/components/Customer/OrderDetail/OrderDetailModal';
 import { CUSTOMER_ENDPOINTS } from '@/api/constants';
 import fetcher from '@/api/fetcher';
@@ -50,6 +50,8 @@ const ListOrder = () => {
 			);
 			const result = await response.json();
 			setData(result);
+			console.log(result);
+			
 		} catch (error) {
 			console.error('Error', error);
 		} finally {
@@ -291,12 +293,12 @@ const ListOrder = () => {
 
 				<Table
 					columns={columns}
-					dataSource={data?.object?.Order.map((item: any, index: number) => {
-						return {
-							...item,
-							index: (index + 1) + (params.CurrentPage - 1) * params.PageSize
-						}
-					})}
+					// dataSource={data?.object?.Order.map((item: any, index: number) => {
+					// 	return {
+					// 		...item,
+					// 		index: (index + 1) + (params.CurrentPage - 1) * params.PageSize
+					// 	}
+					// })}
 					loading={loading}
 					rowKey={data?.object?.Order?.orderDate}
 					pagination={false}

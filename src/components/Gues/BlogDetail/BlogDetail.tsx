@@ -35,7 +35,7 @@ const BlogDetail = () => {
 	const [loading, setLoading] = useState(true);
 	const [params, setParams] = useState({
 		TextSearch: '',
-		PageSize: 3,
+		PageSize: 6,
 		CurrentPage: 2,
 	});
 
@@ -120,12 +120,12 @@ const BlogDetail = () => {
 						</div>
 					</div>
 					<h2 className='mb-4 text-3xl font-semibold text-blue-500'>Bài viết liên quan</h2>
-					<div className='mx-auto grid gap-6 px-4 py-6 md:grid-cols-2 lg:grid-cols-3'>
+					<div className='mx-auto grid gap-6 px-4 py-6 md:grid-cols-2 lg:grid-cols-3 '>
 						{data?.object?.PostList?.map((blog: Blog) => (
 							<div
 								onClick={()=> router.push(`/blog-detail?postID=${blog.postID}`)}
 								key={blog.postID}
-								className='mb-6 rounded-lg bg-white shadow-md'
+								className='mb-6 rounded-lg bg-white shadow-md cursor-pointer'
 							>
 								<img
 									src={blog.coverImageUrl}

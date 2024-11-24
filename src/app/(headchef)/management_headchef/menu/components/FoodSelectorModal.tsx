@@ -1,11 +1,6 @@
 import axiosInstance from "@/api/axiosInstance";
 import { Input, Modal, Button, message } from "antd"
-import { useEffect } from "react";
-
-interface FoodItem {
-    id: number;
-    name: string;
-}
+import { FoodItem } from "../[id]/page";
 
 interface FoodSelectorModalProps {
     isOpen: boolean;
@@ -67,7 +62,7 @@ function FoodSelectorModal({
                 {foodList.length > 0 ? (
                     foodList.map((food) => (
                         <Button
-                            key={food.id}
+                            key={food.foodId}
                             className="w-full"
                             onClick={() => onSelectFood(food)}
                         >

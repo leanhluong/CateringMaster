@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { Dispatch, useEffect, useState } from 'react';
 import { Avatar, Button, Form, Input, Modal, Upload, message } from 'antd';
 import { UploadOutlined } from '@ant-design/icons';
 import axiosInstance from '@/api/axiosInstance';
@@ -7,11 +7,13 @@ import { getCookie } from 'cookies-next';
 interface EditProfileModalProps {
 	isVisible: boolean;
 	onClose: () => void;
+	setData: Dispatch<any>;
+	SAvatar: Dispatch<any>;
 }
 
-const EditProfileModal = ({ isVisible, onClose }: EditProfileModalProps) => {
+const EditProfileModal = ({ isVisible, onClose, setData, SAvatar }: EditProfileModalProps) => {
 	const [isEditing, setIsEditing] = useState(false);
-	const [avatar, setAvatar] = useState('/images/user.jpg');
+	const [avatar, setAvatar] = useState('');
 	const [form] = Form.useForm();
 	const getRoleType = getCookie('roleType')?.toString() ?? '';
 
@@ -19,8 +21,8 @@ const EditProfileModal = ({ isVisible, onClose }: EditProfileModalProps) => {
 		try {
 			const response = await axiosInstance.get('/User/ViewProfile');
 			const profileData = response.data.object;
-			form.setFieldsValue(profileData); // Đổ dữ liệu vào form
-			setAvatar(profileData.avatar || '/images/user.jpg'); // Set avatar nếu có
+			form.setFieldsValue(profileData);
+			setAvatar(profileData.avatar || '/images/user.jpg');
 		} catch (error) {
 			message.error('Không thể tải thông tin người dùng.');
 		}
@@ -31,11 +33,15 @@ const EditProfileModal = ({ isVisible, onClose }: EditProfileModalProps) => {
 			const values = await form.validateFields();
 			const response = await axiosInstance.put('/User/UpdateProfile', {
 				...values,
+				avatar,
 			});
 			if (response.data.statusCode === 200) {
 				message.success('Cập nhật thông tin thành công!');
 				setIsEditing(false);
 				onClose();
+
+				const data1 = { ...values, avatar };
+				setData(data1);
 			} else {
 				message.error('Cập nhật thất bại!');
 			}
@@ -44,17 +50,34 @@ const EditProfileModal = ({ isVisible, onClose }: EditProfileModalProps) => {
 		}
 	};
 
-	// Xử lý upload ảnh đại diện
-	const handleUpload = (info: any) => {
+	const handleUpload = async (info: any) => {
+		if (info.file.status === 'uploading') {
+			return;
+		}
 		if (info.file.status === 'done') {
-			setAvatar(URL.createObjectURL(info.file.originFileObj));
-			message.success('Đổi ảnh đại diện thành công!');
+			const formData = new FormData();
+			formData.append('file', info.file.originFileObj);
+			try {
+				const response = await axiosInstance.post('File/UploadFileCloudinary', formData, {
+					headers: {
+						'Content-Type': 'multipart/form-data',
+					},
+				});
+				if (response.data?.object) {
+					setAvatar(response.data.object);
+					message.success('Đổi ảnh đại diện thành công!');
+				} else {
+					message.error('Tải ảnh lên thất bại!');
+				}
+			} catch (error) {
+				message.error('Có lỗi xảy ra khi tải ảnh!');
+			}
 		}
 	};
 
 	useEffect(() => {
 		if (isVisible) {
-			fetchProfile(); 
+			fetchProfile();
 		}
 	}, [isVisible]);
 
@@ -99,7 +122,10 @@ const EditProfileModal = ({ isVisible, onClose }: EditProfileModalProps) => {
 				form={form}
 				layout='vertical'
 			>
-				<Form.Item label='Avatar'>
+				<Form.Item
+					name='avatar'
+					label='Avatar'
+				>
 					<Avatar
 						size={64}
 						src={avatar}

@@ -10,9 +10,9 @@ interface ChangePasswordModalProps {
 }
 
 interface ChangePasswordFormValues {
-	currentPassword: string;
-	newPassword: string;
-	confirmPassword: string;
+	oldPassword: string;
+	password: string;
+	rePassword: string;
 }
 
 const ChangePasswordModal = ({ isVisible, onClose }: ChangePasswordModalProps) => {
@@ -25,9 +25,9 @@ const ChangePasswordModal = ({ isVisible, onClose }: ChangePasswordModalProps) =
 			setIsLoading(true);
 
 			const payload = {
-				currentPassword: values.currentPassword,
-				newPassword: values.newPassword,
-				confirmPassword: values.confirmPassword
+				oldPassword: values.oldPassword,
+				password: values.password,
+				rePassword: values.rePassword
 			};
 
 			console.log(payload);
@@ -71,14 +71,14 @@ const ChangePasswordModal = ({ isVisible, onClose }: ChangePasswordModalProps) =
 				onFinishFailed={onFinishFailed}
 			>
 				<Form.Item
-					name="currentPassword"
+					name="oldPassword"
 					label="Mật khẩu hiện tại"
 					rules={[{ required: true, message: 'Vui lòng nhập mật khẩu hiện tại!' }]}
 				>
 					<Input.Password placeholder="Nhập mật khẩu hiện tại" />
 				</Form.Item>
 				<Form.Item
-					name="newPassword"
+					name="password"
 					label="Mật khẩu mới"
 					rules={[
 						{ required: true, message: 'Vui lòng nhập mật khẩu mới!' },
@@ -91,14 +91,14 @@ const ChangePasswordModal = ({ isVisible, onClose }: ChangePasswordModalProps) =
 					<Input.Password placeholder="Nhập mật khẩu mới" />
 				</Form.Item>
 				<Form.Item
-					name="confirmPassword"
+					name="rePassword"
 					label="Xác nhận mật khẩu mới"
-					dependencies={['newPassword']}
+					dependencies={['password']}
 					rules={[
 						{ required: true, message: 'Vui lòng xác nhận mật khẩu!' },
 						({ getFieldValue }) => ({
 							validator(_, value) {
-								if (!value || getFieldValue('newPassword') === value) {
+								if (!value || getFieldValue('password') === value) {
 									return Promise.resolve();
 								}
 								return Promise.reject(new Error('Mật khẩu xác nhận không khớp!'));

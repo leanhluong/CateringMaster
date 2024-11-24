@@ -7,6 +7,7 @@ import { ResponseData } from '@/types';
 import { CalendarOutlined, SearchOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 
 const tags = [
 	'thực đơn cơm giao tận nơi',
@@ -96,17 +97,17 @@ const Blogs = () => {
 						</div>
 					) : (
 						data?.object?.PostList?.map((blog: Blog) => (
-							<div
-								onClick={()=> router.push(`/blog-detail?postID=${blog.postID}`)}
+							<Link
+								href={`/blog-detail?postID=${blog.postID}`}
 								key={blog.postID}
-								className='mb-6 flex rounded-lg bg-white shadow-md'
+								className='group overflow-hidden mb-6 flex rounded-lg bg-white shadow-md hover:shadow-2xl cursor-pointer'
 							>
 								<img
 									src={blog.coverImageUrl}
 									alt={blog.title}
-									className='h-72 w-1/3 object-cover'
+									className='h-72 w-1/3 object-cover transition-transform duration-300 group-hover:scale-110'
 								/>
-								<div className='flex-1 p-4'>
+								<div className='flex-1 p-4 ml-5'>
 									<h2 className='text-2xl font-semibold'>{blog.title}</h2>
 									<div className='my-5 text-sm text-gray-500'>
 										<CalendarOutlined className='mr-2 text-gray-400' />
@@ -121,7 +122,7 @@ const Blogs = () => {
 										Xem thêm {`>>`}
 									</Button>
 								</div>
-							</div>
+							</Link>
 						))
 					)}
 					<div className='flex justify-center py-5'>
