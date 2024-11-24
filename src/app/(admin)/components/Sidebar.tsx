@@ -57,6 +57,12 @@ const listMenu = [
         url: "/management/contact",
         label: <Link href="/management/contact">Quản lí liên hệ</Link>,
     },
+    {
+        key: '9',
+        icon: <MenuOutlined />,
+        url: "/management/feedbacks",
+        label: <Link href="/management/feedbacks">Quản lí phản hồi</Link>,
+    },
 
 ];
 
