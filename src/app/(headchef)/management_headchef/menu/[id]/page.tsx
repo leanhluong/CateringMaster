@@ -29,21 +29,24 @@ export interface GroupMenuResponse {
 	object?: GroupMenu[];
 }
 
-const transformData = (data: any): any[] => {
-	return Object.entries(data).reduce((result: any[], [key, items]: any) => {
+const transformData = (data: any, customerId: any): any => {
+	const menu = Object.entries(data).map(([key, items]: any) => {
 		const date = key.split('-').at(-1);
 		const menuGroupID = key.split('-').slice(0, -1).join('-');
 
-		const formattedDate = new Date(`2024-${date.split('/').reverse().join('-')}`).toISOString();		
-		const menuItem = {
+		const formattedDate = new Date(`2024-${date.split('/').reverse().join('-')}`).toISOString();
+
+		return {
 			menuGroupID: menuGroupID,
 			menuDate: formattedDate,
-			menuItems: items.map((item: FoodItem) => {
-				return item.foodId
-			}),
+			menuItems: items.map((item: FoodItem) => item.foodId),
 		};
-		return [...result, menuItem];
-	}, []);
+	});
+
+	return {
+		customerID: customerId,
+		menu,
+	};
 };
 
 const convertDataDetail = (rawData: any) => {
@@ -82,6 +85,8 @@ const FoodSelectorTable = () => {
 	const [searchText, setSearchText] = useState('');
 	const [weekStart, setWeekStart] = useState(dayjs().startOf('isoWeek'));
 	const [groupMenu, setGroupMenu] = useState<GroupMenu[]>();
+	const [messageApi, contextHolder] = message.useMessage();
+
 
 	const days = Array.from({ length: 6 }, (_, i) => weekStart.add(i, 'day').format('DD/MM'));
 	//const isLast = weekStart.add(7, 'day');
@@ -115,6 +120,7 @@ const FoodSelectorTable = () => {
 			console.error('Error fetching data:', error);
 		}
 	};
+
 	const getGroupMenu = async () => {
 		try {
 			const response = await axiosInstance.get<GroupMenuResponse>('/Menu/GetListMenuGroup', {
@@ -131,9 +137,11 @@ const FoodSelectorTable = () => {
 			const response = await axiosInstance.post('/Menu/CreateMenu', data);
 			if (response?.data?.statusCode === 200) {
 				message.success('Thêm thực đơn thành công!');
+				router.push('/management_headchef/menu');
 			}
 		} catch (error) {
 			console.error('Lỗi:', error);
+			message.error('Có lỗi xảy ra khi thêm thực đơn!');
 		}
 	};
 
@@ -188,10 +196,21 @@ const FoodSelectorTable = () => {
 	};
 
 	const handleSubmit = () => {
-		console.log('selectMenu', selectedMenu);
-		const transformedData = transformData(selectedMenu);
+		const transformedData = transformData(selectedMenu, id);
 		createMenu(transformedData);
 	};
+	// const handleSubmit = async () => {
+	// 	const transformedData = transformData(selectedMenu, id); // `id` là customerID
+	// 	try {
+	// 		await createMenu(transformedData); // Gửi dữ liệu qua API
+	// 		setSelectedMenu({}); // Reset selectedMenu về trạng thái ban đầu
+	// 		message.success('Thực đơn đã được gửi và dữ liệu đã xoá!');
+	// 	} catch (error) {
+	// 		console.error('Error:', error);
+	// 		message.error('Có lỗi xảy ra khi gửi thực đơn!');
+	// 	}
+	// };
+	
 
 	const dayNames = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
 	const columns = [
@@ -199,7 +218,7 @@ const FoodSelectorTable = () => {
 			title: 'Ca ăn',
 			dataIndex: 'menuGroupName',
 			key: 'menuGroupName',
-			//width: 150,
+			width: 200,
 		},
 		...days.map((day, index) => ({
 			title: `${dayNames[index]} (${day})`,
@@ -213,14 +232,13 @@ const FoodSelectorTable = () => {
 						{foods.map((food: FoodItem, i: number) => (
 							<p
 								key={i}
-								onClick={()=>{
-									setSelectedMenu( (prev: any)=>{
+								onClick={() => {
+									setSelectedMenu((prev: any) => {
 										return {
 											...prev,
-											[cellKey]: prev[cellKey].filter((item:any) => item.foodId !== food.foodId)
-										}
-									})
-									console.log("selected", selectedMenu)
+											[cellKey]: prev[cellKey].filter((item: any) => item.foodId !== food.foodId),
+										};
+									});
 								}}
 								className='cursor-pointer hover:text-blue-500'
 							>

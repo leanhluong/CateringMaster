@@ -5,7 +5,7 @@ import Sidebar from '../components/Silebar';
 import Footer from '../../../components/Footer';
 import clsx from 'clsx';
 
-const HeadChefLayout = ({ children }: { children: ReactNode }) => {
+const CustomerLayout = ({ children }: { children: ReactNode }) => {
 	const [collapsed, setCollapsed] = useState(false);
 	const toggleCollapsed = () => {
 		setCollapsed(!collapsed);
@@ -27,4 +27,4 @@ const HeadChefLayout = ({ children }: { children: ReactNode }) => {
 	);
 };
 
-export default HeadChefLayout;
+export default CustomerLayout;

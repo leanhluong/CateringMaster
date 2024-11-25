@@ -27,6 +27,160 @@ export interface OrderDetail {
 	price: string
 }
 
+const ordersss: OrderForManeger[] = [
+	{
+		orderID: "ORD001",
+		companyName: "ABC Corp",
+		address: "123 Main Street, City A",
+		nameRepresent: "John Doe",
+		nameHeadChef: "Chef Gordon",
+		nameDriver: "James Smith",
+		totalPrice: 500,
+		status: 1,
+		orderDate: "2024-11-24",
+		orderDetail: [
+			{ id: "D001", name: "Chicken Curry", quantity: "10", price: "50" },
+			{ id: "D002", name: "Rice", quantity: "20", price: "10" },
+		],
+	},
+	{
+		orderID: "ORD002",
+		companyName: "XYZ Ltd",
+		address: "456 Elm Street, City B",
+		nameRepresent: "Jane Doe",
+		nameHeadChef: "Chef Oliver",
+		nameDriver: "Emily Davis",
+		totalPrice: 300,
+		status: 2,
+		orderDate: "2024-11-23",
+		orderDetail: [
+			{ id: "D003", name: "Beef Stew", quantity: "15", price: "20" },
+			{ id: "D004", name: "Salad", quantity: "10", price: "15" },
+		],
+	},
+	{
+		orderID: "ORD003",
+		companyName: "Tech Solutions",
+		address: "789 Oak Street, City C",
+		nameRepresent: "Michael Scott",
+		nameHeadChef: "Chef Alice",
+		nameDriver: "Robert Brown",
+		totalPrice: 400,
+		status: 3,
+		orderDate: "2024-11-22",
+		orderDetail: [
+			{ id: "D005", name: "Fish Fry", quantity: "12", price: "30" },
+			{ id: "D006", name: "Fries", quantity: "20", price: "10" },
+		],
+	},
+	{
+		orderID: "ORD004",
+		companyName: "Foodies Inc",
+		address: "159 Pine Street, City D",
+		nameRepresent: "Sarah Connor",
+		nameHeadChef: "Chef Bob",
+		nameDriver: "William Johnson",
+		totalPrice: 200,
+		status: 4,
+		orderDate: "2024-11-21",
+		orderDetail: [
+			{ id: "D007", name: "Pasta", quantity: "15", price: "25" },
+			{ id: "D008", name: "Garlic Bread", quantity: "30", price: "5" },
+		],
+	},
+	{
+		orderID: "ORD005",
+		companyName: "Healthy Foods",
+		address: "951 Maple Avenue, City E",
+		nameRepresent: "Laura Wilson",
+		nameHeadChef: "Chef Clara",
+		nameDriver: "George Walker",
+		totalPrice: 350,
+		status: 5,
+		orderDate: "2024-11-20",
+		orderDetail: [
+			{ id: "D009", name: "Grilled Chicken", quantity: "10", price: "35" },
+			{ id: "D010", name: "Veggies", quantity: "20", price: "12" },
+		],
+	},
+	{
+		orderID: "ORD006",
+		companyName: "Vegan Delight",
+		address: "321 Birch Lane, City F",
+		nameRepresent: "David Adams",
+		nameHeadChef: "Chef Lily",
+		nameDriver: "Ethan Wright",
+		totalPrice: 280,
+		status: 6,
+		orderDate: "2024-11-19",
+		orderDetail: [
+			{ id: "D011", name: "Tofu Stir-fry", quantity: "15", price: "18" },
+			{ id: "D012", name: "Brown Rice", quantity: "20", price: "10" },
+		],
+	},
+	{
+		orderID: "ORD007",
+		companyName: "Corporate Eats",
+		address: "147 Cedar Road, City G",
+		nameRepresent: "Rebecca Miller",
+		nameHeadChef: "Chef Patrick",
+		nameDriver: "Matthew Evans",
+		totalPrice: 450,
+		status: 7,
+		orderDate: "2024-11-18",
+		orderDetail: [
+			{ id: "D013", name: "Steak", quantity: "10", price: "40" },
+			{ id: "D014", name: "Mashed Potatoes", quantity: "20", price: "15" },
+		],
+	},
+	{
+		orderID: "ORD008",
+		companyName: "Quick Serve",
+		address: "753 Spruce Drive, City H",
+		nameRepresent: "Chris Carter",
+		nameHeadChef: "Chef Hannah",
+		nameDriver: "Liam Martinez",
+		totalPrice: 250,
+		status: 8,
+		orderDate: "2024-11-17",
+		orderDetail: [
+			{ id: "D015", name: "Sandwich", quantity: "30", price: "8" },
+			{ id: "D016", name: "Soup", quantity: "15", price: "12" },
+		],
+	},
+	{
+		orderID: "ORD009",
+		companyName: "Fresh Meals",
+		address: "852 Walnut Avenue, City I",
+		nameRepresent: "Natalie Green",
+		nameHeadChef: "Chef Emma",
+		nameDriver: "Benjamin White",
+		totalPrice: 380,
+		status: 9,
+		orderDate: "2024-11-16",
+		orderDetail: [
+			{ id: "D017", name: "Burgers", quantity: "25", price: "15" },
+			{ id: "D018", name: "Coleslaw", quantity: "20", price: "5" },
+		],
+	},
+	{
+		orderID: "ORD010",
+		companyName: "Daily Treats",
+		address: "159 Willow Blvd, City J",
+		nameRepresent: "Mark Taylor",
+		nameHeadChef: "Chef Sophie",
+		nameDriver: "Jack Thompson",
+		totalPrice: 300,
+		status: 10,
+		orderDate: "2024-11-15",
+		orderDetail: [
+			{ id: "D019", name: "Pizza", quantity: "10", price: "25" },
+			{ id: "D020", name: "Soda", quantity: "30", price: "5" },
+		],
+	},
+];
+
+
 
 const ListOrderForManager = () => {
 	const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -295,7 +449,8 @@ const ListOrderForManager = () => {
 
 				<Table<any>
 					columns={columns}
-					dataSource={data?.object?.Order.map((item: any, index: number) => {
+					dataSource={ordersss.map((item: any, index: number) => {
+					// dataSource={data?.object?.Order.map((item: any, index: number) => {
 						return {
 							...item,
 							index: (index + 1) + (params.CurrentPage - 1) * params.PageSize
