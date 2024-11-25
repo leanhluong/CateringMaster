@@ -1,7 +1,7 @@
 'use client';
 import { ReactNode, useState } from 'react';
 import Header from '../../../components/Header';
-import Sidebar from '../components/Silebar';
+import Sidebar from '../components/CustomerSidebar';
 import Footer from '../../../components/Footer';
 import clsx from 'clsx';
 

@@ -140,6 +140,13 @@ const EditProfileModal = ({ isVisible, onClose, setData, SAvatar }: EditProfileM
 					)}
 				</Form.Item>
 				<Form.Item
+					name='email'
+					label='email'
+					rules={[{ required: true, message: 'Vui lòng nhập Email!' }]}
+				>
+					<Input readOnly disabled={!isEditing} />
+				</Form.Item>
+				<Form.Item
 					name='fullName'
 					label='Tên'
 					rules={[{ required: true, message: 'Vui lòng nhập tên!' }]}

@@ -6,7 +6,7 @@ import dayjs from 'dayjs';
 import isoWeek from 'dayjs/plugin/isoWeek';
 import type { DatePickerProps, TableProps } from 'antd';
 import FoodSelectorModal from '../components/FoodSelectorModal';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import axiosInstance from '@/api/axiosInstance';
 dayjs.extend(isoWeek);
 
@@ -49,29 +49,10 @@ const transformData = (data: any, customerId: any): any => {
 	};
 };
 
-const convertDataDetail = (rawData: any) => {
-	const result: { [key: string]: FoodItem[] } = {};
-	rawData.Menu.forEach((menu: any) => {
-		const menuDate = new Date(menu.menuDate);
-		const dayMonth = `${menuDate.getDate()}/${menuDate.getMonth() + 1}`;
-
-		menu.foods.forEach((food: any) => {
-			const key = `${menu.shift}-${dayMonth}`;
-			if (!result[key]) {
-				result[key] = [];
-			}
-			result[key].push({
-				foodId: food.foodId,
-				name: food.name,
-			});
-		});
-	});
-
-	return result;
-};
 
 const FoodSelectorTable = () => {
 	const router = useRouter();
+
 	const { id } = useParams();
 
 	const [isModalOpen, setIsModalOpen] = useState(false);
@@ -91,9 +72,8 @@ const FoodSelectorTable = () => {
 	const days = Array.from({ length: 6 }, (_, i) => weekStart.add(i, 'day').format('DD/MM'));
 	//const isLast = weekStart.add(7, 'day');
 
-	const weekFormat = 'DD-MM-YYYY';
 	const customWeekStartEndFormat: DatePickerProps['format'] = (value) =>
-		`${dayjs(value).startOf('isoWeek').format(weekFormat)} ~ ${dayjs(value).endOf('isoWeek').format(weekFormat)}`;
+		`${dayjs(value).startOf('isoWeek').format('DD-MM-YYYY')} ~ ${dayjs(value).endOf('isoWeek').format('DD-MM-YYYY')}`;
 
 	const fetchDataMenu = async () => {
 		try {
@@ -104,22 +84,7 @@ const FoodSelectorTable = () => {
 		}
 	};
 
-	const getMenuDetail = async () => {
-		try {
-			const startDate = weekStart.format('YYYY-MM-DD');
-			const endDate = weekStart.add(6, 'day').format('YYYY-MM-DD');
-			const response = await axiosInstance.get('/Menu/GetMenuDetail', {
-				params: {
-					CustomerID: id,
-					StartDate: startDate,
-					EndDate: endDate,
-				},
-			});
-			setSelectedMenu(convertDataDetail(response?.data?.object));
-		} catch (error) {
-			console.error('Error fetching data:', error);
-		}
-	};
+
 
 	const getGroupMenu = async () => {
 		try {
@@ -138,6 +103,9 @@ const FoodSelectorTable = () => {
 			if (response?.data?.statusCode === 200) {
 				message.success('Thêm thực đơn thành công!');
 				router.push('/management_headchef/menu');
+			} else {
+				message.error(response?.data?.object || 'Menu đã được tạo');
+
 			}
 		} catch (error) {
 			console.error('Lỗi:', error);
@@ -147,7 +115,6 @@ const FoodSelectorTable = () => {
 
 	useEffect(() => {
 		fetchDataMenu();
-		getMenuDetail();
 		getGroupMenu();
 	}, []);
 

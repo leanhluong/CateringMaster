@@ -50,6 +50,14 @@ const Menu = () => {
                             type="primary"
                         >
                         </Button>
+                        <Button
+                            onClick={() => {
+                                router.push(`/management_headchef/menu_details?customerId=${record.customerId}`)
+                            }}
+                            type="primary"
+                        >
+                            menuDetail
+                        </Button>
                     </Space >
                 )
             }

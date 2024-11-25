@@ -44,7 +44,7 @@ export const ContactForm = () => {
 	return (
 		<div className='container mx-auto p-6'>
 			{contextHolder}
-			<h2 className='mb-4 text-center text-3xl font-semibold'>THÔNG TIN LIÊN HỆ</h2>
+			<h2 className='my-4 text-center text-3xl font-semibold'>THÔNG TIN LIÊN HỆ</h2>
 			<div className='flex flex-col gap-6 md:flex-row'>
 				<div className='w-full md:w-1/2'>
 					<div className='mb-4 leading-loose'>
