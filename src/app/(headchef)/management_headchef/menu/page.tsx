@@ -49,6 +49,15 @@ const Menu = () => {
                             }}
                             type="primary"
                         >
+                            Tạo Thực Đơn
+                        </Button>
+                        <Button
+                            onClick={() => {
+                                router.push(`/management_headchef/menu_details?customerId=${record.customerId}`)
+                            }}
+                            type="primary"
+                        >
+                            Chi tiết
                         </Button>
                     </Space >
                 )

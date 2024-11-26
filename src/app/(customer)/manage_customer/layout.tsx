@@ -1,11 +1,11 @@
 'use client';
 import { ReactNode, useState } from 'react';
 import Header from '../../../components/Header';
-import Sidebar from '../components/Silebar';
+import Sidebar from '../components/CustomerSidebar';
 import Footer from '../../../components/Footer';
 import clsx from 'clsx';
 
-const HeadChefLayout = ({ children }: { children: ReactNode }) => {
+const CustomerLayout = ({ children }: { children: ReactNode }) => {
 	const [collapsed, setCollapsed] = useState(false);
 	const toggleCollapsed = () => {
 		setCollapsed(!collapsed);
@@ -27,4 +27,4 @@ const HeadChefLayout = ({ children }: { children: ReactNode }) => {
 	);
 };
 
-export default HeadChefLayout;
+export default CustomerLayout;

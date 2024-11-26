@@ -1,8 +1,7 @@
 'use client';
-
 import { ReactNode, useState } from 'react';
 import Header from '../../../components/Header';
-import Sidebar from '../components/Sidebar';
+import Sidebar from '../components/AdminSidebar';
 import Footer from '../../../components/Footer';
 import clsx from 'clsx';
 
@@ -12,15 +11,15 @@ const AdminLayout = ({ children }: { children: ReactNode }) => {
 		setCollapsed(!collapsed);
 	};
 	return (
-		<div>
-			<div className='z-50'>
+		<div className='flex min-h-screen flex-col'>
 			<Header
 				collapsed={collapsed}
 				toggleCollapsed={toggleCollapsed}
 			/>
+			<div>
+				<Sidebar collapsed={collapsed} />
 			</div>
-			<Sidebar collapsed={collapsed} />
-			<main>
+			<main className='flex-1'>
 				<div className={clsx('', collapsed ? 'ml-20' : 'ml-64')}>{children}</div>
 			</main>
 			<Footer />

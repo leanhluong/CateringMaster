@@ -4,11 +4,12 @@ export interface LoginResponse {
 	object?: {
 		id: string;
 		userID: string;
-		accountID: string;
-		username: string;
+		customerID: string;
+		avatar: string;
 		fullName: string;
 		phoneNumber: string;
 		email: string;
+		address: string;
 		isRememberPassword: boolean;
 		token: string;
 		expiredDate: string;

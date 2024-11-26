@@ -10,10 +10,10 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 
 const tags = [
-	'thực đơn cơm giao tận nơi',
-	'thực đơn cơm ngon',
-	'Thực đơn cơm văn phòng',
-	'cơm trưa ngon ở Hà Nội',
+	'thịt kho tàu',
+	'xuất ăn công nghiệp ',
+	'lý do lựa chọn dịch vụ',
+	'Stavi',
 	'cơm trưa Hà Nội',
 	'giao cơm trưa ở Hà Nội',
 	'cơm hộp Hà Nội ngon',
@@ -21,6 +21,9 @@ const tags = [
 	'cơm hộp Hà Nội giao tận nơi',
 	'giao cơm hộp',
 ];
+const formatTitle = (title: string) => {
+	return title.replace(/\s+/g, '-').replace(/^-+|-+$/g, '');
+};
 
 export interface Blog {
 	postID: string;
@@ -36,7 +39,7 @@ export interface BlogResponse {
 }
 
 const Blogs = () => {
-    const router = useRouter(); 
+	const router = useRouter();
 	const [data, setData] = useState<ResponseData<BlogResponse>>();
 	const [loading, setLoading] = useState(false);
 	const [params, setParams] = useState({
@@ -49,7 +52,7 @@ const Blogs = () => {
 		setLoading(true);
 		try {
 			const response = await fetcher(
-				`${PUBLIC_ENDPOINTS.LIST_BlOG_PUBLIC}?PageSize=${params.PageSize}&CurrentPage=${params.CurrentPage}`,
+				`${PUBLIC_ENDPOINTS.LIST_BlOG_PUBLIC}?TextSearch=${params.TextSearch}&PageSize=${params.PageSize}&CurrentPage=${params.CurrentPage}`,
 				{ method: 'GET' },
 				false,
 			);
@@ -65,15 +68,13 @@ const Blogs = () => {
 		fetchBlogs();
 	}, [params]);
 
-	console.log('12', data);
-    const handleSearch = (value: string) => {
-        setParams((prev) => ({
-            ...prev,
-            TextSearch: value,
-            CurrentPage: 1, 
-        }));
-    };
-    
+	const handleSearch = (value: string) => {
+		setParams((prev) => ({
+			...prev,
+			TextSearch: value,
+			CurrentPage: 1,
+		}));
+	};
 
 	return (
 		<div className='mt-20'>
@@ -83,10 +84,16 @@ const Blogs = () => {
 					allowClear
 					prefix={<SearchOutlined />}
 					style={{ width: '100%', maxWidth: '600px' }}
-					onPressEnter={(e) => handleSearch((e.target as HTMLInputElement).value)}
-					onChange={(e) => {
-						if (!e.target.value) handleSearch(''); 
-					}}
+					// onPressEnter={(e) => handleSearch((e.target as HTMLInputElement).value)}
+					// onChange={(e) => {
+					// 	if (!e.target.value) handleSearch('');
+					// }}
+					onChange={(value) =>
+						setParams((prev) => ({
+							...prev,
+							TextSearch: value.target.value,
+						}))
+					}
 				/>
 			</div>
 			<div className='container mx-auto flex gap-6 px-4 py-6'>
@@ -96,34 +103,46 @@ const Blogs = () => {
 							<Spin size='large' />
 						</div>
 					) : (
-						data?.object?.PostList?.map((blog: Blog) => (
-							<Link
-								href={`/blog-detail?postID=${blog.postID}`}
-								key={blog.postID}
-								className='group overflow-hidden mb-6 flex rounded-lg bg-white shadow-md hover:shadow-2xl cursor-pointer'
-							>
-								<img
-									src={blog.coverImageUrl}
-									alt={blog.title}
-									className='h-72 w-1/3 object-cover transition-transform duration-300 group-hover:scale-110'
-								/>
-								<div className='flex-1 p-4 ml-5'>
-									<h2 className='text-2xl font-semibold'>{blog.title}</h2>
-									<div className='my-5 text-sm text-gray-500'>
-										<CalendarOutlined className='mr-2 text-gray-400' />
-										{dayjs(blog.publishDate).format('DD/MM/YYYY')}
-									</div>
-									<p className='my-2 line-clamp-2 text-sm text-gray-700'>{blog.summary}</p>
-									<Button
-										type='primary'
-										className='mt-8'
-                                        onClick={()=> router.push(`/blog-detail?postID=${blog.postID}`)}
-									>
-										Xem thêm {`>>`}
-									</Button>
+						<>
+							{data?.object?.PostList?.length === 0 ? (
+								<div className='text-center text-lg text-gray-500'>
+									Không tìm thấy bài viết nào liên quan đến từ khóa.
 								</div>
-							</Link>
-						))
+							) : (
+								data?.object?.PostList?.map((blog: Blog) => (
+									<div
+										onClick={() => {
+											const formattedTitle = formatTitle(blog.title);
+											history.pushState(null, '', `/blogs/${formattedTitle}`);
+											router.push(`/blog-detail?postID=${blog.postID}`);
+										}}
+										key={blog.postID}
+										className='group mb-6 flex cursor-pointer overflow-hidden rounded-lg bg-white shadow-md hover:shadow-2xl'
+									>
+										<img
+											src={blog.coverImageUrl}
+											alt={blog.title}
+											className='h-72 w-1/3 object-cover transition-transform duration-300 group-hover:scale-110'
+										/>
+										<div className='ml-5 flex-1 p-4'>
+											<h2 className='text-2xl font-semibold'>{blog.title}</h2>
+											<div className='my-5 text-sm text-gray-500'>
+												<CalendarOutlined className='mr-2 text-gray-400' />
+												{dayjs(blog.publishDate).format('DD/MM/YYYY')}
+											</div>
+											<p className='my-2 line-clamp-2 text-sm text-gray-700'>{blog.summary}</p>
+											<Button
+												type='primary'
+												className='mt-8'
+												onClick={() => router.push(`/blog-detail?postID=${blog.postID}`)}
+											>
+												Xem thêm {`>>`}
+											</Button>
+										</div>
+									</div>
+								))
+							)}
+						</>
 					)}
 					<div className='flex justify-center py-5'>
 						<Pagination
@@ -149,6 +168,7 @@ const Blogs = () => {
 							{tags.map((tag, index) => (
 								<div
 									key={index}
+									onClick={() => handleSearch(tag)}
 									className='cursor-pointer rounded-md px-3 py-1 text-sm text-gray-700 hover:bg-gray-200'
 								>
 									{tag}

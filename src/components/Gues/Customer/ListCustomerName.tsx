@@ -55,8 +55,6 @@ const ListCustomerName = () => {
 		fetchCustomers();
 	}, [params]);
 
-	console.log('123123', data);
-
 	return (
 		<div className='min-h-screen bg-gray-50 px-5 py-10'>
 			<div className='mx-auto max-w-7xl'>
