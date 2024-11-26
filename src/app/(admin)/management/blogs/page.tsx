@@ -6,11 +6,12 @@ import BlogModal from "./components/BlogModal";
 import axiosInstance from '@/api/axiosInstance';
 import dayjs from "dayjs";
 import ModalChangeStatus from "./components/SwitchModal";
+import ViewBlogModal from "./components/ViewBlogModal";
 
 const BlogManagement = () => {
     const [isLoading, setLoading] = useState(true)
     const [modalVisible, setModalVisible] = useState(false);
-    const [isView, setIsView] = useState(false);
+    const [modal, setModal] = useState(false);
     const [idBlogEdit, setIdBlogEdit] = useState();
     const [data, setData] = useState({} as any);
     const [openModalChangeStatus, setOpenModalChangeStatus] = useState(false)
@@ -41,11 +42,7 @@ const BlogManagement = () => {
 
     useEffect(() => {
         getListPostForManage();
-    }, [params, modalVisible])
-
-    const handleVisibilityToggle = (id: number, visible: boolean) => {
-        console.log("Toggle visibility for post ID:", id, "to", visible);
-    };
+    }, [params, modalVisible, modal])
 
     const columns = [
         {
@@ -126,15 +123,13 @@ const BlogManagement = () => {
                         icon={<EyeOutlined />}
                         onClick={() => {
                             setIdBlogEdit(record.postID);
-                            setModalVisible(record);
-                            setIsView(true)
+                            setModal(record.postID);
                         }} />
                     <Button
                         icon={<EditOutlined />}
                         onClick={() => {
                             setIdBlogEdit(record.postID);
                             setModalVisible(record);
-                            setIsView(false)
                         }} />
                     <Switch
                         checked={record.isPublic}
@@ -177,7 +172,6 @@ const BlogManagement = () => {
                         icon={<PlusOutlined />}
                         onClick={() => {
                             setModalVisible(true);
-                            setIsView(false)
                         }}>
                         Tạo bài viết
                     </Button>
@@ -215,7 +209,16 @@ const BlogManagement = () => {
                 }}
                     id={idBlogEdit}
                     open={modalVisible}
-                    isView={isView}
+                />
+            }
+            {
+                modal &&
+                <ViewBlogModal handleModalCancel={() => {
+                    setIdBlogEdit(undefined)
+                    setModal(false)
+                }}
+                    id={idBlogEdit}
+                    open={modal}
                 />
             }
             {

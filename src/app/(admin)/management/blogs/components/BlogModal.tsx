@@ -138,7 +138,7 @@ const BlogModal = ({ id, open, handleModalCancel, initialValues = {}, isView }: 
 
     return (
         <Modal
-            title={isView ? 'Xem bài viết' : (id ? "Chỉnh sửa bài viết" : "Tạo bài viết")}
+            title={id ? "Chỉnh sửa bài viết" : "Tạo bài viết"}
             open={true}
             onCancel={handleModalCancel}
             style={{ marginTop: "-80px" }}
@@ -151,7 +151,7 @@ const BlogModal = ({ id, open, handleModalCancel, initialValues = {}, isView }: 
                     name="title"
                     rules={[{ required: true, message: 'Vui lòng nhập tiêu đề' }]}
                 >
-                    <Input placeholder="Nhập tiêu đề bài viết" disabled={isView ? true : false} />
+                    <Input placeholder="Nhập tiêu đề bài viết" />
                 </Form.Item>
                 <div><span style={{ color: 'red' }}>*</span>Ảnh</div>
                 <div className="flex justify-between" style={{ marginBottom: '20px' }}>
@@ -188,7 +188,6 @@ const BlogModal = ({ id, open, handleModalCancel, initialValues = {}, isView }: 
                                 style={{ width: '100%' }}
                                 disabledDate={(current) => current && current.isBefore(dayjs(), 'day')}
                                 format="YYYY-MM-DD"
-                                disabled={isView ? true : false}
                             />
                         </Form.Item>
                     </div>
@@ -198,7 +197,7 @@ const BlogModal = ({ id, open, handleModalCancel, initialValues = {}, isView }: 
                     name="summary"
                     rules={[{ required: true, message: 'Vui lòng nhập tóm tắt bài viết' }]}
                 >
-                    <Input.TextArea rows={3} placeholder="Nhập tóm tắt bài viết" disabled={isView ? true : false} />
+                    <Input.TextArea rows={3} placeholder="Nhập tóm tắt bài viết" />
                 </Form.Item>
 
                 <Form.Item
@@ -233,18 +232,16 @@ const BlogModal = ({ id, open, handleModalCancel, initialValues = {}, isView }: 
                                 'redo',
                             ],
                             ckfinder: {
-                                uploadUrl: 'http://localhost:6322/api/File/UploadImagePost', // Thay bằng API upload ảnh của bạn
+                                uploadUrl: 'http://localhost:6322/api/File/UploadImagePost',
                             },
                         }}
                     />
                 </Form.Item>
                 {
-                    !isView
-                        ? <div className="flex gap-6 justify-end">
-                            <Button className="w-[100px]" onClick={handleModalCancel}>Hủy</Button>
-                            <Button className="w-[100px]" htmlType="submit" type="primary">Lưu</Button>
-                        </div>
-                        : null
+                    <div className="flex gap-6 justify-end">
+                        <Button className="w-[100px]" onClick={handleModalCancel}>Hủy</Button>
+                        <Button className="w-[100px]" htmlType="submit" type="primary">Lưu</Button>
+                    </div>
                 }
             </Form>
         </Modal>
