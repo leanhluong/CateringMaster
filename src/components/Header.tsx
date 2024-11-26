@@ -35,16 +35,16 @@ const Header = ({ toggleCollapsed, collapsed }: any) => {
 			//const response =  await fetcher(ENDPOINTS.LOGOUT,{method: 'GET'},false)			
 			const response = await axiosInstance.get('/Authservice/Logout', {});
 
-			if(response?.data?.isOk){
+			// if(response?.data?.isOk){
 				await fetch('/api/logout', {
 					method: 'GET',
 					credentials: 'include', 
 				  });
 				message.success('Đăng xuất thành công ... ');
 				router.push('/login');
-			} else {
-				message.error(response?.data?.object);
-			}
+			// } else {
+			// 	message.error(response?.data?.object);
+			//}
 		} catch (error) {
 			message.error('An error occurred while logging out');
 		}

@@ -1,6 +1,6 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { Table, Input, Button, Space, Select, Tag, Modal, Pagination, DatePicker, Popconfirm } from 'antd';
+import { Table, Input, Button, Space, Select, Tag, Modal, Pagination, DatePicker, Popconfirm, message } from 'antd';
 import { CUSTOMER_ENDPOINTS } from '@/api/constants';
 import fetcher from '@/api/fetcher';
 import dayjs from 'dayjs';
@@ -53,7 +53,7 @@ const ListOrderForManager = () => {
 	const [loading, setLoading] = useState(false);
 	const [params, setParams] = useState({
 		TextSearch: '',
-		PageSize: 10,
+		PageSize: 5,
 		CurrentPage: 1,
 		StartDate: '',
 		EndDate: '',
@@ -77,9 +77,47 @@ const ListOrderForManager = () => {
 			setLoading(false);
 		}
 	};
-	const handleStatusChange = async ( statusId: number) => {
+	const handleChageStatus = async (orderId: string, status: number) => {
+		try {
+			const response = await fetcher(
+				`/api/Order/ChangeStatus`,
+				{
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({ OrdertID : orderId , status }),
+				},
+				false,
+			);
+			if (response.ok) {
+				const result = await response.json();
+				fetchData();
+				message.success('Cập nhật trạng thái thành công');
+			} else {
+				message.error('Cập nhật trạng thái thất bại');
+			}
+		} catch (error) {}
+	};
+	const statusChange = async (orderId: string) => {
+		try {
+		  const response = await fetcher(
+			`/api/Order/ConfirmCooking`, 
+			{
+			  method: 'POST',
+			  headers: { 'Content-Type': 'application/json' },
+			  body: JSON.stringify({ OrdertID: orderId }), 
+			},
+			false
+		  );
+		  if (response.ok) {
+			const result = await response.json();
+			fetchData();
+		  } else {
+		  }
+		} catch (error) {
+		}
+	  };
+	  
 
-	}
 	useEffect(() => {
 		fetchData();
 	}, [params]);
@@ -140,13 +178,14 @@ const ListOrderForManager = () => {
 			render: (status: number, record: any) => (
 				<Select
 					value={status}
-					onChange={(value: number) => handleStatusChange(value)}
+					onChange={(value: number) => handleChageStatus(record.orderID, value)} 
 					style={{ width: '100%' }}
 					options={statusOptions.map((option) => ({
 						value: option.value,
 						label: (
 							<div
 								key={option.value}
+								style={{ color: option.color }}
 							>
 								{option.label}
 							</div>
@@ -158,7 +197,7 @@ const ListOrderForManager = () => {
 		{
 			title: 'Detail',
 			key: 'detail',
-			render: (text: string, record: any) => (
+			render: (text: string, record: ListOrderForManage) => (
 				<Button
 					type='link'
 					onClick={() => handleShowDetails(record)}
@@ -167,19 +206,51 @@ const ListOrderForManager = () => {
 				</Button>
 			),
 		},
-		// {
-		// 	title: '',
-		// 	dataIndex: 'status',
-		// 	key: 'receivedButton',
-		// 	render: (status: number) => {
-		// 		if (status === 1) return <Button type='primary'>Xác nhận</Button>;
-		// 	},
-		// },
+		{
+			title: '',
+			dataIndex: 'status',
+			key: 'status',
+			render: (status: number, record: ListOrderForManage) => {
+				if (status === 1)
+					return (
+						<Button
+							type='primary'
+							onClick={() => statusChange(record.orderID)}
+						>
+							Admin
+						</Button>
+					);
+			},
+		},
+		{
+			title: '',
+			dataIndex: 'status',
+			key: 'status',
+			render: (status: number) => {
+				if (status === 2) return <Button type='primary'>Headchef</Button>;
+			},
+		},
+		{
+			title: '',
+			dataIndex: 'status',
+			key: 'status',
+			render: (status: number) => {
+				if (status === 3) return <Button type='primary'>Drive</Button>;
+			},
+		},
+		{
+			title: '',
+			dataIndex: 'status',
+			key: 'status',
+			render: (status: number) => {
+				if (status === 4) return <Button type='primary'>Customer</Button>;
+			},
+		},
 	];
 
 	return (
 		<>
-			<div className='z-0 p-4'>
+			<div className='z-0 flex min-h-screen flex-col p-4'>
 				<h2 className='my-5 text-center text-3xl font-semibold text-primary'>Order List</h2>
 				<div className='mb-6 flex flex-wrap items-center gap-4 border-b-2 p-4'>
 					<div className='flex items-center gap-2'>
@@ -247,32 +318,38 @@ const ListOrderForManager = () => {
 						/>
 					</div>
 				</div>
-
-				<Table<any>
-					columns={columns}
-					dataSource={data?.object?.Order.map((item: any, index: number) => {
-						return {
-							...item,
-							index: index + 1 + (params.CurrentPage - 1) * params.PageSize,
-						};
-					})}
-					loading={loading}
-					rowKey='id'
-					pagination={false}
-					size='small'
-				/>
-				<Pagination
-					current={params.CurrentPage}
-					pageSize={params.PageSize}
-					total={data?.object?.Total}
-					onChange={(page) =>
-						setParams((pre) => ({
-							...pre,
-							CurrentPage: page,
-						}))
-					}
-					style={{ marginTop: '16px' }}
-				/>
+				<div className='flex-1'>
+					<Table<any>
+						columns={columns}
+						dataSource={data?.object?.Order.map((item: any, index: number) => {
+							return {
+								...item,
+								index: index + 1 + (params.CurrentPage - 1) * params.PageSize,
+							};
+						})}
+						loading={loading}
+						rowKey='id'
+						pagination={false}
+						size='small'
+					/>
+				</div>
+				<div className='flex flex-grow justify-center'>
+					<Pagination
+						current={params.CurrentPage}
+						pageSize={params.PageSize}
+						total={data?.object?.Total}
+						pageSizeOptions={['5', '10', '15', '20']}
+						showSizeChanger
+						onChange={(page, pageSize) =>
+							setParams((prev) => ({
+								...prev,
+								CurrentPage: page,
+								PageSize: pageSize,
+							}))
+						}
+						style={{ marginTop: '16px', alignSelf: 'center' }}
+					/>
+				</div>
 			</div>
 
 			<OrderDetailModal
