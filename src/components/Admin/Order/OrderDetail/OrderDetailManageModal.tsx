@@ -6,7 +6,7 @@ import { ListOrderForManage } from '../ListOrderForManage';
 interface OrderDetailModalProps {
 	isModalVisible: boolean;
 	handleModalCancel: () => void;
-	orderDetails: ListOrderForManage | undefined;
+	orderDetails: any | undefined;
 }
 
 const OrderDetailModal: React.FC<OrderDetailModalProps> = ({

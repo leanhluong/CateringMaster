@@ -49,6 +49,7 @@ const Menu = () => {
                             }}
                             type="primary"
                         >
+                            Tạo Thực Đơn
                         </Button>
                         <Button
                             onClick={() => {
@@ -56,7 +57,7 @@ const Menu = () => {
                             }}
                             type="primary"
                         >
-                            menuDetail
+                            Chi tiết
                         </Button>
                     </Space >
                 )

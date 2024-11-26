@@ -1,22 +1,18 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import { Table, Button, Form, DatePicker, message, Input } from 'antd';
-import { PlusOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import isoWeek from 'dayjs/plugin/isoWeek';
 import type { DatePickerProps, TableProps } from 'antd';
 import { useParams, useRouter } from 'next/navigation';
 import axiosInstance from '@/api/axiosInstance';
+import { getCookie } from 'cookies-next';
+import fetcher from '@/api/fetcher';
 dayjs.extend(isoWeek);
 
 export interface FoodItem {
 	foodId: number;
 	name: string;
-}
-
-interface SelectedCell {
-	shift: string;
-	day: string;
 }
 
 export interface GroupMenu {
@@ -59,50 +55,83 @@ const convertDataDetail = (rawData: any) => {
 };
 
 const FoodSelectorTable = () => {
-	const { id } = useParams();
+	const customerId = getCookie('customerID')?.toString() ?? '';
 
 	const [selectedMenu, setSelectedMenu] = useState<any>({});
+	const [data, setData] = useState<any>();
 	const [groupMenu, setGroupMenu] = useState<GroupMenu[]>();
 	const [startDate, setstartDate] = useState(dayjs().startOf('isoWeek'));
 
 	const days = Array.from({ length: 6 }, (_, i) => startDate.add(i, 'day').format('DD/MM'));
+	const customWeekStartEndFormat: DatePickerProps['format'] = (value) =>
+		`${dayjs(value).startOf('isoWeek').format('DD-MM-YYYY')} ~ ${dayjs(value).endOf('isoWeek').format('DD-MM-YYYY')}`;
 
 	const getMenuDetail = async () => {
 		try {
 			const startDate1 = startDate.format('YYYY-MM-DD');
-			const endDate = startDate.add(6, 'day').format('YYYY-MM-DD');
 			const response = await axiosInstance.get('/Menu/GetMenuDetail', {
 				params: {
-					CustomerID: '165531d1-a7e2-438a-b595-7af9a9aecd3b',
+					CustomerID: customerId,
 					StartDate: startDate1,
-					EndDate: endDate,
 				},
 			});
+			const menuData = response?.data?.object?.WeeklyMenu;
+			setData(menuData || null);
 			setSelectedMenu(convertDataDetail(response?.data?.object));
 		} catch (error) {
 			console.error('Error fetching data:', error);
 		}
 	};
 
-	console.log('setSelectedMenu', selectedMenu);
-
 	const getGroupMenu = async () => {
 		try {
+			const id = await getCookie('customerID');
+
 			const response = await axiosInstance.get<GroupMenuResponse>('/Menu/GetListMenuGroup', {
 				params: {
-					CustomerID: '165531d1-a7e2-438a-b595-7af9a9aecd3b',
-					//CustomerID: id,
+					CustomerID: id,
 				},
 			});
+			// const response = await fetcher(
+			// 	`api/Menu/GetListMenuGroup?CustomerID=${customerId}`,
+			// 	{ method: 'GET' },
+			// 	false,
+			// );
+			// const result = await response.json();
 			setGroupMenu(response?.data?.object);
 		} catch (error) {}
+	};
+
+	const confirmMenu = async () => {
+		try {
+			const responseData = await fetcher(`/api/Menu/ConfirmMenu`,
+				{method: 'POST',
+					body: JSON.stringify({
+						weeklyMenuID: data.weeklyMenuID	 					
+					}),
+				},
+				false,
+			);
+			if (responseData?.ok) {
+				message.success('Cảm ơn, bạn đã xác nhận menu tuần này thành công');
+			} else {
+				message.error( 'Xác nhận thất bại');
+			}
+		} catch (error) {
+		}
 	};
 
 	useEffect(() => {
 		getMenuDetail();
 		getGroupMenu();
-	}, []);
+	}, [startDate, customerId]);
 
+	const handleWeekChange: DatePickerProps['onChange'] = (date) => {
+		if (date) {
+			const newWeekStart = date.startOf('isoWeek');
+			setstartDate(newWeekStart);
+		}
+	};
 	const handleSubmit = () => {};
 
 	const dayNames = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
@@ -143,9 +172,25 @@ const FoodSelectorTable = () => {
 		<div className='p-10'>
 			<Form onFinish={handleSubmit}>
 				<div className='mb-6 flex items-center justify-between'>
-					<span className='text-2xl font-semibold'>Thực đơn</span>
+					<strong className='text-2xl font-semibold'>Thực đơn</strong>
+					<div className='mr-auto pl-10 text-xl'>
+						<p>
+							<span>Trạng thái: </span>
+							{data ? (
+								<>
+									{data.status === 1 && <span className='text-blue-500'>Đang chờ xác nhận</span>}
+									{data.status === 2 && <span className='text-green-500'>Đã xác nhận</span>}
+									{data.status === 3 && <span className='text-red-500'>Từ chối</span>}
+								</>
+							) : (
+								<span className='text-red-500'>Menu này chưa được tạo</span>
+							)}
+						</p>
+					</div>
 					<DatePicker
 						defaultValue={dayjs()}
+						format={customWeekStartEndFormat}
+						onChange={handleWeekChange}
 						picker='week'
 						className='w-56'
 					/>
@@ -163,27 +208,33 @@ const FoodSelectorTable = () => {
 					<Input.TextArea
 						name='note'
 						placeholder='Ghi chú'
+						disabled={data?.status !== 1} 
 						onChange={() => {}}
-						rows={2}
+						rows={4}
 						style={{ width: '100%' }}
 					/>
-					<div >
-						<div className='rounded-md m-8 text-white'>
-							<Button
-								type='primary'
-								htmlType='submit'
-							>
-								Đồng ý Menu
-							</Button>
-						</div>
-						<div className='rounded-md m-8 text-white'>
-							<Button
-								type='primary'
-								htmlType='submit'
-							>
-								Từ chối Menu
-							</Button>
-						</div>
+					<div>
+						{data?.status === 1 && (
+							<div>
+								<div className='m-8 rounded-md text-white'>
+									<Button
+										type='primary'
+										htmlType='submit'
+										onClick={() => confirmMenu()}
+									>
+										Đồng ý Menu
+									</Button>
+								</div>
+								<div className='m-8 rounded-md text-white'>
+									<Button
+										type='primary'
+										htmlType='submit'
+									>
+										Từ chối Menu
+									</Button>
+								</div>
+							</div>
+						)}
 					</div>
 				</div>
 			</Form>

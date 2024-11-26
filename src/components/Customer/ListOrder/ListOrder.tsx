@@ -14,32 +14,32 @@ import {
 	DatePicker,
 	Popconfirm,
 } from 'antd';
-import { EditOutlined, DeleteOutlined, PlusOutlined, ConsoleSqlOutlined } from '@ant-design/icons';
-import OrderDetailModal from '@/components/Customer/OrderDetail/OrderDetailModal';
 import { CUSTOMER_ENDPOINTS } from '@/api/constants';
 import fetcher from '@/api/fetcher';
 import dayjs from 'dayjs';
 import 'dayjs/locale/vi';
+import OrderDetailModal from '../OrderDetail/OrderDetailModal';
 dayjs.locale('vi');
 
 export interface OrderForCustomer {
-	orderID: string;
-	orderDate: string;
-	totalPrice: number;
-	status: number;
-	orderDetail: OrderDetail[];
-}
-
-export interface OrderDetail {
-	id: string;
-	name: string;
-	quantity: string;
-	price: string;
-}
+	orderID: string
+	orderDate: string
+	totalPrice: number
+	status: number
+	mealCateName: string
+	timeBegin: string
+	timeEnd: string
+	isCancel: boolean
+	orderDetail: OrderDetail[]
+  }
+  
+  export interface OrderDetail {
+	menuOrderID: string
+	estimatedQuantity: number
+	price: number
+  }
 
 const ListOrder = () => {
-	const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-	const [orderInEdit, setOrderInEdit] = useState<OrderForCustomer | undefined>();
 	const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
 	const [orderDetail, setOrderDetail] = useState<OrderForCustomer | undefined>(); // State cho chi tiết đơn hàng
 	const [data, setData] = useState<any>();
@@ -52,9 +52,7 @@ const ListOrder = () => {
 		status: '0',
 	});
 
-	//const { data,  } = useFetch<any>(CUSTOMER_ENDPOINTS.LIST_ORDER_FOR_CUSTOMER, {}, {isPublic: true});
-
-	const fetchCustomers = async () => {
+	const fetchData = async () => {
 		setLoading(true);
 		try {
 			const response = await fetcher(
@@ -73,51 +71,57 @@ const ListOrder = () => {
 		}
 	};
 	useEffect(() => {
-		fetchCustomers();
+		fetchData();
 	}, [params]);
 
 	const handleShowDetails = (order: any) => {
-		setOrderDetail(order); // Đặt chi tiết đơn hàng vào state
+		setOrderDetail(order); 
 		setIsDetailModalOpen(true);
 	};
 
 	const columns = [
 		{ title: 'STT', dataIndex: 'index', key: 'index' },
+		//{ title: 'Tên Công Ty', dataIndex: 'companyName', key: 'companyName' },
+		// { title: 'Represent', dataIndex: 'nameRepresent', key: 'nameRepresent' },
+		// { title: 'HeadChef', dataIndex: 'nameHeadChef', key: 'nameHeadChef' },
+		// { title: 'Driver', dataIndex: 'nameDriver', key: 'nameDriver' },
 		{
-			title: ' Ngày Order',
+			title: 'Ca ăn',
+			dataIndex: 'mealCateName',
+			key: 'mealCateName',
+			render: (mealCateName: string, record: any) => (
+				<>
+					{mealCateName}
+					<span style={{ fontStyle: 'italic', color: '#888' }}>{` (${record.timeBegin} - ${record.timeEnd})`}</span>
+				</>
+			),
+		},
+		{
+			title: ' Ngày',
 			dataIndex: 'orderDate',
 			key: 'orderDate',
 			render: (orderDate: string) => {
-				// const formattedDate = new Date(orderDate)
-				// 	.toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' });
 				const formattedDate = dayjs(orderDate).format('dddd, DD/MM/YYYY');
-
 				return <span>{formattedDate}</span>;
 			},
-		},
-		{
-			title: 'Ca ăn',
-			dataIndex: 'orderDetail',
-			key: 'orderDetail',
-			render: (orderDetail: any[]) => orderDetail?.map((item, index) => <div key={index}>{item.name}</div>),
 		},
 		{
 			title: 'Số lượng suất ăn',
 			dataIndex: 'orderDetail',
 			key: 'orderDetail',
 			render: (orderDetail: any[]) =>
-				orderDetail?.map((item, index) => (
-					<div key={index}>
-						xuất ăn: {item.price} - SL: {item.quantity}
+				orderDetail?.map((item, idx) => (
+					<div key={idx}>
+						xuất ăn: {item.price.toLocaleString()}đ - Số lượng: {item.estimatedQuantity} {`(xuất)`}
 					</div>
 				)),
 		},
-		{
-			title: 'Tổng giá tiền',
-			dataIndex: 'totalPrice',
-			key: 'totalPrice',
-			render: (totalPrice: any) => `${totalPrice} đ`,
-		},
+		// {
+		// 	title: 'Tổng giá tiền',
+		// 	dataIndex: 'totalPrice',
+		// 	key: 'totalPrice',
+		// 	render: (totalPrice: any) => `${totalPrice} đ`,
+		// },
 		{
 			title: 'Trạng Thái',
 			dataIndex: 'status',
@@ -139,11 +143,11 @@ const ListOrder = () => {
 						text = 'Đang giao';
 						break;
 					case 4:
-						color = 'purple';
+						color = 'blue';
 						text = 'Đã giao';
 						break;
 					case 5:
-						color = 'cyan';
+						color = 'blue';
 						text = 'Đã nhận hàng';
 						break;
 					default:
@@ -154,36 +158,9 @@ const ListOrder = () => {
 			},
 		},
 		{
-			title: 'Action',
-			dataIndex: 'status',
-			key: 'action',
-			render: (status: number) => {
-				if (status === 1)
-					return (
-						<Space size='middle'>
-							<Button icon={<EditOutlined />} />
-							<Popconfirm
-								title='Xóa khách hàng'
-								description='Bạn có chắc chắn muốn xóa khách hàng này'
-								onConfirm={() => {
-									//deleteCustomer(record.customerId);
-								}}
-								okText='Yes'
-								cancelText='No'
-							>
-								<Button
-									icon={<DeleteOutlined />}
-									danger
-								/>
-							</Popconfirm>
-						</Space>
-					);
-			},
-		},
-		{
 			title: 'Detail',
 			key: 'detail',
-			render: (text: string, record: OrderForCustomer) => (
+			render: (text: string, record: any) => (
 				<Button
 					type='link'
 					onClick={() => handleShowDetails(record)}
@@ -197,7 +174,7 @@ const ListOrder = () => {
 			dataIndex: 'status',
 			key: 'receivedButton',
 			render: (status: number) => {
-				if (status === 4) return <Button type='primary'>Đã nhận hàng thành công</Button>;
+				if (status === 5) return <Button type='primary'>Xác nhận</Button>;
 			},
 		},
 	];
@@ -275,12 +252,12 @@ const ListOrder = () => {
 
 				<Table
 					columns={columns}
-					// dataSource={data?.object?.Order.map((item: any, index: number) => {
-					// 	return {
-					// 		...item,
-					// 		index: (index + 1) + (params.CurrentPage - 1) * params.PageSize
-					// 	}
-					// })}
+					dataSource={data?.object?.Order.map((item: any, index: number) => {
+						return {
+							...item,
+							index: (index + 1) + (params.CurrentPage - 1) * params.PageSize
+						}
+					})}
 					loading={loading}
 					rowKey={data?.object?.Order?.orderDate}
 					pagination={false}

@@ -10,6 +10,7 @@ import {
 	LogoutOutlined,
 	SolutionOutlined,
 	MessageOutlined,
+	CommentOutlined,
 } from '@ant-design/icons';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -58,13 +59,20 @@ const listMenu = [
 				url: '/manage_customer/messenger',
 				label: <Link href='/manage_customer/messenger'>Tin nhắn</Link>,
 			},
+			{
+				key: '7',
+				icon: <CommentOutlined />,
+				url: '/manage_customer/feedback',
+				label: <Link href='/manage_customer/feedback'>Phản hồi</Link>,
+			},
+			
 		],
 	},
 	{
 		title: 'Tài khoản',
 		items: [
 			{
-				key: '7',
+				key: '8',
 				icon: <UserOutlined />,
 				url: '#',
 				label: <Link href='#'>Thông tin cá nhân</Link>,
