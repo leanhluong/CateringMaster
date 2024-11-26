@@ -32,14 +32,9 @@ const Header = ({ toggleCollapsed, collapsed }: any) => {
 
 	const handleLogout = async () => {
 		try {
-			// const response =  await fetcher(
-			// 	ENDPOINTS.LOGOUT,
-			// 	{method: 'GET'},
-			// 	false,
-			// )			
+			//const response =  await fetcher(ENDPOINTS.LOGOUT,{method: 'GET'},false)			
 			const response = await axiosInstance.get('/Authservice/Logout', {});
 
-			console.log('dât',response)
 			if(response?.data?.isOk){
 				await fetch('/api/logout', {
 					method: 'GET',
@@ -48,7 +43,7 @@ const Header = ({ toggleCollapsed, collapsed }: any) => {
 				message.success('Đăng xuất thành công ... ');
 				router.push('/login');
 			} else {
-				message.error('Đăng xuất thất bại');
+				message.error(response?.data?.object);
 			}
 		} catch (error) {
 			message.error('An error occurred while logging out');

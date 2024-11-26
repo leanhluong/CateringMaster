@@ -1,38 +1,43 @@
 import React from 'react';
 import { Modal, Table, Tag } from 'antd';
 import dayjs from 'dayjs';
-import { OrderForManeger } from '../ListOrderForManage/ListOrderForManage';
+import { ListOrderForManage } from '../ListOrderForManage';
 
 interface OrderDetailModalProps {
 	isModalVisible: boolean;
 	handleModalCancel: () => void;
-	orderDetails: OrderForManeger | undefined;
+	orderDetails: ListOrderForManage | undefined;
 }
 
 const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
 	isModalVisible,
 	handleModalCancel,
 	orderDetails,
-}: any) => {
+}) => {
 	if (!orderDetails) return null;
 
 	const columns = [
 		{
-			title: 'Ca ăn',
-			dataIndex: 'name',
-			key: 'name',
-		},
-		{
-			title: 'Số lượng',
-			dataIndex: 'quantity',
-			key: 'quantity',
-		},
-		{
-			title: 'Đơn giá',
+			title: 'Xuất ăn giá',
 			dataIndex: 'price',
 			key: 'price',
-			render: (price: number) => `${price} đ`,
+			render: (price: number) => `${price.toLocaleString()} đ`, 
 		},
+		{
+			title: 'Số lượng dự kiến',
+			dataIndex: 'estimatedQuantity',
+			key: 'estimatedQuantity',
+		},
+		{
+			title: 'Số lượng thực tế',
+			dataIndex: '123',
+			key: '123',
+		},
+		{
+			title: 'Tổng giá tiền',
+			dataIndex: '123',
+			key: '123',
+		}
 	];
 
 	return (
@@ -42,25 +47,31 @@ const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
 			onCancel={handleModalCancel}
 			footer={null}
 			width={800}
+			height={1000}
 		>
 			<div className='mb-4'>
 				<p>
 					<strong>Công ty:</strong> {orderDetails.companyName}
 				</p>
 				<p>
-					<strong>Người đại diện:</strong> {orderDetails.nameRepresent}
+					<strong>Địa chỉ khách hàng:</strong> {orderDetails.customerAddress}
 				</p>
 				<p>
-					<strong>Đầu bếp:</strong> {orderDetails.nameHeadChef}
+					<strong>Email khách hàng:</strong> {orderDetails.customerEmail}
 				</p>
 				<p>
-					<strong>Tài xế:</strong> {orderDetails.nameDriver}
+					<strong>Đầu bếp:</strong> {orderDetails.hcName} - {orderDetails.hcPhone}
 				</p>
 				<p>
-					<strong>Ngày đặt hàng:</strong> {dayjs(orderDetails.orderDate).format('dddd, DD/MM/YYYY')}
+					<strong>Ngày đặt hàng:</strong>{' '}
+					{dayjs(orderDetails.orderDate).format('dddd, DD/MM/YYYY')}
 				</p>
 				<p>
-					<strong>Tổng giá:</strong> {orderDetails.totalPrice} đ
+					<strong>Ca ăn:</strong> {orderDetails.mealCateName} 
+				</p>
+				<p>
+					<strong>Thời gian:</strong>{' '}
+					{`${orderDetails.timeBegin} - ${orderDetails.timeEnd}`}
 				</p>
 				<p>
 					<strong>Trạng thái: </strong>
@@ -101,7 +112,7 @@ const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
 			<Table
 				dataSource={orderDetails.orderDetail}
 				columns={columns}
-				rowKey='id'
+				rowKey='menuOrderID' 
 				pagination={false}
 			/>
 		</Modal>

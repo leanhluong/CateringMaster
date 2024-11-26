@@ -1,11 +1,10 @@
 import { redirect } from 'next/navigation';
 import { getCookie, logout } from './actions/authentication';
-import { TOKEN } from '@/constant/cookieKeys';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? '';
 
 const fetcher = async (endpoint: RequestInfo | URL, init?: RequestInit, isPublic: boolean = false) => {
-	const token = await getCookie(TOKEN)?.toString() ?? '' ;
+	const token = await getCookie('token');
 	const authorizationHeader: HeadersInit = token ? { Authorization: `Bearer ${token}` } : {};
 	const _init: RequestInit = {
 		credentials: 'same-origin',
