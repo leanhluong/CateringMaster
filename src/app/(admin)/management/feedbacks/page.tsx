@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import { Table, Input, Button, Space, Pagination, Select, Modal, Switch, Popconfirm, message } from "antd";
-import { DeleteOutlined, EditOutlined, EyeOutlined, PlusOutlined } from "@ant-design/icons";
+import { Table, Input, Button, Space, Pagination, Select } from "antd";
+import { EyeOutlined } from "@ant-design/icons";
 import axiosInstance from '@/api/axiosInstance';
 import dayjs from "dayjs";
 import FeedbackModal from "./components/FeedbackModal";
@@ -11,7 +11,6 @@ const FeedbackManagement = () => {
     const [modalVisible, setModalVisible] = useState(false);
     const [data, setData] = useState({} as any);
     const [idFeedback, setIdFeedback] = useState();
-    const [openModalChangeStatus, setOpenModalChangeStatus] = useState(false)
     const [params, setParams] = useState({
         TextSearch: "",
         PageSize: 10,
@@ -32,23 +31,6 @@ const FeedbackManagement = () => {
             setLoading(false);
         }
     };
-
-    const deleteFeedback = async (id: any) => {
-        try {
-            const response = await axiosInstance.delete('FeedBack/DeleteFeedback', {
-                params: {
-                    FeedbackID: id,
-                },
-            });
-            if (response?.data.statusCode === 200) {
-                message.success("Xóa phản hồi thành công")
-                getListFeedbackForManager();
-            }
-        } catch (error) {
-            console.error('Error fetching data:', error);
-        }
-    }
-
 
     useEffect(() => {
         getListFeedbackForManager();
@@ -94,7 +76,7 @@ const FeedbackManagement = () => {
 
                 if (status === 1) {
                     text = "Đang xử lí";
-                    styleClass = "bg-yellow-100 text-blue-700 border-blue-500";
+                    styleClass = "bg-blue-100 text-blue-700 border-blue-500";
                 } else if (status === 2) {
                     text = "Đã xử lý";
                     styleClass = "bg-green-100 text-green-700 border-green-500";
@@ -122,17 +104,6 @@ const FeedbackManagement = () => {
                             setIdFeedback(record.feedbackID);
                             setModalVisible(record);
                         }} />
-                    <Popconfirm
-                        title="Xóa khách hàng"
-                        description="Bạn có chắc chắn muốn xóa phản hồi này"
-                        onConfirm={() => {
-                            deleteFeedback(record.feedbackID);
-                        }}
-                        okText="Có"
-                        cancelText="Không"
-                    >
-                        <Button icon={<DeleteOutlined />} danger />
-                    </Popconfirm>
                 </Space>
             ),
         },

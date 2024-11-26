@@ -63,7 +63,7 @@ const FeedbackModal = ({ id, open, handleModalCancel, isView }: any) => {
 
     return (
         <Modal
-            title={id ? "Xem phản hồi" : "Tạo phản hồi"}
+            title={isView ? "Xem phản hồi" : "Tạo phản hồi"}
             open={open}
             onCancel={handleModalCancel}
             style={{ marginTop: "-80px" }}
@@ -71,44 +71,62 @@ const FeedbackModal = ({ id, open, handleModalCancel, isView }: any) => {
             footer={null}
         >
             <Form form={form} layout="vertical" onFinish={createFeedback}>
-                <Form.Item
-                    label="Tiêu đề"
-                    name="title"
-                    rules={[{ required: true, message: 'Vui lòng nhập tiêu đề' }]}
-                >
-                    <Input placeholder="Nhập tiêu đề" disabled={isView} />
-                </Form.Item>
                 {isView ? (
-                    <div
-                        style={{
-                            display: 'flex',
-                            flexWrap: 'wrap',
-                            gap: '10px',
-                        }}
-                    >
-                        {open?.files?.map((file: any, index: number) => (
-                            <div
-                                key={index}
-                                style={{
-                                    width: '100px',
-                                    height: '100px',
-                                    overflow: 'hidden',
-                                    borderRadius: '8px',
-                                }}
-                            >
-                                <Image
-                                    src={file}
-                                    alt="logo"
-                                    style={{
-                                        width: '100%',
-                                        height: '100%',
-                                        objectFit: 'cover',
-                                    }}
-                                />
-                            </div>
-                        ))}
+                    <div style={{ marginBottom: '16px' }}>
+                        <label style={{ fontWeight: 'bold', display: 'block', marginBottom: '8px' }}>
+                            Tiêu đề
+                        </label>
+                        <p style={{ margin: 0 }}>{form.getFieldValue('title')}</p>
                     </div>
-
+                ) : (
+                    <Form.Item
+                        label="Tiêu đề"
+                        name="title"
+                        rules={[{ required: true, message: 'Vui lòng nhập tiêu đề' }]}
+                    >
+                        <Input placeholder="Nhập tiêu đề" />
+                    </Form.Item>)
+                }
+                {isView ? (
+                    <div style={{ marginBottom: '16px' }}>
+                        <label style={{ fontWeight: 'bold', display: 'block', marginBottom: '8px' }}>
+                            Hình ảnh
+                        </label>
+                        <div
+                            style={{
+                                display: 'flex',
+                                flexWrap: 'wrap',
+                                gap: '10px',
+                            }}
+                        >
+                            {open?.files?.length > 0 ? (
+                                open.files.map((file: any, index: number) => (
+                                    <div
+                                        key={index}
+                                        style={{
+                                            width: '100px',
+                                            height: '100px',
+                                            overflow: 'hidden',
+                                            borderRadius: '8px',
+                                        }}
+                                    >
+                                        <Image
+                                            src={file}
+                                            alt="Hình ảnh phản hồi"
+                                            style={{
+                                                width: '100%',
+                                                height: '100%',
+                                                objectFit: 'cover',
+                                            }}
+                                        />
+                                    </div>
+                                ))
+                            ) : (
+                                <p style={{ margin: 0, fontStyle: 'italic', color: '#888' }}>
+                                </p>
+                            )}
+                        </div>
+                    </div>
                 ) : (
                     <Form.Item
                         label="Ảnh"
@@ -131,22 +149,31 @@ const FeedbackModal = ({ id, open, handleModalCancel, isView }: any) => {
                         </Upload.Dragger>
                     </Form.Item>
                 )}
-
-                <Form.Item
-                    label="Nội dung"
-                    name="content"
-                    rules={[{ required: true, message: 'Vui lòng nhập nội dung' }]}
-                >
-                    <Input.TextArea rows={3} placeholder="Nhập nội dung" disabled={isView} />
-                </Form.Item>
-                {isView && (
+                {isView ? (
+                    <div style={{ marginBottom: '16px' }}>
+                        <label style={{ fontWeight: 'bold', display: 'block', marginBottom: '8px' }}>
+                            Nội dung
+                        </label>
+                        <p style={{ margin: 0 }}>{form.getFieldValue('content')}</p>
+                    </div>
+                ) : (
                     <Form.Item
-                        label="Phản hồi"
-                        name="processNote"
-                        rules={[{ required: true, message: 'Vui lòng nhập phản hồi' }]}
+                        label="Nội dung"
+                        name="content"
+                        rules={[{ required: true, message: 'Vui lòng nhập nội dung' }]}
                     >
-                        <Input.TextArea rows={3} disabled />
-                    </Form.Item>
+                        <Input.TextArea rows={3} placeholder="Nhập nội dung" />
+                    </Form.Item>)
+                }
+                {isView && (
+                    <div style={{ marginBottom: '16px' }}>
+                        <label style={{ fontWeight: 'bold', display: 'block', marginBottom: '8px' }}>
+                            Phản hồi
+                        </label>
+                        <p style={{ margin: 0 }}>
+                            {form.getFieldValue('processNote')}
+                        </p>
+                    </div>
                 )}
                 {!isView && (
                     <div className="flex gap-6 justify-end">

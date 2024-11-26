@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useState } from 'react';
-import { Table, Input, Button, Space, Pagination, Popconfirm, Select, Switch } from 'antd';
+import { Table, Input, Button, Space, Pagination, Popconfirm, Select, Switch, Modal } from 'antd';
 import axiosInstance from '@/api/axiosInstance';
 import ModalChangeStatus from './components/SwitchModal';
 
@@ -21,7 +21,30 @@ const Users = () => {
         RoleName: "",
         PageSize: 10,
         CurrentPage: 1,
+        isActive: undefined,
     })
+
+    const [isConfirmModalVisible, setConfirmModalVisible] = useState(false);
+    const [selectedRole, setSelectedRole] = useState<{ record: RoleItem; value: string } | null>(null);
+
+    const handleRoleChange = (record: RoleItem, value: string) => {
+        setSelectedRole({ record, value });
+        setConfirmModalVisible(true);
+    };
+
+    const confirmRoleChange = async () => {
+        if (selectedRole) {
+            await updateRole(selectedRole.record, selectedRole.value);
+            setConfirmModalVisible(false);
+            setSelectedRole(null);
+        }
+    };
+
+    const cancelRoleChange = () => {
+        setConfirmModalVisible(false);
+        setSelectedRole(null);
+    };
+
     const getListUser = async () => {
         try {
             const response = await axiosInstance.get('/User/ListUser', {
@@ -110,9 +133,7 @@ const Users = () => {
             render: (_: any, record: RoleItem) => (
                 <Select
                     value={record?.roleName}
-                    onChange={async (value) => {
-                        await updateRole(record, value)
-                    }}
+                    onChange={(value) => handleRoleChange(record, value)}
                     style={{ width: '100%' }}
                 >
                     {roles.map((role, idx) => (
@@ -167,7 +188,6 @@ const Users = () => {
 
     return (
         <div className="p-4">
-            <h1 className='mb-4 uppercase font-semibold'>Quản lý người dùng</h1>
             <div className="flex justify-between mb-4">
                 <Input.Search
                     placeholder="Tìm kiếm người dùng"
@@ -180,6 +200,33 @@ const Users = () => {
                     }}
                     style={{ width: 300 }}
                 />
+                <div className="flex items-center space-x-4">
+                    <Select
+                        placeholder="Lọc theo trạng thái"
+                        allowClear
+                        onChange={(value) => {
+                            setParams(pre => ({ ...pre, isActive: value }));
+                        }}
+                        style={{ width: 200 }}
+                    >
+                        <Select.Option value={true} key={1}>Đang hoạt động</Select.Option>
+                        <Select.Option value={false} key={2}>Đã chặn</Select.Option>
+                    </Select>
+                    <Select
+                        placeholder="Lọc theo vai trò"
+                        allowClear
+                        onChange={(value) => {
+                            setParams(pre => ({ ...pre, RoleName: value }));
+                        }}
+                        style={{ width: 200 }}
+                    >
+                        {roles.map((role, idx) => (
+                            <Select.Option key={idx} value={role.roleName}>
+                                {role.roleName}
+                            </Select.Option>
+                        ))}
+                    </Select>
+                </div>
             </div>
 
             <Table
@@ -214,6 +261,17 @@ const Users = () => {
                     />
                 )
             }
+            <Modal
+                title="Xác nhận thay đổi vai trò"
+                open={isConfirmModalVisible}
+                onOk={confirmRoleChange}
+                onCancel={cancelRoleChange}
+                okText="Đồng ý"
+                cancelText="Hủy"
+            >
+                <p>Bạn có chắc chắn muốn thay đổi vai trò của người dùng này không?</p>
+            </Modal>
+
         </div>
     );
 };

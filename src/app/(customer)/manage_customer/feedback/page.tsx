@@ -70,7 +70,7 @@ const FeedbackManagement = () => {
 
                 if (status === 1) {
                     text = "Đang xử lí";
-                    styleClass = "bg-yellow-100 text-blue-700 border-blue-500";
+                    styleClass = "bg-blue-100 text-blue-700 border-blue-500";
                 } else if (status === 2) {
                     text = "Đã xử lý";
                     styleClass = "bg-green-100 text-green-700 border-green-500";
