@@ -150,16 +150,18 @@ const FoodSelectorTable = () => {
 				const cellKey = `${record.menuGroupID}-${day}`;
 				// Lấy danh sách món ăn từ `selectedMenu`
 				const foods = selectedMenu[cellKey] || [];
+
+				//name = menugroupid-day-foodid
 				return (
 					<div>
 						{foods.length > 0 ? (
 							<ul>
 								{foods.map((food: FoodItem) => (
-									<li key={food.foodId}>{food.name}</li>
+									<li key={food.foodId}>{food.name} </li>
 								))}
 							</ul>
 						) : (
-							'Không có món'
+							''
 						)}
 					</div>
 				);

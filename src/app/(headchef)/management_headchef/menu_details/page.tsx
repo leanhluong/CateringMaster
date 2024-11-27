@@ -133,7 +133,7 @@ const menuDetail = () => {
 								))}
 							</ul>
 						) : (
-							'Không có món'
+							''
 						)}
 					</div>
 				);

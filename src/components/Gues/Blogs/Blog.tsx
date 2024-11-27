@@ -66,6 +66,7 @@ const Blogs = () => {
 	};
 	useEffect(() => {
 		fetchBlogs();
+		
 	}, [params]);
 
 	const handleSearch = (value: string) => {
@@ -112,8 +113,7 @@ const Blogs = () => {
 								data?.object?.PostList?.map((blog: Blog) => (
 									<div
 										onClick={() => {
-											const formattedTitle = formatTitle(blog.title);
-											history.pushState(null, '', `/blogs/${formattedTitle}`);
+											
 											router.push(`/blog-detail?postID=${blog.postID}`);
 										}}
 										key={blog.postID}

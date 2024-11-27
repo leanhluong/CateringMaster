@@ -77,6 +77,8 @@ const BlogDetail = () => {
 	useEffect(() => {
 		fetchDetail();
 		fetchBlogs();
+		
+		//history.pushState(null, '', `123`);
 	}, [params, postID]);
 
 

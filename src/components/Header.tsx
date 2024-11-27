@@ -10,6 +10,7 @@ import fetcher from '@/api/fetcher';
 import { getCookie } from 'cookies-next';
 import ChangePasswordModal from './Authentication/ChangePassword/ChangePasswordModel';
 import EditProfileModal from './User/EditProfile/EditProfileModel';
+import { parseResponseBody } from '@/api/util';
 
 const Header = ({ toggleCollapsed, collapsed }: any) => {
 	const [isProfileModalVisible, setProfileModalVisible] = useState(false);
@@ -32,19 +33,17 @@ const Header = ({ toggleCollapsed, collapsed }: any) => {
 
 	const handleLogout = async () => {
 		try {
-			//const response =  await fetcher(ENDPOINTS.LOGOUT,{method: 'GET'},false)			
-			const response = await axiosInstance.get('/Authservice/Logout', {});
+			const response =  await fetcher(ENDPOINTS.LOGOUT,{method: 'GET'}).then(resp => parseResponseBody<any>(resp))
 
-			// if(response?.data?.isOk){
+			if(response?.isOk){
 				await fetch('/api/logout', {
 					method: 'GET',
-					credentials: 'include', 
 				  });
 				message.success('Đăng xuất thành công ... ');
 				router.push('/login');
-			// } else {
-			// 	message.error(response?.data?.object);
-			//}
+			} else {
+				message.error(response?.data?.object);
+			}
 		} catch (error) {
 			message.error('An error occurred while logging out');
 		}
@@ -59,6 +58,7 @@ const Header = ({ toggleCollapsed, collapsed }: any) => {
 	const viewProfile = async () => {
 		try {
 			const response = await axiosInstance.get('/User/ViewProfile', {});
+			console.log('/User/ViewProfile', response)
 			form.setFieldsValue(response.data.object);
 			setAvatar(response.data.object.avatar || '/images/user.jpg'); // Set avatar if exists
 			setData(response.data.object)
