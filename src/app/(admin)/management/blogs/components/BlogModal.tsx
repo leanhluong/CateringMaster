@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Modal, Form, Input, DatePicker, Upload, Button, message, Image } from 'antd';
 import { CameraOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
+import '../../../../../styles/globals.css'
 import axiosInstance from '@/api/axiosInstance';
 import { CKEditor } from '@ckeditor/ckeditor5-react';
 import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
@@ -96,12 +97,11 @@ const BlogModal = ({ id, open, handleModalCancel, initialValues = {}, isView }: 
     const handleEditorChange = (event: any, editor: any) => {
         const data = editor.getData();
         setContent(data);
+        console.log(data);
     };
 
     const updatePost = async (data: any) => {
         try {
-            console.log(data);
-            console.log(image);
             let url = ''
             if (!!data.coverImage) {
                 const file = data.coverImage.file;
@@ -231,6 +231,14 @@ const BlogModal = ({ id, open, handleModalCancel, initialValues = {}, isView }: 
                                 'undo',
                                 'redo',
                             ],
+                            heading: {
+                                options: [
+                                    { model: 'paragraph', title: 'Paragraph', class: 'ck-heading_paragraph' },
+                                    { model: 'heading1', view: 'h1', title: 'Heading 1', class: 'ck-heading_heading1' },
+                                    { model: 'heading2', view: 'h2', title: 'Heading 2', class: 'ck-heading_heading2' },
+                                    { model: 'heading3', view: 'h3', title: 'Heading 3', class: 'ck-heading_heading3' },
+                                ],
+                            },
                             ckfinder: {
                                 uploadUrl: 'http://localhost:6322/api/File/UploadImagePost',
                             },
