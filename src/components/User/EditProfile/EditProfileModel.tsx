@@ -1,5 +1,5 @@
 import React, { Dispatch, useEffect, useState } from 'react';
-import { Avatar, Button, Form, Input, Modal, Upload, message } from 'antd';
+import { Avatar, Button, Form, Input, Modal, Select, Upload, message } from 'antd';
 import { UploadOutlined } from '@ant-design/icons';
 import axiosInstance from '@/api/axiosInstance';
 import { getCookie } from 'cookies-next';
@@ -21,7 +21,10 @@ const EditProfileModal = ({ isVisible, onClose, setData, SAvatar }: EditProfileM
 		try {
 			const response = await axiosInstance.get('/User/ViewProfile');
 			const profileData = response.data.object;
-			form.setFieldsValue(profileData);
+			form.setFieldsValue({
+				...profileData,
+				sex: profileData.sex === 1 ? 'Nam' : 'Nữ', 
+			});
 			setAvatar(profileData.avatar || '/images/user.jpg');
 		} catch (error) {
 			message.error('Không thể tải thông tin người dùng.');
@@ -31,6 +34,7 @@ const EditProfileModal = ({ isVisible, onClose, setData, SAvatar }: EditProfileM
 	const handleSave = async () => {
 		try {
 			const values = await form.validateFields();
+			const sexValue = values.sex === 'Nam' ? 1 : 2;
 			const response = await axiosInstance.put('/User/UpdateProfile', {
 				...values,
 				avatar,
@@ -160,10 +164,16 @@ const EditProfileModal = ({ isVisible, onClose, setData, SAvatar }: EditProfileM
 					<Input disabled={!isEditing} />
 				</Form.Item>
 				<Form.Item
-					name='sex'
+					name='sex' 
 					label='Giới tính'
 				>
-					<Input disabled={!isEditing} />
+					<Select
+						defaultValue={form.getFieldValue('sex')}
+						disabled={!isEditing}
+					>
+						<Select.Option value="Nam">Nam</Select.Option>
+						<Select.Option value="Nữ">Nữ</Select.Option>
+					</Select>
 				</Form.Item>
 				<Form.Item
 					name='phoneNumber'

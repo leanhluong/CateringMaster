@@ -20,6 +20,7 @@ interface ContactForm {
 export const Contact = () => {
 	const [isLoading, setIsLoading] = useState(false);
 	const [messageApi, contextHolder] = message.useMessage();
+	const [form] = Form.useForm<ContactForm>();
 
 	const onFinish: FormProps<ContactForm>['onFinish'] = async (values) => {
 		try {
@@ -34,7 +35,8 @@ export const Contact = () => {
 			}		
 			const responseData = await insertContact(payload)
 			if(responseData.ok){
-				messageApi.success("Đã gửi thông tin thành công!");				
+				messageApi.success("Đã gửi thông tin thành công!");	
+				form.resetFields();			
 			}
 		} catch (error) {
 			messageApi.error("Gửi thông tin thất bại. Vui lòng thử lại.");

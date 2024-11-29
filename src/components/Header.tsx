@@ -1,6 +1,6 @@
 'use client';
 import Image from 'next/image';
-import { Avatar, Button, Dropdown, Menu, Modal, Input, Form, Upload, message } from 'antd';
+import { Avatar, Button, Dropdown, Menu, Modal, Input, Form, Upload, message, MenuProps } from 'antd';
 import { BellOutlined, MenuFoldOutlined, MenuUnfoldOutlined, UploadOutlined } from '@ant-design/icons';
 import React, { useState, useEffect } from 'react';
 import axiosInstance from '@/api/axiosInstance';
@@ -21,24 +21,24 @@ const Header = ({ toggleCollapsed, collapsed }: any) => {
 	const router = useRouter();
 
 	const handleMenuClick = ({ key }: any) => {
-		if (key === '1') {
+		if (key === '2') {
 			//setIsModalVisible(true);
 			setProfileModalVisible(true);
-		} else if (key === '2') {
-			setPasswordModalVisible(true);
 		} else if (key === '3') {
+			setPasswordModalVisible(true);
+		} else if (key === '4') {
 			handleLogout();
 		}
 	};
 
 	const handleLogout = async () => {
 		try {
-			const response =  await fetcher(ENDPOINTS.LOGOUT,{method: 'GET'}).then(resp => parseResponseBody<any>(resp))
+			const response = await fetcher(ENDPOINTS.LOGOUT, { method: 'GET' }).then((resp) => parseResponseBody<any>(resp));
 
-			if(response?.isOk){
+			if (response?.isOk) {
 				await fetch('/api/logout', {
 					method: 'GET',
-				  });
+				});
 				message.success('Đăng xuất thành công ... ');
 				router.push('/login');
 			} else {
@@ -49,19 +49,21 @@ const Header = ({ toggleCollapsed, collapsed }: any) => {
 		}
 	};
 
-	const menuItems = [
-		{ key: '1', label: 'Thông tin cá nhân' },
-		{ key: '2', label: 'Đổi mật khẩu' },
-		{ key: '3', label: 'Đăng xuất' },
+	const items: MenuProps['items'] = [
+		{ key: '1', label: 'My Account', disabled: true },
+		{ type: 'divider' },
+		{ key: '2', label: 'Thông tin cá nhân' },
+		{ key: '3', label: 'Đổi mật khẩu' },
+		{ key: '4', label: 'Đăng xuất' },
 	];
 
 	const viewProfile = async () => {
 		try {
 			const response = await axiosInstance.get('/User/ViewProfile', {});
-			console.log('/User/ViewProfile', response)
+			console.log('/User/ViewProfile', response);
 			form.setFieldsValue(response.data.object);
 			setAvatar(response.data.object.avatar || '/images/user.jpg'); // Set avatar if exists
-			setData(response.data.object)
+			setData(response.data.object);
 		} catch (error) {
 			console.error('Error fetching data:', error);
 		}
@@ -72,7 +74,7 @@ const Header = ({ toggleCollapsed, collapsed }: any) => {
 	}, []);
 
 	return (
-		<header className='z-50 sticky top-0 flex items-center justify-between bg-white px-8 py-4 shadow-md'>
+		<header className='sticky top-0 z-50 flex items-center justify-between bg-white px-8 py-4 shadow-md'>
 			<div className='flex items-center gap-6'>
 				<div className='flex items-center gap-4'>
 					<span className='h-12 w-12 rounded-full'>
@@ -102,10 +104,10 @@ const Header = ({ toggleCollapsed, collapsed }: any) => {
 					</div>
 				</div>
 				<Dropdown
-					menu={{ items: menuItems, onClick: handleMenuClick }}
+					menu={{ items: items, onClick: handleMenuClick }}
 					trigger={['click']}
 				>
-					<div className="flex items-center gap-4">
+					<div className='flex items-center gap-4'>
 						<div className='hidden text-right lg:block'>
 							<p className='block text-sm font-medium text-black dark:text-white'>Xin chào !</p>
 							<p className='block text-xs'>{data?.fullName}</p>

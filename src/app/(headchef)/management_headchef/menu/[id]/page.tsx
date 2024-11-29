@@ -1,13 +1,15 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { Table, Button, Form, DatePicker, message } from 'antd';
+import { Table, Button, Form, DatePicker, message, Dropdown } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import isoWeek from 'dayjs/plugin/isoWeek';
-import type { DatePickerProps, TableProps } from 'antd';
+import type { DatePickerProps, MenuProps, TableProps } from 'antd';
 import FoodSelectorModal from '../components/FoodSelectorModal';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import axiosInstance from '@/api/axiosInstance';
+import RiceSelectorModal from '../components/RiceSelectorModal';
+import NoodleSoupsModal from '../components/NoodleSoupsModal';
 dayjs.extend(isoWeek);
 
 export interface FoodItem {
@@ -49,7 +51,6 @@ const transformData = (data: any, customerId: any): any => {
 	};
 };
 
-
 const FoodSelectorTable = () => {
 	const router = useRouter();
 
@@ -63,13 +64,14 @@ const FoodSelectorTable = () => {
 	const [selectedMenu, setSelectedMenu] = useState<any>({});
 	const [foodList, setFoodList] = useState<FoodItem[]>([]);
 	const [filteredFoods, setFilteredFoods] = useState<FoodItem[]>(foodList);
+	const [isRiceSelectModal, setIsRiceSelectModal] = useState(false);
+	const [isNoodleSoupsModal, setIsNoodleSoupsModal] = useState(false);
 	const [searchText, setSearchText] = useState('');
 	const [weekStart, setWeekStart] = useState(dayjs().startOf('isoWeek'));
 	const [groupMenu, setGroupMenu] = useState<GroupMenu[]>();
 	const [messageApi, contextHolder] = message.useMessage();
 
-
-	const days = Array.from({ length: 6 }, (_, i) => weekStart.add(i, 'day').format('DD/MM'));
+	const days = Array.from({ length: 5 }, (_, i) => weekStart.add(i, 'day').format('DD/MM'));
 	//const isLast = weekStart.add(7, 'day');
 
 	const customWeekStartEndFormat: DatePickerProps['format'] = (value) =>
@@ -83,8 +85,6 @@ const FoodSelectorTable = () => {
 			console.error('Error fetching data:', error);
 		}
 	};
-
-
 
 	const getGroupMenu = async () => {
 		try {
@@ -105,7 +105,6 @@ const FoodSelectorTable = () => {
 				router.push('/management_headchef/menu');
 			} else {
 				message.error(response?.data?.object || 'Menu đã được tạo');
-
 			}
 		} catch (error) {
 			console.error('Lỗi:', error);
@@ -162,24 +161,20 @@ const FoodSelectorTable = () => {
 		}
 	};
 
+	const handleMenuClick = ({ key }: any) => {
+		if (key === '1') {
+			setIsRiceSelectModal(true)
+		} else if (key === '2') {
+			setIsNoodleSoupsModal(true)
+		}
+	};
+
 	const handleSubmit = () => {
 		const transformedData = transformData(selectedMenu, id);
 		createMenu(transformedData);
 	};
-	// const handleSubmit = async () => {
-	// 	const transformedData = transformData(selectedMenu, id); // `id` là customerID
-	// 	try {
-	// 		await createMenu(transformedData); // Gửi dữ liệu qua API
-	// 		setSelectedMenu({}); // Reset selectedMenu về trạng thái ban đầu
-	// 		message.success('Thực đơn đã được gửi và dữ liệu đã xoá!');
-	// 	} catch (error) {
-	// 		console.error('Error:', error);
-	// 		message.error('Có lỗi xảy ra khi gửi thực đơn!');
-	// 	}
-	// };
-	
-
-	const dayNames = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+	const items: MenuProps['items'] = [{ key: '1', label: 'Cơm' }, { type: 'divider' }, { key: '2', label: 'Món nước' }];
+	const dayNames = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6'];
 	const columns = [
 		{
 			title: 'Ca ăn',
@@ -196,7 +191,7 @@ const FoodSelectorTable = () => {
 				//const foodName = selectedMenu[cellKey]?.name;
 				return (
 					<div>
-						{foods.map((food: FoodItem, i: number) => (
+						{/* {foods.map((food: FoodItem, i: number) => (
 							<p
 								key={i}
 								onClick={() => {
@@ -211,31 +206,17 @@ const FoodSelectorTable = () => {
 							>
 								{food.name}
 							</p>
-						))}
-						<Button
-							className='mt-2'
-							icon={<PlusOutlined />}
-							onClick={() => handleShowFoodList(record.menuGroupID, day)}
+						))} */}
+						<Dropdown
+							menu={{ items, onClick: handleMenuClick }}
+							trigger={['click']}
 						>
-							Thêm món
-						</Button>
+							<a>
+								<PlusOutlined /> Chọn món
+							</a>
+						</Dropdown>
 					</div>
 				);
-				// return foodName ? (
-				//     <p
-				//       className="hover:text-blue-500 cursor-pointer"
-				//       onClick={() => handleShowFoodList(record.shift, day)}
-				//     >
-				//       {foodName}
-				//     </p>
-				//   ) : (
-				//     <Button
-				//       icon={<PlusOutlined />}
-				//       onClick={() => handleShowFoodList(record.shift, day)}
-				//     >
-				//       Chọn món
-				//     </Button>
-				//   );
 			},
 			width: 200,
 		})),
@@ -289,6 +270,14 @@ const FoodSelectorTable = () => {
 						Gửi
 					</Button>
 				</div>
+				<RiceSelectorModal
+					isVisible={isRiceSelectModal}
+					onClose={() => setIsRiceSelectModal(false)}
+				/>
+				<NoodleSoupsModal
+					isVisible={isNoodleSoupsModal}
+					onClose={() => setIsNoodleSoupsModal(false)}
+				/>
 			</Form>
 		</div>
 	);

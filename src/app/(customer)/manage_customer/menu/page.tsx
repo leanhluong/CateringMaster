@@ -1,6 +1,6 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { Table, Button, Form, DatePicker, message, Input } from 'antd';
+import { Table, Button, Form, DatePicker, message, Input, InputNumber } from 'antd';
 import dayjs from 'dayjs';
 import isoWeek from 'dayjs/plugin/isoWeek';
 import type { DatePickerProps, TableProps } from 'antd';
@@ -65,6 +65,8 @@ const FoodSelectorTable = () => {
 	const days = Array.from({ length: 6 }, (_, i) => startDate.add(i, 'day').format('DD/MM'));
 	const customWeekStartEndFormat: DatePickerProps['format'] = (value) =>
 		`${dayjs(value).startOf('isoWeek').format('DD-MM-YYYY')} ~ ${dayjs(value).endOf('isoWeek').format('DD-MM-YYYY')}`;
+	const [form] = Form.useForm();
+	const [selectedFoodId, setSelectedFoodId] = useState<number | null>(null);
 
 	const getMenuDetail = async () => {
 		try {
@@ -104,10 +106,12 @@ const FoodSelectorTable = () => {
 
 	const confirmMenu = async () => {
 		try {
-			const responseData = await fetcher(`/api/Menu/ConfirmMenu`,
-				{method: 'POST',
+			const responseData = await fetcher(
+				`/api/Menu/ConfirmMenu`,
+				{
+					method: 'POST',
 					body: JSON.stringify({
-						weeklyMenuID: data.weeklyMenuID	 					
+						weeklyMenuID: data.weeklyMenuID,
 					}),
 				},
 				false,
@@ -115,10 +119,9 @@ const FoodSelectorTable = () => {
 			if (responseData?.ok) {
 				message.success('Cảm ơn, bạn đã xác nhận menu tuần này thành công');
 			} else {
-				message.error( 'Xác nhận thất bại');
+				message.error('Xác nhận thất bại');
 			}
-		} catch (error) {
-		}
+		} catch (error) {}
 	};
 
 	useEffect(() => {
@@ -132,6 +135,13 @@ const FoodSelectorTable = () => {
 			setstartDate(newWeekStart);
 		}
 	};
+	// const handleClick = (foodId: number) => {
+	// 	if (selectedFoodId === foodId) {
+	// 		setSelectedFoodId(null);
+	// 	} else {
+	// 		setSelectedFoodId(foodId);
+	// 	}
+	// };
 	const handleSubmit = () => {};
 
 	const dayNames = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
@@ -157,7 +167,18 @@ const FoodSelectorTable = () => {
 						{foods.length > 0 ? (
 							<ul>
 								{foods.map((food: FoodItem) => (
-									<li key={food.foodId}>{food.name} </li>
+									<li 
+									key={food.foodId} 
+									onClick={() => setSelectedFoodId(food.foodId)}
+									style={{ cursor: 'pointer' }} 
+								>
+									{food.name}
+									{selectedFoodId === food.foodId && (
+										<Form.Item name={`quantity-${record.menuGroupID}-${day}-${food.foodId}`}>
+											<Input />
+										</Form.Item>
+									)}
+								</li>
 								))}
 							</ul>
 						) : (
@@ -210,7 +231,7 @@ const FoodSelectorTable = () => {
 					<Input.TextArea
 						name='note'
 						placeholder='Ghi chú'
-						disabled={data?.status !== 1} 
+						disabled={data?.status !== 1}
 						onChange={() => {}}
 						rows={4}
 						style={{ width: '100%' }}
