@@ -89,16 +89,10 @@ const RiceSelectorModal = ({ isVisible, onClose }: RiceSelectorModalProps) => {
 
 				<div className='mt-6 flex justify-end gap-4'>
 					<button
-						onClick={() => console.log('Saving draft...')}
-						className='rounded-md border border-gray-300 px-4 py-2 text-gray-700 hover:bg-gray-100'
-					>
-						Save Draft
-					</button>
-					<button
 						onClick={() => console.log('Saving menu...')}
 						className='rounded-md bg-blue-500 px-4 py-2 text-white hover:bg-blue-600'
 					>
-						Save
+						Save Draft
 					</button>
 				</div>
 			</div>
