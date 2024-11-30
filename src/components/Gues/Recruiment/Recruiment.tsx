@@ -8,7 +8,7 @@ const { Option } = Select;
 export default function RecruitmentPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [form] = Form.useForm();
-  const [selectedJob, setSelectedJob] = useState(''); // Trạng thái lưu công việc được chọn
+  const [selectedJob, setSelectedJob] = useState(''); 
 
   const jobList = [
     {
@@ -17,7 +17,7 @@ export default function RecruitmentPage() {
       quantity: 2,
       description: 'Giao cơm cho khách hàng theo tuyến, đảm bảo thời gian và chất lượng.',
       salary: '8,000,000 - 12,000,000 VNĐ',
-      image: '',
+      image: '/images/logo.png',
     },
     {
       title: 'Nhân viên bếp',
@@ -25,7 +25,7 @@ export default function RecruitmentPage() {
       quantity: 2,
       description: 'Chuẩn bị nguyên liệu, nấu các món ăn công nghiệp theo yêu cầu.',
       salary: '10,000,000 - 15,000,000 VNĐ',
-      image: '',
+      image: '/images/logo.png',
     },
     {
       title: 'Đầu bếp',
@@ -33,7 +33,7 @@ export default function RecruitmentPage() {
       quantity: 2,
       description: 'Quản lý trong bếp và nấu ăn cho các công ty được phân công.',
       salary: '15,000,000 - 25,000,000 VNĐ',
-      image: '',
+      image: '/images/logo.png',
     },
   ];
 
@@ -53,13 +53,13 @@ export default function RecruitmentPage() {
   ];
 
   const showModal = (jobTitle: any) => {
-    setSelectedJob(jobTitle); // Đặt công việc đã chọn
+    setSelectedJob(jobTitle); 
     setIsModalOpen(true);
   };
 
   const handleCancel = () => {
     setIsModalOpen(false);
-    form.resetFields(); // Reset form khi đóng modal
+    form.resetFields(); 
   };
 
   const handleFinish = () => {
@@ -76,6 +76,10 @@ export default function RecruitmentPage() {
           <p className="text-lg text-gray-700">
             Tham gia cùng chúng tôi để xây dựng tương lai bền vững và mang lại bữa ăn ngon đến mọi người!
           </p>
+          <img
+						src='/images/user/recruitment/bannerTuyenDung.jpg'
+						className='mx-auto my-8 w-full rounded-lg shadow-lg'
+					/>
         </div>
 
         <div className="my-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -83,6 +87,13 @@ export default function RecruitmentPage() {
             <Card
               key={index}
               title={job.title}
+              cover={
+								<img
+                  className='h-64'
+									alt={job.title}
+									src={job.image}
+								/>
+							}
               className="shadow-lg"
               extra={<span className="text-gray-500">{job.location}</span>}
             >
@@ -99,6 +110,35 @@ export default function RecruitmentPage() {
             </Card>
           ))}
         </div>
+        <div className='my-16 rounded-lg bg-blue-50 py-12 shadow-lg'>
+					<h2 className='mb-6 text-center text-3xl font-bold text-blue-700'>Tại sao chọn An Anh Catering?</h2>
+					<div className='grid grid-cols-1 gap-6 text-center md:grid-cols-3'>
+						<div>
+							<img
+								src='/images/logo.png'
+								className='mx-auto mb-4 h-24 w-24 rounded-full'
+							/>
+							<h3 className='text-lg font-bold'>Môi trường chuyên nghiệp</h3>
+							<p className='text-gray-600'>Chúng tôi coi trọng sự hợp tác và phát triển cá nhân.</p>
+						</div>
+						<div>
+							<img
+								src='/images/logo.png'
+								className='mx-auto mb-4 h-24 w-24 rounded-full'
+							/>
+							<h3 className='text-lg font-bold'>Chất lượng hàng đầu</h3>
+							<p className='text-gray-600'>Cung cấp dịch vụ và sản phẩm đạt chuẩn cao nhất.</p>
+						</div>
+						<div>
+							<img
+								src='/images/logo.png'
+								className='mx-auto mb-4 h-24 w-24 rounded-full'
+							/>
+							<h3 className='text-lg font-bold'>Cơ hội phát triển</h3>
+							<p className='text-gray-600'>Chúng tôi luôn đầu tư vào sự phát triển nghề nghiệp của bạn.</p>
+						</div>
+					</div>
+				</div>
 
         <div className="my-16">
           <h2 className="mb-6 text-center text-3xl font-bold text-blue-700">Câu Hỏi Thường Gặp</h2>
