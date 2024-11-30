@@ -1,39 +1,87 @@
-import React, { useState } from 'react';
-import { Button, Form, Input, Modal, Select, message } from 'antd';
+import React, { useEffect, useState } from 'react';
+import { Button, Form, Modal, Select, message } from 'antd';
 import fetcher from '@/api/fetcher';
-import { ENDPOINTS } from '@/api/constants';
-import { changePassword } from '@/api/authentication/changePassword';
 
 interface RiceSelectorModalProps {
 	isVisible: boolean;
 	onClose: () => void;
+	customerID: string | string[];
+	menuGroupID: string;
+	menuDate: string;
 }
 
-const RiceSelectorModal = ({ isVisible, onClose }: RiceSelectorModalProps) => {
+const RiceSelectorModal = ({ isVisible, onClose, customerID, menuGroupID, menuDate }: RiceSelectorModalProps) => {
 	const [isLoading, setIsLoading] = useState(false);
-	const [form] = Form.useForm();
+	const [data, setData] = useState<any[]>([]);
+	const [params, setParams] = useState({
+		Name: '',
+		CategoryID: 1,
+	});
+
+	const [selectedItems, setSelectedItems] = useState({
+		mainDish: null,
+		sideDish: null,
+		vegetables: null,
+		soup: null,
+		dessert: null,
+	});
+
+	const getMenuItems = async () => {
+		try {
+			const response = await fetcher(
+				`/api/Menu/GetListMenuItem?CategoryID=${params.CategoryID}&Name=${params.Name}`,
+				{ method: 'GET' },
+				false,
+			);
+			const result = await response.json();
+			setData(result?.object || []);
+		} catch (error) {
+			console.error('Error fetching data:', error);
+		}
+	};
 
 	const handleSubmit = async () => {
 		try {
 			setIsLoading(true);
+			const menuItems = Object.values(selectedItems)
+				.filter(Boolean)
+				.map((dishID) => ({
+					dishID,
+				}));
 
-			// if (response?.ok) {
-			// 	messageApi.success('Đổi mật khẩu thành công!');
-			// 	form.resetFields();
-			// 	onClose();
-			// } else {
-			// 	messageApi.error('Đổi mật khẩu thất bại. Vui lòng thử lại.');
-			// }
+			const payload = {
+				customerID,
+				menuGroupID,
+				menuDate,
+				menuItems,
+			};
+			console.log('submit menu items:', payload);
+
+			await fetcher('/api/Menu/CreateMenu', {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json',
+				},
+				body: JSON.stringify(payload),
+			});
+
+			message.success('Gửi thực đơn thành công!');
+			onClose();
 		} catch (error) {
-			message.error('Đổi mật khẩu thất bại. Vui lòng thử lại.');
+			console.error('Error submitting menu:', error);
+			message.error('Gửi thực đơn thất bại. Vui lòng thử lại.');
 		} finally {
 			setIsLoading(false);
 		}
 	};
 
+	useEffect(() => {
+		getMenuItems();
+	}, [params]);
+
 	return (
 		<Modal
-			title={<div className='text-center text-lg font-bold'>Thực đơn cơm</div>}
+			title={<div className='text-center text-lg font-bold'>Thực đơn cơm xuất {menuDate}</div>}
 			open={isVisible}
 			onCancel={onClose}
 			footer={null}
@@ -42,46 +90,35 @@ const RiceSelectorModal = ({ isVisible, onClose }: RiceSelectorModalProps) => {
 			<div className='p-6'>
 				<div className='flex flex-col gap-4'>
 					{[
-						{ label: 'Món mặn chính', placeholder: 'Chọn món mặn chính' },
-						{ label: 'Món mặn phụ', placeholder: 'Chọn món mặn phụ' },
-						{ label: 'Món rau', placeholder: 'Chọn món rau' },
-						{ label: 'Món canh', placeholder: 'Chọn món canh' },
-					].map((item, index) => (
+						{ label: 'Món mặn chính', category: 'mainDish', categoryID: 4 },
+						{ label: 'Món mặn phụ', category: 'sideDish', categoryID: 5 },
+						{ label: 'Chọn món rau (xào/luộc)', category: 'vegetables', categoryID: 6 },
+						{ label: 'Món canh', category: 'soup', categoryID: 7 },
+						{ label: 'Món tráng miệng', category: 'dessert', categoryID: 8 },
+					].map(({ label, category, categoryID }) => (
 						<div
-							key={index}
 							className='flex flex-col gap-2'
+							key={category}
 						>
-							<label className='font-medium text-gray-700'>{item.label}</label>
+							<label className='font-medium text-gray-700'>{label}</label>
 							<Select
-								mode={item.label === 'Món mặn chính' ? 'multiple' : undefined}
 								showSearch
-								placeholder={item.placeholder}
+								placeholder={`Chọn ${label.toLowerCase()}`}
 								className='w-full'
+								onClick={() =>
+									setParams((prev) => ({
+										...prev,
+										CategoryID: categoryID,
+									}))
+								}
+								onChange={(value) =>
+									setSelectedItems((prev) => ({
+										...prev,
+										[category]: value,
+									}))
+								}
 								filterOption={(input, option) => (option?.label ?? '').toLowerCase().includes(input.toLowerCase())}
-								options={[
-									{ value: '1', label: 'Jack' },
-									{ value: '2', label: 'Lucy' },
-									{ value: '3', label: 'Tom' },
-									{ value: '4', label: 'Tom' },
-									{ value: '5', label: 'Tom' },
-									{ value: '6', label: 'Tom' },
-									{ value: '7', label: 'Tom' },
-									{ value: '8', label: 'Tom' },
-									{ value: '9', label: 'Tom' },
-									{ value: '10', label: 'Tom' },
-									{ value: '11', label: 'Tom' },
-									{ value: '12', label: 'Tom' },
-									{ value: '13', label: 'Tom' },
-									{ value: '14', label: 'Tom' },
-									{ value: '15', label: 'Tom' },
-									{ value: '16', label: 'Tom' },
-									{ value: '17', label: 'Tom' },
-									{ value: '18', label: 'Tom' },
-									{ value: '19', label: 'Tom' },
-									{ value: '20', label: 'Tom' },
-									{ value: '21', label: 'Tom' },
-
-								]}
+								options={data.map((item: any) => ({ value: item.dishID, label: item.name }))}
 							/>
 						</div>
 					))}
@@ -89,8 +126,9 @@ const RiceSelectorModal = ({ isVisible, onClose }: RiceSelectorModalProps) => {
 
 				<div className='mt-6 flex justify-end gap-4'>
 					<button
-						onClick={() => console.log('Saving menu...')}
+						onClick={handleSubmit}
 						className='rounded-md bg-blue-500 px-4 py-2 text-white hover:bg-blue-600'
+						disabled={isLoading}
 					>
 						Save Draft
 					</button>
