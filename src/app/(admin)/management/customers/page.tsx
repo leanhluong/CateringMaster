@@ -4,6 +4,7 @@ import { Table, Input, Button, Space, Pagination, Popconfirm, message, Select, M
 import { EditOutlined, DeleteOutlined, PlusOutlined } from '@ant-design/icons';
 import CustomerModal from './components/CustomerModal';
 import axiosInstance from '@/api/axiosInstance';
+import EatModal from './components/EatModal';
 
 const { Option } = Select;
 
@@ -12,12 +13,21 @@ interface ListHeadChef {
     fullName: string,
 }
 
+interface ListKey {
+    codeValue: string,
+    description: string,
+}
+
 const Customers = () => {
     const [data, setData] = useState({} as any)
     const [idCustomerEdit, setIdCustomerEdit] = useState();
+    const [idEat, setIEat] = useState();
     const [isLoading, setLoading] = useState(true)
+    const [openModalChangeStatus, setOpenModalChangeStatus] = useState(false)
+    const [modal, setModal] = useState(false)
     const [isModalVisible, setModalVisible] = useState(false);
     const [headChefs, setListHeadChefs] = useState<ListHeadChef[]>([])
+    const [key, setKey] = useState<ListKey[]>([])
     const [params, setParams] = useState({
         TextSearch: "",
         PageSize: 10,
@@ -71,6 +81,21 @@ const Customers = () => {
             console.error('Error fetching data:', error);
         }
     }
+
+    const getSystemKey = async () => {
+        try {
+            const res = await axiosInstance.get<any, any>("Common/GetSystemKey", {
+                params: {
+                    key: "CONTRACT_STATUS",
+                },
+            })
+            if (!!res?.isError) return
+            setKey(res?.data?.object)
+        } finally {
+            setLoading(false)
+        }
+    }
+
     const getListHeadChef = async () => {
         try {
             setLoading(true)
@@ -81,8 +106,10 @@ const Customers = () => {
             setLoading(false)
         }
     }
+
     useEffect(() => {
         getListHeadChef()
+        getSystemKey()
     }, [])
 
     const assignHeadChef = async (record: any, headChefID: string) => {
@@ -109,20 +136,19 @@ const Customers = () => {
 
     const columns = [
         { title: 'STT', dataIndex: 'index', key: 'index' },
-        { title: 'Tên công ty', dataIndex: 'companyName', key: 'companyName', width: 400 },
-        { title: 'Email', dataIndex: 'email', key: 'email' },
-        { title: 'Người đại diện', dataIndex: 'representFullName', key: 'representFullName' },
-        { title: 'Số điện thoại', dataIndex: 'phoneNumber', key: 'phoneNumber' },
+        { title: 'Tên công ty', dataIndex: 'companyName', key: 'companyName' },
+        // { title: 'Email', dataIndex: 'email', key: 'email' },
+        // { title: 'Người đại diện', dataIndex: 'representFullName', key: 'representFullName' },
+        // { title: 'Số điện thoại', dataIndex: 'phoneNumber', key: 'phoneNumber' },
         {
             title: 'Bếp trưởng',
             dataIndex: 'headChefFullName',
             key: 'headChefFullName',
-            width: 200,
             render: (_: any, record: any) => (
                 <Select
                     value={record?.headChefFullName}
                     onChange={(value) => handleHeadChefChange(record, value)}
-                    style={{ width: '100%' }}
+                    style={{ width: '90%' }} // Đảm bảo Select chiếm toàn bộ chiều rộng cột
                     placeholder="Vui lòng chọn bếp trưởng"
                 >
                     {headChefs.map((hed, idx) => (
@@ -134,27 +160,70 @@ const Customers = () => {
             ),
         },
         {
-            title: 'Action',
-            key: 'action',
-            render: (text: any, record: any) => (
-                <Space size="middle">
-                    <Button icon={<EditOutlined />} onClick={() => {
-                        setIdCustomerEdit(record.customerId);
-                        setModalVisible(true);
-                    }} />
-                    <Popconfirm
-                        title="Xóa khách hàng"
-                        description="Bạn có chắc chắn muốn xóa khách hàng này"
-                        onConfirm={() => {
-                            deleteCustomer(record.customerId);
+            title: "Trạng thái",
+            dataIndex: "contractStatus",
+            key: "contractStatus",
+            width: 150,
+            render: (status: string) => {
+                const statusDescription = key.find(k => k.codeValue === status)?.description || "Không xác định";
+                return (
+                    <span
+                        style={{
+                            display: 'inline-block',
+                            padding: '4px 8px',
+                            border: '1px solid #d9d9d9',
+                            borderRadius: '4px',
+                            backgroundColor: '#fafafa',
                         }}
-                        okText="Yes"
-                        cancelText="No"
                     >
-                        <Button icon={<DeleteOutlined />} danger />
-                    </Popconfirm>
-                </Space>
-            ),
+                        {statusDescription}
+                    </span>
+                );
+            },
+        },
+        {
+            title: 'Hành động',
+            key: 'action',
+            render: (text: any, record: any) => {
+                return (
+                    <Space size="middle" >
+                        <Button icon={<EditOutlined />} onClick={() => {
+                            setIdCustomerEdit(record.customerId);
+                            setModalVisible(true);
+                        }} />
+                        <Button icon={<PlusOutlined />} onClick={() => {
+                            setIEat(record.eatId);
+                            setIdCustomerEdit(record.customerId);
+                            setModal(true);
+                        }} />
+                        <Button
+                            icon={<EditOutlined />}
+                            onClick={() => {
+                                setIEat(record.eatId);
+                                setIdCustomerEdit(record.customerId);
+                                setModal(record)
+                            }} />
+                        {/* {
+                            record.isActive ? (
+                                <Button
+                                    type="primary"
+                                    danger
+                                    onClick={() => setOpenModalChangeStatus(record)}
+                                >
+                                    Kết thúc hợp đồng
+                                </Button>
+                            ) : (
+                                <Button
+                                    type="primary"
+                                    onClick={() => setOpenModalChangeStatus(record)}
+                                >
+                                    Tiếp tục hợp đồng
+                                </Button>
+                            )
+                        } */}
+                    </Space >
+                )
+            }
         },
     ];
 
@@ -234,6 +303,19 @@ const Customers = () => {
             >
                 <p>Bạn có chắc chắn muốn thay đổi bếp trưởng này không?</p>
             </Modal>
+            {
+                modal && idCustomerEdit &&
+                <EatModal handleModalCancel={() => {
+                    setModal(false)
+                }}
+                    open={modal}
+                    idCustomerEdit={idCustomerEdit}
+                    id={idEat}
+                    onFinish={() => {
+                        getListCustomer();
+                    }}
+                />
+            }
         </div>
     );
 };

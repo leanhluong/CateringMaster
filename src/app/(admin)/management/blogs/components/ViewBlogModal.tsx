@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Modal, Typography, Skeleton } from 'antd';
+import { Modal, Typography, Skeleton, Image } from 'antd';
 import axiosInstance from '@/api/axiosInstance';
 
 const { Title, Paragraph } = Typography;
@@ -10,6 +10,7 @@ const ViewBlogModal = ({ id, handleModalCancel }: any) => {
         title: '',
         summary: '',
         content: '',
+        coverImageUrl: ''
     });
 
     const getPostDetail = async () => {
@@ -47,10 +48,18 @@ const ViewBlogModal = ({ id, handleModalCancel }: any) => {
                 <Skeleton active paragraph={{ rows: 4 }} />
             ) : (
                 <div style={{ padding: '16px' }}>
-                    <Title level={2}>{detail.title}</Title>
+                    <h1>{detail.title}</h1>
                     <Paragraph type="secondary" italic>
                         {detail.summary}
                     </Paragraph>
+                    {detail.coverImageUrl && (
+                        <Image
+                            src={detail.coverImageUrl}
+                            alt="Ảnh bìa"
+                            style={{ width: '100%', marginBottom: '16px' }}
+                            preview={false}
+                        />
+                    )}
                     <div
                         dangerouslySetInnerHTML={{ __html: detail.content }}
                         style={{ fontSize: '16px', lineHeight: '1.8' }}
