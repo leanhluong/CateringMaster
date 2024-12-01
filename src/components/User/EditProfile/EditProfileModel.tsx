@@ -34,7 +34,6 @@ const EditProfileModal = ({ isVisible, onClose, setData, SAvatar }: EditProfileM
 	const handleSave = async () => {
 		try {
 			const values = await form.validateFields();
-			const sexValue = values.sex === 'Nam' ? 1 : 2;
 			const response = await axiosInstance.put('/User/UpdateProfile', {
 				...values,
 				avatar,
@@ -171,8 +170,8 @@ const EditProfileModal = ({ isVisible, onClose, setData, SAvatar }: EditProfileM
 						defaultValue={form.getFieldValue('sex')}
 						disabled={!isEditing}
 					>
-						<Select.Option value="Nam">Nam</Select.Option>
-						<Select.Option value="Nữ">Nữ</Select.Option>
+						<Select.Option value="1">Nam</Select.Option>
+						<Select.Option value="2">Nữ</Select.Option>
 					</Select>
 				</Form.Item>
 				<Form.Item

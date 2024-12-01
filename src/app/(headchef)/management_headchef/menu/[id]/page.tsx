@@ -167,8 +167,8 @@ const FoodSelectorTable = () => {
 	};
 
 	useEffect(() => {
-		getMenuDetail();
 		getGroupMenu();
+		getMenuDetail();
 	}, [id, weekStart, menuIDs]);
 
 	const handleWeekChange: DatePickerProps['onChange'] = (date) => {
@@ -317,7 +317,7 @@ const FoodSelectorTable = () => {
 				<RiceSelectorModal
 					isVisible={isRiceSelectModal}
 					onClose={() => setIsRiceSelectModal(false)}
-					onUpdate={() => getMenuDetail}
+					onUpdate={() => getMenuDetail()}
 					customerID={id}
 					menuGroupID={selectedMenuDetails.menuGroupID}
 					menuDate={selectedMenuDetails.menuDate}
@@ -325,7 +325,7 @@ const FoodSelectorTable = () => {
 				<EditMenuModal
 					isVisible={isEditMenuModal}
 					onClose={() => setIsEditMenuModal(false)}
-					onUpdate={() => getMenuDetail}
+					onUpdate={() => getMenuDetail()}
 					menuGroupID={selectedMenuDetails.menuGroupID}
 					menuID={menuIDs}
 					menuDate={selectedMenuDetails.menuDate}
@@ -333,7 +333,7 @@ const FoodSelectorTable = () => {
 				<NoodleSoupsModal
 					isVisible={isNoodleSoupsModal}
 					onClose={() => setIsNoodleSoupsModal(false)}
-					onUpdate={() => getMenuDetail}
+					onUpdate={() => getMenuDetail()}
 					customerID={id}
 					menuGroupID={selectedMenuDetails.menuGroupID}
 					menuDate={selectedMenuDetails.menuDate}

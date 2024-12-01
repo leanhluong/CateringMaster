@@ -252,7 +252,7 @@ const ListOrder = () => {
 
 				<Table
 					columns={columns}
-					dataSource={data?.object?.Order.map((item: any, index: number) => {
+					dataSource={data?.object?.Order?.map((item: any, index: number) => {
 						return {
 							...item,
 							index: (index + 1) + (params.CurrentPage - 1) * params.PageSize

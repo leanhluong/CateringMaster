@@ -11,7 +11,7 @@ interface RiceSelectorModalProps {
 	menuDate: string;
 }
 
-const RiceSelectorModal = ({ isVisible, onClose, customerID, menuGroupID, menuDate }: RiceSelectorModalProps) => {
+const RiceSelectorModal = ({ isVisible, onClose, customerID,onUpdate, menuGroupID, menuDate }: RiceSelectorModalProps) => {
 	const [isLoading, setIsLoading] = useState(false);
 	const [data, setData] = useState<any[]>([]);
 	const [params, setParams] = useState({
@@ -24,6 +24,7 @@ const RiceSelectorModal = ({ isVisible, onClose, customerID, menuGroupID, menuDa
 		sideDish: null,
 		vegetables: null,
 		soup: null,
+		rice: null,
 		dessert: null,
 	});
 
@@ -77,9 +78,11 @@ const RiceSelectorModal = ({ isVisible, onClose, customerID, menuGroupID, menuDa
 				sideDish: null,
 				vegetables: null,
 				soup: null,
+				rice: null,
 				dessert: null,
 			});
 			onClose();
+			onUpdate();
 		} catch (error) {
 			console.error('Error submitting menu:', error);
 			message.error('Gửi thực đơn thất bại. Vui lòng thử lại.');
@@ -107,6 +110,7 @@ const RiceSelectorModal = ({ isVisible, onClose, customerID, menuGroupID, menuDa
 						{ label: 'Món mặn phụ', category: 'sideDish', categoryID: 5 },
 						{ label: 'Chọn món rau (xào/luộc)', category: 'vegetables', categoryID: 6 },
 						{ label: 'Món canh', category: 'soup', categoryID: 7 },
+						{ label: 'Món cơm', category: 'rice', categoryID: 9 },
 						{ label: 'Món tráng miệng', category: 'dessert', categoryID: 8 },
 					].map(({ label, category, categoryID }) => (
 						<div

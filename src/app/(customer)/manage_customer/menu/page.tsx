@@ -8,11 +8,13 @@ import { useParams, useRouter } from 'next/navigation';
 import axiosInstance from '@/api/axiosInstance';
 import { getCookie } from 'cookies-next';
 import fetcher from '@/api/fetcher';
+import NoteModal from './components/NoteModal';
 dayjs.extend(isoWeek);
 
 export interface FoodItem {
 	foodId: number;
 	name: string;
+	menuItemID: string;
 }
 
 export interface GroupMenu {
@@ -47,6 +49,7 @@ const convertDataDetail = (rawData: any) => {
 			result[key].push({
 				foodId: food.dishId,
 				name: food.dishName,
+				menuItemID: food.menuItemID
 			});
 		});
 	});
@@ -68,7 +71,9 @@ const FoodSelectorTable = () => {
 	const [form] = Form.useForm();
 	const [selectedFoodId, setSelectedFoodId] = useState<any | null>(null);
 	const [isModalVisible, setIsModalVisible] = useState(false); 
+	const [menuItemID, setMenuItemID] = useState(''); 
     const [note, setNote] = useState(''); 
+	
 	const getMenuDetail = async () => {
 		try {
 			const startDate1 = startDate.format('YYYY-MM-DD');
@@ -138,9 +143,10 @@ const FoodSelectorTable = () => {
 		}
 	};
 
-	const handleFoodClick = (food: any) => {
+	const handleFoodClick = (food: FoodItem) => {
         setSelectedFoodId(food);
         setIsModalVisible(true);
+		setMenuItemID(food.menuItemID)
     };
 	// const handleClick = (foodId: number) => {
 	// 	if (selectedFoodId === foodId) {
@@ -179,12 +185,7 @@ const FoodSelectorTable = () => {
 									onClick={() => handleFoodClick(food)}
 									style={{ cursor: 'pointer' }} 
 								>
-									{food.name}
-									{/* {selectedFoodId === food.foodId && (
-										<Form.Item name={`quantity-${record.menuGroupID}-${day}-${food.foodId}`}>
-											<Input />
-										</Form.Item>
-									)} */}
+									{food.name}								
 								</li>
 								))}
 							</ul>
@@ -267,26 +268,15 @@ const FoodSelectorTable = () => {
 						)}
 					</div>
 				</div>
-				<Modal
-                title={`Thêm ghi chú cho món ăn: ${selectedFoodId?.name}`}
-                visible={isModalVisible}
-                onCancel={() => setIsModalVisible(false)}
-                footer={[
-                    <Button key="cancel" onClick={() => setIsModalVisible(false)}>
-                        Hủy
-                    </Button>,
-                    <Button key="save" type="primary" >
-                        Lưu
-                    </Button>,
-                ]}
-            >
-                <Input.TextArea
-                    rows={1}
-                    value={note}
-                    onChange={(e) => setNote(e.target.value)}
-                    placeholder="Nhập ghi chú tại đây"
-                />
-            </Modal>
+				<NoteModal
+						visible={isModalVisible}
+						onClose={() => setIsModalVisible(false)}
+						food={selectedFoodId}
+						onSave={() => {
+							setIsModalVisible(false);
+							getMenuDetail();
+						}}
+					/>
 			</Form>
 		</div>
 	);

@@ -12,7 +12,7 @@ interface EditMenuModalProps {
 	menuGroupID: string;
 }
 
-const EditMenuModal = ({ isVisible, onClose, menuGroupID, menuID, menuDate }: EditMenuModalProps) => {
+const EditMenuModal = ({ isVisible, onClose, menuGroupID, onUpdate, menuID, menuDate }: EditMenuModalProps) => {
 	const [isLoading, setIsLoading] = useState(false);
 	const [data, setData] = useState<any[]>([]);
 	const [menuDetails, setMenuDetails] = useState<any>([]);
@@ -67,7 +67,7 @@ const EditMenuModal = ({ isVisible, onClose, menuGroupID, menuID, menuDate }: Ed
 						case 8:
 							acc.dessert = item.dishId;
 							break;
-							case 8:
+						case 9:
 							acc.rice = item.dishId;
 							break;
 						default:
@@ -98,7 +98,6 @@ const EditMenuModal = ({ isVisible, onClose, menuGroupID, menuID, menuDate }: Ed
 				menuID,
 				menuItems,
 			};
-			console.log('submit menu items:', payload);
 
 			await fetcher('/api/Menu/UpdateMenu', {
 				method: 'PUT',
@@ -107,8 +106,8 @@ const EditMenuModal = ({ isVisible, onClose, menuGroupID, menuID, menuDate }: Ed
 				},
 				body: JSON.stringify(payload),
 			});
-
 			message.success('cập nhật thực đơn thành công!');
+			onUpdate();
 			onClose();
 		} catch (error) {
 			console.error('Error submitting menu:', error);
