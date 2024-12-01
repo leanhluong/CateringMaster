@@ -5,6 +5,7 @@ import fetcher from '@/api/fetcher';
 interface RiceSelectorModalProps {
 	isVisible: boolean;
 	onClose: () => void;
+	onUpdate: () => void;
 	customerID: string | string[];
 	menuGroupID: string;
 	menuDate: string;
@@ -41,6 +42,11 @@ const RiceSelectorModal = ({ isVisible, onClose, customerID, menuGroupID, menuDa
 	};
 
 	const handleSubmit = async () => {
+		const isAllSelected = Object.values(selectedItems).every((value) => value !== null);
+		if (!isAllSelected) {
+			message.error('Vui lòng chọn tất cả các mục trước khi lưu.');
+			return;
+		}
 		try {
 			setIsLoading(true);
 			const menuItems = Object.values(selectedItems)
@@ -66,6 +72,13 @@ const RiceSelectorModal = ({ isVisible, onClose, customerID, menuGroupID, menuDa
 			});
 
 			message.success('Gửi thực đơn thành công!');
+			setSelectedItems({
+				mainDish: null,
+				sideDish: null,
+				vegetables: null,
+				soup: null,
+				dessert: null,
+			});
 			onClose();
 		} catch (error) {
 			console.error('Error submitting menu:', error);

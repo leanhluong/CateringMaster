@@ -1,6 +1,6 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { Table, Button, Form, DatePicker, message, Input, InputNumber } from 'antd';
+import { Table, Button, Form, DatePicker, message, Input, InputNumber, Modal } from 'antd';
 import dayjs from 'dayjs';
 import isoWeek from 'dayjs/plugin/isoWeek';
 import type { DatePickerProps, TableProps } from 'antd';
@@ -66,8 +66,9 @@ const FoodSelectorTable = () => {
 	const customWeekStartEndFormat: DatePickerProps['format'] = (value) =>
 		`${dayjs(value).startOf('isoWeek').format('DD-MM-YYYY')} ~ ${dayjs(value).endOf('isoWeek').format('DD-MM-YYYY')}`;
 	const [form] = Form.useForm();
-	const [selectedFoodId, setSelectedFoodId] = useState<number | null>(null);
-
+	const [selectedFoodId, setSelectedFoodId] = useState<any | null>(null);
+	const [isModalVisible, setIsModalVisible] = useState(false); 
+    const [note, setNote] = useState(''); 
 	const getMenuDetail = async () => {
 		try {
 			const startDate1 = startDate.format('YYYY-MM-DD');
@@ -117,6 +118,7 @@ const FoodSelectorTable = () => {
 				false,
 			);
 			if (responseData?.ok) {
+				getMenuDetail();
 				message.success('Cảm ơn, bạn đã xác nhận menu tuần này thành công');
 			} else {
 				message.error('Xác nhận thất bại');
@@ -135,6 +137,11 @@ const FoodSelectorTable = () => {
 			setstartDate(newWeekStart);
 		}
 	};
+
+	const handleFoodClick = (food: any) => {
+        setSelectedFoodId(food);
+        setIsModalVisible(true);
+    };
 	// const handleClick = (foodId: number) => {
 	// 	if (selectedFoodId === foodId) {
 	// 		setSelectedFoodId(null);
@@ -169,15 +176,15 @@ const FoodSelectorTable = () => {
 								{foods.map((food: FoodItem) => (
 									<li 
 									key={food.foodId} 
-									onClick={() => setSelectedFoodId(food.foodId)}
+									onClick={() => handleFoodClick(food)}
 									style={{ cursor: 'pointer' }} 
 								>
 									{food.name}
-									{selectedFoodId === food.foodId && (
+									{/* {selectedFoodId === food.foodId && (
 										<Form.Item name={`quantity-${record.menuGroupID}-${day}-${food.foodId}`}>
 											<Input />
 										</Form.Item>
-									)}
+									)} */}
 								</li>
 								))}
 							</ul>
@@ -260,6 +267,26 @@ const FoodSelectorTable = () => {
 						)}
 					</div>
 				</div>
+				<Modal
+                title={`Thêm ghi chú cho món ăn: ${selectedFoodId?.name}`}
+                visible={isModalVisible}
+                onCancel={() => setIsModalVisible(false)}
+                footer={[
+                    <Button key="cancel" onClick={() => setIsModalVisible(false)}>
+                        Hủy
+                    </Button>,
+                    <Button key="save" type="primary" >
+                        Lưu
+                    </Button>,
+                ]}
+            >
+                <Input.TextArea
+                    rows={1}
+                    value={note}
+                    onChange={(e) => setNote(e.target.value)}
+                    placeholder="Nhập ghi chú tại đây"
+                />
+            </Modal>
 			</Form>
 		</div>
 	);

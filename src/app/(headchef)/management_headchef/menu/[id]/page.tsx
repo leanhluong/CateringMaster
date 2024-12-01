@@ -169,7 +169,7 @@ const FoodSelectorTable = () => {
 	useEffect(() => {
 		getMenuDetail();
 		getGroupMenu();
-	}, [id, weekStart, isRiceSelectModal, menuIDs, isEditMenuModal]);
+	}, [id, weekStart, menuIDs]);
 
 	const handleWeekChange: DatePickerProps['onChange'] = (date) => {
 		if (date) {
@@ -222,7 +222,8 @@ const FoodSelectorTable = () => {
 								{foods.map((food: FoodItem) => (
 									<li key={food.foodId}>{food.name}</li>
 								))}
-								<li>
+								{data.status !== 2 && (
+									<li>
 									<Button
 										icon={<EditOutlined />}
 										onClick={() => {
@@ -234,7 +235,8 @@ const FoodSelectorTable = () => {
 										Sửa thực đơn
 									</Button>
 								</li>
-								{menuID && <li>Menu ID: {menuID}</li>}
+								)}
+								{/* {menuID && <li>Menu ID: {menuID}</li>} */}
 							</ul>
 						) : (
 							<Dropdown
@@ -315,6 +317,7 @@ const FoodSelectorTable = () => {
 				<RiceSelectorModal
 					isVisible={isRiceSelectModal}
 					onClose={() => setIsRiceSelectModal(false)}
+					onUpdate={() => getMenuDetail}
 					customerID={id}
 					menuGroupID={selectedMenuDetails.menuGroupID}
 					menuDate={selectedMenuDetails.menuDate}
@@ -322,13 +325,18 @@ const FoodSelectorTable = () => {
 				<EditMenuModal
 					isVisible={isEditMenuModal}
 					onClose={() => setIsEditMenuModal(false)}
-					customerID={id}
+					onUpdate={() => getMenuDetail}
+					menuGroupID={selectedMenuDetails.menuGroupID}
 					menuID={menuIDs}
 					menuDate={selectedMenuDetails.menuDate}
 				/>
 				<NoodleSoupsModal
 					isVisible={isNoodleSoupsModal}
 					onClose={() => setIsNoodleSoupsModal(false)}
+					onUpdate={() => getMenuDetail}
+					customerID={id}
+					menuGroupID={selectedMenuDetails.menuGroupID}
+					menuDate={selectedMenuDetails.menuDate}
 				/>
 			</Form>
 		</div>

@@ -1,87 +1,134 @@
-import React, { useState } from 'react';
-import { Button, Form, Input, Modal, Select, message } from 'antd';
+import React, { useEffect, useState } from 'react';
+import { Button, Form, Modal, Select, message } from 'antd';
+import fetcher from '@/api/fetcher';
 
-interface NoodleSoupsModalProps {
+interface RiceSelectorModalProps {
 	isVisible: boolean;
 	onClose: () => void;
+	onUpdate: () => void; 
+	customerID: string | string[];
+	menuGroupID: string;
+	menuDate: string;
 }
 
-const NoodleSoupsModal = ({ isVisible, onClose }: NoodleSoupsModalProps) => {
+const RiceSelectorModal = ({ isVisible, onClose, customerID, menuGroupID, menuDate }: RiceSelectorModalProps) => {
 	const [isLoading, setIsLoading] = useState(false);
-	const [form] = Form.useForm();
+	const [data, setData] = useState<any[]>([]);
+	const [params, setParams] = useState({
+		Name: '',
+		CategoryID: 1,
+	});
+
+	const [selectedItems, setSelectedItems] = useState({
+		soupDish: null,
+	});
+
+	const getMenuItems = async () => {
+		try {
+			const response = await fetcher(
+				`/api/Menu/GetListMenuItem?CategoryID=${params.CategoryID}&Name=${params.Name}`,
+				{ method: 'GET' },
+				false,
+			);
+			const result = await response.json();
+			setData(result?.object || []);
+		} catch (error) {
+			console.error('Error fetching data:', error);
+		}
+	};
 
 	const handleSubmit = async () => {
 		try {
 			setIsLoading(true);
+			const menuItems = Object.values(selectedItems)
+				.filter(Boolean)
+				.map((dishID) => ({
+					dishID,
+				}));
 
-			// if (response?.ok) {
-			// 	messageApi.success('Đổi mật khẩu thành công!');
-			// 	form.resetFields();
-			// 	onClose();
-			// } else {
-			// 	messageApi.error('Đổi mật khẩu thất bại. Vui lòng thử lại.');
-			// }
-			form.resetFields();
+			const payload = {
+				customerID,
+				menuGroupID,
+				menuDate,
+				menuItems,
+			};
+			console.log('submit menu items:', payload);
+
+			await fetcher('/api/Menu/CreateMenu', {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json',
+				},
+				body: JSON.stringify(payload),
+			});
+
+			message.success('Gửi thực đơn thành công!');
+			onClose();
 		} catch (error) {
-			message.error('Đổi mật khẩu thất bại. Vui lòng thử lại.');
+			console.error('Error submitting menu:', error);
+			message.error('Gửi thực đơn thất bại. Vui lòng thử lại.');
 		} finally {
 			setIsLoading(false);
 		}
 	};
 
+	useEffect(() => {
+		getMenuItems();
+	}, [params]);
+
 	return (
 		<Modal
-			title={<div className='text-center text-lg font-bold text-gray-800'>Noodle Soups Menu</div>}
+			title={<div className='text-center text-lg font-bold'>Thực đơn cơm xuất {menuDate}</div>}
 			open={isVisible}
 			onCancel={onClose}
 			footer={null}
 			centered
 		>
 			<div className='p-6'>
-				<Form
-					form={form}
-					onFinish={handleSubmit}
-					layout='vertical'
-					initialValues={{ noodleSoup: undefined }} 
-				>
-					<Form.Item
-						name='noodleSoup'
-						label='Select Noodle Soup'
-						rules={[{ required: true, message: 'Please select a noodle soup!' }]}
-					>
-						<Select
-							showSearch
-							placeholder='Choose a noodle soup'
-							options={[
-								{ value: 'pho', label: 'Pho' },
-								{ value: 'bun_rieu', label: 'Bun Rieu' },
-								{ value: 'bun_bo_hue', label: 'Bun Bo Hue' },
-								{ value: 'mi_quang', label: 'Mi Quang' },
-							]}
-							filterOption={(input, option) => (option?.label ?? '').toLowerCase().includes(input.toLowerCase())}
-						/>
-					</Form.Item>
+				<div className='flex flex-col gap-4'>
+					{[
+						{ label: 'Món nước', category: 'soupDish', categoryID: 3 },
+					].map(({ label, category, categoryID }) => (
+						<div
+							className='flex flex-col gap-2'
+							key={category}
+						>
+							<label className='font-medium text-gray-700'>{label}</label>
+							<Select
+								showSearch
+								placeholder={`Chọn ${label.toLowerCase()}`}
+								className='w-full'
+								onClick={() =>
+									setParams((prev) => ({
+										...prev,
+										CategoryID: categoryID,
+									}))
+								}
+								onChange={(value) =>
+									setSelectedItems((prev) => ({
+										...prev,
+										[category]: value,
+									}))
+								}
+								filterOption={(input, option) => (option?.label ?? '').toLowerCase().includes(input.toLowerCase())}
+								options={data.map((item: any) => ({ value: item.dishID, label: item.name }))}
+							/>
+						</div>
+					))}
+				</div>
 
-					<div className='mt-6 flex justify-end gap-4'>
-						<Button
-							onClick={onClose}
-							className='rounded-md border border-gray-300 px-4 py-2 text-gray-700 hover:bg-gray-100'
-						>
-							Cancel
-						</Button>
-						<Button
-							type='primary'
-							htmlType='submit'
-                            loading={isLoading}
-							className='rounded-md bg-blue-500 px-4 py-2 text-white hover:bg-blue-600'
-						>
-							Save
-						</Button>
-					</div>
-				</Form>
+				<div className='mt-6 flex justify-end gap-4'>
+					<button
+						onClick={handleSubmit}
+						className='rounded-md bg-blue-500 px-4 py-2 text-white hover:bg-blue-600'
+						disabled={isLoading}
+					>
+						Save Draft
+					</button>
+				</div>
 			</div>
 		</Modal>
 	);
 };
 
-export default NoodleSoupsModal;
+export default RiceSelectorModal;
