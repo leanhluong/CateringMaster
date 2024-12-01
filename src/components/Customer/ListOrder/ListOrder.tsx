@@ -206,7 +206,7 @@ const ListOrder = () => {
 							}}
 							value={[params.StartDate ? dayjs(params.StartDate) : null, params.EndDate ? dayjs(params.EndDate) : null]}
 							format='DD/MM/YYYY'
-							className='w-80' // Tăng chiều rộng để hiển thị đầy đủ cả hai ngày
+							className='w-80' 
 						/>
 					</div>
 					<div className='ml-auto flex items-center gap-2'>

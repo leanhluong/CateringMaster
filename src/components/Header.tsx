@@ -39,17 +39,6 @@ const Header = ({ toggleCollapsed, collapsed }: any) => {
 	const handleLogout = async () => {
 		try {
 			const response = await fetcher(ENDPOINTS.LOGOUT, { method: 'GET' }).then((resp) => parseResponseBody<any>(resp));
-
-			// if(response?.data?.isOk){
-			await fetch('/api/logout', {
-				method: 'GET',
-				credentials: 'include',
-			});
-			message.success('Đăng xuất thành công ... ');
-			router.push('/login');
-			// } else {
-			// 	message.error(response?.data?.object);
-			//}
 			if (response?.isOk) {
 				await fetch('/api/logout', {
 					method: 'GET',
