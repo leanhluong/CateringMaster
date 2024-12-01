@@ -11,7 +11,7 @@ interface RiceSelectorModalProps {
 	menuDate: string;
 }
 
-const RiceSelectorModal = ({ isVisible, onClose, customerID, menuGroupID, menuDate }: RiceSelectorModalProps) => {
+const RiceSelectorModal = ({ isVisible, onClose,onUpdate, customerID, menuGroupID, menuDate }: RiceSelectorModalProps) => {
 	const [isLoading, setIsLoading] = useState(false);
 	const [data, setData] = useState<any[]>([]);
 	const [params, setParams] = useState({
@@ -23,6 +23,7 @@ const RiceSelectorModal = ({ isVisible, onClose, customerID, menuGroupID, menuDa
 		soupDish: null,
 	});
 
+	console.log("date noodle modla", menuDate)
 	const getMenuItems = async () => {
 		try {
 			const response = await fetcher(
@@ -64,6 +65,7 @@ const RiceSelectorModal = ({ isVisible, onClose, customerID, menuGroupID, menuDa
 
 			message.success('Gửi thực đơn thành công!');
 			onClose();
+			onUpdate();
 		} catch (error) {
 			console.error('Error submitting menu:', error);
 			message.error('Gửi thực đơn thất bại. Vui lòng thử lại.');
@@ -74,7 +76,7 @@ const RiceSelectorModal = ({ isVisible, onClose, customerID, menuGroupID, menuDa
 
 	useEffect(() => {
 		getMenuItems();
-	}, [params]);
+	}, [params, menuGroupID, menuDate]);
 
 	return (
 		<Modal
@@ -96,6 +98,7 @@ const RiceSelectorModal = ({ isVisible, onClose, customerID, menuGroupID, menuDa
 							<label className='font-medium text-gray-700'>{label}</label>
 							<Select
 								showSearch
+								value={selectedItems[category as keyof typeof selectedItems]}
 								placeholder={`Chọn ${label.toLowerCase()}`}
 								className='w-full'
 								onClick={() =>

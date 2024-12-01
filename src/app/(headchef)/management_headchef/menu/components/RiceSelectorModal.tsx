@@ -134,6 +134,7 @@ const RiceSelectorModal = ({ isVisible, onClose, customerID,onUpdate, menuGroupI
 										[category]: value,
 									}))
 								}
+								value={selectedItems[category as keyof typeof selectedItems]}
 								filterOption={(input, option) => (option?.label ?? '').toLowerCase().includes(input.toLowerCase())}
 								options={data.map((item: any) => ({ value: item.dishID, label: item.name }))}
 							/>

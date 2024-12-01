@@ -1,6 +1,6 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { Table, Button, Form, DatePicker, message, Input, InputNumber, Modal } from 'antd';
+import { Table, Button, Form, DatePicker, message, Input, InputNumber, Modal, Tooltip } from 'antd';
 import dayjs from 'dayjs';
 import isoWeek from 'dayjs/plugin/isoWeek';
 import type { DatePickerProps, TableProps } from 'antd';
@@ -9,12 +9,14 @@ import axiosInstance from '@/api/axiosInstance';
 import { getCookie } from 'cookies-next';
 import fetcher from '@/api/fetcher';
 import NoteModal from './components/NoteModal';
+import { ExclamationCircleOutlined } from '@ant-design/icons';
 dayjs.extend(isoWeek);
 
 export interface FoodItem {
 	foodId: number;
 	name: string;
 	menuItemID: string;
+	notes?: string;
 }
 
 export interface GroupMenu {
@@ -49,7 +51,8 @@ const convertDataDetail = (rawData: any) => {
 			result[key].push({
 				foodId: food.dishId,
 				name: food.dishName,
-				menuItemID: food.menuItemID
+				menuItemID: food.menuItemID,
+				notes: food.notes,
 			});
 		});
 	});
@@ -70,16 +73,18 @@ const FoodSelectorTable = () => {
 		`${dayjs(value).startOf('isoWeek').format('DD-MM-YYYY')} ~ ${dayjs(value).endOf('isoWeek').format('DD-MM-YYYY')}`;
 	const [form] = Form.useForm();
 	const [selectedFoodId, setSelectedFoodId] = useState<any | null>(null);
-	const [isModalVisible, setIsModalVisible] = useState(false); 
-	const [menuItemID, setMenuItemID] = useState(''); 
-    const [note, setNote] = useState(''); 
-	
+	const [isModalVisible, setIsModalVisible] = useState(false);
+	const [menuItemID, setMenuItemID] = useState('');
+	const [note, setNote] = useState('');
+	const [statusConfirm, setStatusConfirm] = useState(false);
+
+
 	const getMenuDetail = async () => {
 		try {
 			const startDate1 = startDate.format('YYYY-MM-DD');
-			const response = await axiosInstance.get('/Menu/GetMenuWeekDetail', {
+			const response = await axiosInstance.get('/Menu/GetMenuWeekDetailForCustomer', {
 				params: {
-					CustomerID: customerId,
+					//CustomerID: customerId,
 					StartDate: startDate1,
 				},
 			});
@@ -130,6 +135,20 @@ const FoodSelectorTable = () => {
 			}
 		} catch (error) {}
 	};
+	const cancelMenu = async () => {
+		try {
+			const payload = { weeklyMenuID: data?.weeklyMenuID, notes: note };
+			await fetcher('/api/Menu/CancelMenu', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify(payload),
+			});
+			getMenuDetail();
+			message.success('Thực đơn đã được từ chối !');
+		} catch (error) {
+			message.error('Từ chối thực đơn thất bại. Vui lòng thử lại.');
+		}
+	};
 
 	useEffect(() => {
 		getMenuDetail();
@@ -144,10 +163,10 @@ const FoodSelectorTable = () => {
 	};
 
 	const handleFoodClick = (food: FoodItem) => {
-        setSelectedFoodId(food);
-        setIsModalVisible(true);
-		setMenuItemID(food.menuItemID)
-    };
+		setSelectedFoodId(food);
+		setIsModalVisible(true);
+		setMenuItemID(food.menuItemID);
+	};
 	// const handleClick = (foodId: number) => {
 	// 	if (selectedFoodId === foodId) {
 	// 		setSelectedFoodId(null);
@@ -169,24 +188,31 @@ const FoodSelectorTable = () => {
 			title: `${dayNames[index]} (${day})`,
 			key: day,
 			render: (_: any, record: GroupMenu) => {
-				// Tạo key duy nhất cho ô: `menuGroupID-day`
 				const cellKey = `${record.menuGroupID}-${day}`;
-				// Lấy danh sách món ăn từ `selectedMenu`
 				const foods = selectedMenu[cellKey] || [];
-
-				//name = menugroupid-day-foodid
 				return (
 					<div>
 						{foods.length > 0 ? (
 							<ul>
 								{foods.map((food: FoodItem) => (
-									<li 
-									key={food.foodId} 
-									onClick={() => handleFoodClick(food)}
-									style={{ cursor: 'pointer' }} 
-								>
-									{food.name}								
-								</li>
+									<li
+										key={food.foodId}
+										onClick={() => handleFoodClick(food)}
+										style={{ cursor: 'pointer' }}
+									>
+										<div className='group flex items-center space-x-2'>
+											<span className='font-semibold'>{food.name}</span>
+											{food.notes && (
+												<div className='relative flex items-center'>
+													<ExclamationCircleOutlined style={{color: "red"}} />
+
+													<span className='ml-4 absolute mt-2 hidden rounded-lg bg-gray-400 p-2 text-xs text-white shadow-lg group-hover:block'>
+														{food.notes}
+													</span>
+												</div>
+											)}
+										</div>
+									</li>
 								))}
 							</ul>
 						) : (
@@ -240,7 +266,7 @@ const FoodSelectorTable = () => {
 						name='note'
 						placeholder='Ghi chú'
 						disabled={data?.status !== 1}
-						onChange={() => {}}
+						onChange={(e) => setNote(e.target.value)}
 						rows={4}
 						style={{ width: '100%' }}
 					/>
@@ -260,6 +286,7 @@ const FoodSelectorTable = () => {
 									<Button
 										type='primary'
 										htmlType='submit'
+										onClick={() => cancelMenu()}
 									>
 										Từ chối Menu
 									</Button>
@@ -269,14 +296,14 @@ const FoodSelectorTable = () => {
 					</div>
 				</div>
 				<NoteModal
-						visible={isModalVisible}
-						onClose={() => setIsModalVisible(false)}
-						food={selectedFoodId}
-						onSave={() => {
-							setIsModalVisible(false);
-							getMenuDetail();
-						}}
-					/>
+					visible={isModalVisible}
+					onClose={() => setIsModalVisible(false)}
+					food={selectedFoodId}
+					onSave={() => {
+						setIsModalVisible(false);
+						getMenuDetail();
+					}}
+				/>
 			</Form>
 		</div>
 	);

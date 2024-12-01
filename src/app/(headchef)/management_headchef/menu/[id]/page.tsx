@@ -1,7 +1,7 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import { Table, Button, Form, DatePicker, message, Dropdown } from 'antd';
-import { CloudFilled, EditOutlined, PlusOutlined } from '@ant-design/icons';
+import { CloudFilled, EditOutlined, ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import isoWeek from 'dayjs/plugin/isoWeek';
 import type { DatePickerProps, MenuProps, TableProps } from 'antd';
@@ -19,6 +19,8 @@ dayjs.extend(isoWeek);
 export interface FoodItem {
 	foodId: number;
 	name: string;
+	menuItemID: string;
+	notes?: string;
 }
 
 interface SelectedCell {
@@ -79,6 +81,8 @@ const convertDataDetail = (rawData: any) => {
 			result[key].push({
 				foodId: food.dishId,
 				name: food.dishName,
+				menuItemID: food.menuItemID,
+				notes: food.notes,
 			});
 		});
 	});
@@ -98,6 +102,11 @@ const FoodSelectorTable = () => {
 	const [weekStart, setWeekStart] = useState(dayjs().startOf('isoWeek'));
 	const [groupMenu, setGroupMenu] = useState<GroupMenu[]>();
 	const [data, setData] = useState<any>();
+	const [modals, setModals] = useState({
+		rice: false,
+		noodleSoups: false,
+		editMenu: false,
+	});
 	const [selectedMenuDetails, setSelectedMenuDetails] = useState({
 		menuGroupID: '',
 		menuDate: '',
@@ -169,7 +178,7 @@ const FoodSelectorTable = () => {
 	useEffect(() => {
 		getGroupMenu();
 		getMenuDetail();
-	}, [id, weekStart, menuIDs]);
+	}, [id, weekStart, menuIDs, isRiceSelectModal, isEditMenuModal, isNoodleSoupsModal, selectedMenuDetails]);
 
 	const handleWeekChange: DatePickerProps['onChange'] = (date) => {
 		if (date) {
@@ -179,14 +188,13 @@ const FoodSelectorTable = () => {
 	};
 
 	const handleMenuClick = ({ key }: any, menuGroupID: string, menuDate: string) => {
+		setSelectedMenuDetails({ menuGroupID, menuDate });
 		if (key === '1') {
 			setIsRiceSelectModal(true);
-			setSelectedMenuDetails({ menuGroupID, menuDate });
 		} else if (key === '2') {
 			setIsNoodleSoupsModal(true);
 		}
 	};
-
 	const handleSubmit = () => {
 		createMenu();
 	};
@@ -218,24 +226,42 @@ const FoodSelectorTable = () => {
 					<div>
 						{foods.length > 0 ? (
 							<ul>
-								<li>{record.menuID}</li>
-								{foods.map((food: FoodItem) => (
-									<li key={food.foodId}>{food.name}</li>
-								))}
-								{data.status !== 2 && (
-									<li>
-									<Button
-										icon={<EditOutlined />}
-										onClick={() => {
-											setIsEditMenuModal(true);
-											setMenuIDs(menuID);
-											console.log('menuID: ', menuID);
-										}}
-									>
-										Sửa thực đơn
-									</Button>
-								</li>
-								)}
+								<div className='flex items-center justify-center'>
+									<div>
+										{foods.map((food: FoodItem) => (
+											<div
+												key={food.foodId}
+												className='group mb-2 flex flex-col'
+											>
+												<div className='flex items-center space-x-2'>
+													<span className='font-semibold'>{food.name}</span>
+													{food.notes && (
+														<div className='relative flex items-center'>
+															<ExclamationCircleOutlined style={{ color: 'red' }} />
+															<span className='absolute ml-4 mt-2 hidden rounded-lg bg-gray-400 p-2 text-xs text-white shadow-lg group-hover:block'>
+																{food.notes}
+															</span>
+														</div>
+													)}
+												</div>
+												<hr className='mt-1 border-t border-gray-300' />
+											</div>
+										))}
+									</div>
+
+									<div className='ml-12'>
+										{data?.status !== 2 && (
+											<Button
+												icon={<EditOutlined />}
+												onClick={() => {
+													setIsEditMenuModal(true);
+													setMenuIDs(menuID);
+												}}
+											></Button>
+										)}
+									</div>
+								</div>
+
 								{/* {menuID && <li>Menu ID: {menuID}</li>} */}
 							</ul>
 						) : (
@@ -243,8 +269,7 @@ const FoodSelectorTable = () => {
 								menu={{
 									items,
 									onClick: (menu) => {
-										const newday = dayjs(day, 'DD/MM').add(12, 'hour').toISOString();
-										handleMenuClick(menu, record.menuGroupID, newday);
+										handleMenuClick(menu, record.menuGroupID, dayjs(day, 'DD/MM').add(12, 'hour').toISOString());
 									},
 								}}
 								trigger={['click']}
@@ -303,8 +328,12 @@ const FoodSelectorTable = () => {
 						className='mb-6 w-full'
 					/>
 				</div>
-				<div className='mt-6 flex justify-end'>
-					{data?.isDraft === true && (
+				<div className='mt-6 gap-10 flex justify-between'>
+					<div className='flex items-center gap-10 '>
+						<p className='text-3xl font-bold text-blue-500'>Ghi chú thực đơn tuần:</p>
+						<p className='text-xl '>{data?.notes}</p>
+					</div>
+					{data?.status !== 2 && (
 						<Button
 							type='primary'
 							htmlType='submit'

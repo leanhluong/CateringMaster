@@ -1,6 +1,6 @@
 import fetcher from "@/api/fetcher";
 import { Button, Input, message, Modal } from "antd";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
  const NoteModal = ({ visible, onClose, food, onSave }: any) => {
 	const [note, setNote] = useState('');
@@ -14,12 +14,17 @@ import { useState } from "react";
 				body: JSON.stringify(payload),
 			});
 			message.success('Ghi chú đã được lưu thành công!');
-            setNote('')
 			onSave();
 		} catch (error) {
 			message.error('Lưu ghi chú thất bại. Vui lòng thử lại.');
 		}
 	};
+	
+	useEffect(() => {
+		if (visible && food) {
+		  setNote(food?.notes || ""); 
+		}
+	  }, [visible, food]);
 
 	return (
 		<Modal

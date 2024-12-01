@@ -64,10 +64,10 @@ const EditMenuModal = ({ isVisible, onClose, menuGroupID, onUpdate, menuID, menu
 						case 7:
 							acc.soup = item.dishId;
 							break;
-						case 8:
+						case 9:
 							acc.dessert = item.dishId;
 							break;
-						case 9:
+						case 8:
 							acc.rice = item.dishId;
 							break;
 						default:
@@ -75,7 +75,7 @@ const EditMenuModal = ({ isVisible, onClose, menuGroupID, onUpdate, menuID, menu
 					}
 					return acc;
 				},
-				{ mainDish: null, sideDish: null, vegetables: null, soup: null, dessert: null },
+				{ mainDish: null, sideDish: null, vegetables: null, soup: null,rice: null, dessert: null },
 			);
 
 			setSelectedItems(defaultSelectedItems);
@@ -107,6 +107,14 @@ const EditMenuModal = ({ isVisible, onClose, menuGroupID, onUpdate, menuID, menu
 				body: JSON.stringify(payload),
 			});
 			message.success('cập nhật thực đơn thành công!');
+			setSelectedItems({
+				mainDish: null,
+				sideDish: null,
+				vegetables: null,
+				soup: null,
+				rice: null,
+				dessert: null,
+			});
 			onUpdate();
 			onClose();
 		} catch (error) {
@@ -145,8 +153,8 @@ const EditMenuModal = ({ isVisible, onClose, menuGroupID, onUpdate, menuID, menu
 						{ label: 'Món mặn phụ', category: 'sideDish', categoryID: 5 },
 						{ label: 'Chọn món rau (xào/luộc)', category: 'vegetables', categoryID: 6 },
 						{ label: 'Món canh', category: 'soup', categoryID: 7 },
-						{ label: 'Cơm', category: 'rice', categoryID: 9 },
-						{ label: 'Món tráng miệng', category: 'dessert', categoryID: 8 },
+						{ label: 'Cơm', category: 'rice', categoryID: 8 },
+						{ label: 'Món tráng miệng', category: 'dessert', categoryID: 9 },
 					].map(({ label, category, categoryID }) => (
 						<div
 							className='flex flex-col gap-2'
