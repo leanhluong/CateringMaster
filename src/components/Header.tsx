@@ -10,10 +10,13 @@ import fetcher from '@/api/fetcher';
 import { getCookie } from 'cookies-next';
 import ChangePasswordModal from './Authentication/ChangePassword/ChangePasswordModel';
 import EditProfileModal from './User/EditProfile/EditProfileModel';
+import ConfirmMeal from './Customer/ConfirmMeal/ConfirmMeal';
 
 const Header = ({ toggleCollapsed, collapsed }: any) => {
 	const [isProfileModalVisible, setProfileModalVisible] = useState(false);
 	const [isPasswordModalVisible, setPasswordModalVisible] = useState(false);
+	const [isConfirmMealVisible, setConfirmMealVisible] = useState(false);
+	const [idCustomerEdit, setIdCustomerEdit] = useState();
 	const [avatar, setAvatar] = useState('/images/user.jpg');
 	const [data, setData] = useState<any>();
 	const [form] = Form.useForm();
@@ -26,6 +29,8 @@ const Header = ({ toggleCollapsed, collapsed }: any) => {
 		} else if (key === '2') {
 			setPasswordModalVisible(true);
 		} else if (key === '3') {
+			setConfirmMealVisible(true);
+		} else if (key === '4') {
 			handleLogout();
 		}
 	};
@@ -36,12 +41,12 @@ const Header = ({ toggleCollapsed, collapsed }: any) => {
 			const response = await axiosInstance.get('/Authservice/Logout', {});
 
 			// if(response?.data?.isOk){
-				await fetch('/api/logout', {
-					method: 'GET',
-					credentials: 'include', 
-				  });
-				message.success('Đăng xuất thành công ... ');
-				router.push('/login');
+			await fetch('/api/logout', {
+				method: 'GET',
+				credentials: 'include',
+			});
+			message.success('Đăng xuất thành công ... ');
+			router.push('/login');
 			// } else {
 			// 	message.error(response?.data?.object);
 			//}
@@ -53,7 +58,8 @@ const Header = ({ toggleCollapsed, collapsed }: any) => {
 	const menuItems = [
 		{ key: '1', label: 'Thông tin cá nhân' },
 		{ key: '2', label: 'Đổi mật khẩu' },
-		{ key: '3', label: 'Đăng xuất' },
+		{ key: '3', label: 'Xác nhận ca ăn' },
+		{ key: '4', label: 'Đăng xuất' },
 	];
 
 	const viewProfile = async () => {
@@ -130,6 +136,16 @@ const Header = ({ toggleCollapsed, collapsed }: any) => {
 				isVisible={isPasswordModalVisible}
 				onClose={() => setPasswordModalVisible(false)}
 			/>
+			{
+				isConfirmMealVisible &&
+				<ConfirmMeal handleModalCancel={() => {
+					setConfirmMealVisible(false)
+				}}
+					// id={idFood}
+					// idCustomerEdit={idCustomerEdit}
+					open={isConfirmMealVisible}
+				/>
+			}
 		</header>
 	);
 };

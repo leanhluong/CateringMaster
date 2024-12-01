@@ -129,7 +129,7 @@ const SupplierManagement = () => {
             <Table
                 columns={columns}
                 loading={isLoading}
-                dataSource={data?.Supplier?.map((item: any, index: number) => {
+                dataSource={data?.supplier?.map((item: any, index: number) => {
                     return {
                         ...item,
                         index: (index + 1) + (params.CurrentPage - 1) * 10

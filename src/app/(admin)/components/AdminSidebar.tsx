@@ -53,47 +53,54 @@ const listMenu = [
 		items: [
 			{
 				key: '5',
+				icon: <InboxOutlined />,
+				url: '/management/foods',
+				label: <Link href='/management/foods'>Quản lí món ăn</Link>,
+			},
+			{
+				key: '6',
 				icon: <ReadOutlined />,
 				url: '/management/menu',
 				label: <Link href='/management/menus'>Quản lý thực đơn</Link>,
 			},
 			{
-				key: '6',
+				key: '7',
 				icon: <ShoppingOutlined />,
 				url: '/management/order',
 				label: <Link href='/management/orders'>Quản lý đơn hàng</Link>,
 			},
 			{
-				key: '7',
+				key: '8',
 				icon: <ShoppingCartOutlined />,
 				url: '/management/ingredients',
 				label: <Link href='/management/ingredients'>Quản lý nguyên liệu</Link>,
 			},
 			{
-				key: '8',
+				key: '9',
 				icon: <InboxOutlined />,
 				url: '/management/confirms',
 				label: <Link href='/management/confirms'>Xác nhận nguyên liệu</Link>,
 			},
+
 		],
 	},
 	{
 		title: 'Hỗ trợ',
 		items: [
 			{
-				key: '9',
+				key: '10',
 				icon: <MessageOutlined />,
 				url: '/management/messages',
 				label: <Link href='/management/messages'>Tin nhắn</Link>,
 			},
 			{
-				key: '10',
+				key: '11',
 				icon: <CommentOutlined />,
 				url: '/management/feedbacks',
 				label: <Link href='/management/feedbacks'>Quản lí phản hồi</Link>,
 			},
 			{
-				key: '11',
+				key: '12',
 				icon: <ContactsOutlined />,
 				url: '/management/contacts',
 				label: <Link href='/management/contacts'>Quản lí liên hệ</Link>,
@@ -104,13 +111,13 @@ const listMenu = [
 		title: 'Orthers',
 		items: [
 			{
-				key: '12',
+				key: '13',
 				icon: <SettingOutlined />,
 				url: '#',
 				label: <Link href='#'>Cài đặt</Link>,
 			},
 			{
-				key: '13',
+				key: '14',
 				icon: <LogoutOutlined />,
 				url: '#',
 				label: <Link href='#'>Đăng xuất</Link>,
