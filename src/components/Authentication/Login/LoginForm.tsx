@@ -24,7 +24,6 @@ export const LoginForm = () => {
 			setIsLoading(true);
 			const payload = { email: values.email, password: values.password, isRememberPassword: values.remember };
 			const responseData = await login(payload);
-			console.log(responseData);
 			if (responseData?.isOk) {
 				await fetch('/api/login', { method: 'post', body: JSON.stringify(responseData) });
 				messageApi.success('Đăng nhập thành công .......');

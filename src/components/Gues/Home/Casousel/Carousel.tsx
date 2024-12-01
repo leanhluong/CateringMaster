@@ -10,7 +10,10 @@ const IMAGES = [
 
 export const ImageCarousel = () => {
 	return (
-		<Carousel autoplay>
+		<Carousel
+			arrows
+			autoplay
+		>
 			{IMAGES.map((item, index) => (
 				<div
 					key={index}
@@ -19,8 +22,8 @@ export const ImageCarousel = () => {
 					<Image
 						src={item}
 						alt={`carousel-image-${index}`}
-						fill // Thay cho layout="fill"
-						style={{ objectFit: 'cover' }} // Thay cho objectFit="cover"
+						fill 
+						style={{ objectFit: 'cover' }} 
 					/>
 				</div>
 			))}

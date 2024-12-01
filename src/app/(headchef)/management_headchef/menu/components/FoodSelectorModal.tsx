@@ -59,7 +59,9 @@ function FoodSelectorModal({
                 style={{ marginBottom: '1rem' }}
             />
             <div className="grid grid-cols-3 gap-2">
-                {foodList.length > 0 ? (
+                <div className="border-b-2 pb-4">
+                    <h3>Mon kho</h3>
+                    {foodList.length > 0 ? (
                     foodList.map((food) => (
                         <Button
                             key={food.foodId}
@@ -80,6 +82,31 @@ function FoodSelectorModal({
                         </Button>
                     </div>
                 )}
+                </div>
+                <div>
+                    <h3>Mon uot</h3>
+                    {foodList.length > 0 ? (
+                    foodList.map((food) => (
+                        <Button
+                            key={food.foodId}
+                            className="w-full"
+                            onClick={() => onSelectFood(food)}
+                        >
+                            {food.name}
+                        </Button>
+                    ))
+                ) : (
+                    <div className="text-center col-span-3">
+                        <Button
+                            type="primary"
+                            className="w-full"
+                            onClick={handleSubmit}
+                        >
+                            Thêm món mới
+                        </Button>
+                    </div>
+                )}
+                </div>
             </div>
         </Modal>
 

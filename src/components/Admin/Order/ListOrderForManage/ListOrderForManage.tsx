@@ -84,7 +84,7 @@ const ListOrderForManager = () => {
 				{
 					method: 'POST',
 					headers: { 'Content-Type': 'application/json' },
-					body: JSON.stringify({ OrdertID : orderId , status }),
+					body: JSON.stringify({ OrdertID: orderId  , status }),
 				},
 				false,
 			);
@@ -104,7 +104,7 @@ const ListOrderForManager = () => {
 			{
 			  method: 'POST',
 			  headers: { 'Content-Type': 'application/json' },
-			  body: JSON.stringify({ OrdertID: orderId }), 
+			  body: JSON.stringify({ ordertID: orderId }), 
 			},
 			false
 		  );

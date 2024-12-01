@@ -22,22 +22,22 @@ import OrderDetailModal from '../OrderDetail/OrderDetailModal';
 dayjs.locale('vi');
 
 export interface OrderForCustomer {
-	orderID: string
-	orderDate: string
-	totalPrice: number
-	status: number
-	mealCateName: string
-	timeBegin: string
-	timeEnd: string
-	isCancel: boolean
-	orderDetail: OrderDetail[]
-  }
-  
-  export interface OrderDetail {
-	menuOrderID: string
-	estimatedQuantity: number
-	price: number
-  }
+	orderID: string;
+	orderDate: string;
+	totalPrice: number;
+	status: number;
+	mealCateName: string;
+	timeBegin: string;
+	timeEnd: string;
+	isCancel: boolean;
+	orderDetail: OrderDetail[];
+}
+
+export interface OrderDetail {
+	menuOrderID: string;
+	estimatedQuantity: number;
+	price: number;
+}
 
 const ListOrder = () => {
 	const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
@@ -51,6 +51,7 @@ const ListOrder = () => {
 		EndDate: '',
 		status: '0',
 	});
+	const { RangePicker } = DatePicker;
 
 	const fetchData = async () => {
 		setLoading(true);
@@ -75,7 +76,7 @@ const ListOrder = () => {
 	}, [params]);
 
 	const handleShowDetails = (order: any) => {
-		setOrderDetail(order); 
+		setOrderDetail(order);
 		setIsDetailModalOpen(true);
 	};
 
@@ -186,31 +187,26 @@ const ListOrder = () => {
 				<div className='mb-6 flex flex-wrap items-center gap-4 border-b-2 p-4'>
 					<div className='flex items-center gap-2'>
 						<label className='font-medium text-gray-600'>Từ ngày:</label>
-						<DatePicker
-							onChange={(date) =>
-								setParams((prev) => ({
-									...prev,
-									StartDate: date ? dayjs(date).format('YYYY-MM-DD') : '',
-								}))
-							}
-							value={params.StartDate ? dayjs(params.StartDate) : null}
+						<RangePicker
+							onChange={(dates) => {
+								if (dates) {
+									const [start, end] = dates;
+									setParams((prev) => ({
+										...prev,
+										StartDate: start ? dayjs(start).format('YYYY-MM-DD') : '',
+										EndDate: end ? dayjs(end).format('YYYY-MM-DD') : '',
+									}));
+								} else {
+									setParams((prev) => ({
+										...prev,
+										StartDate: '',
+										EndDate: '',
+									}));
+								}
+							}}
+							value={[params.StartDate ? dayjs(params.StartDate) : null, params.EndDate ? dayjs(params.EndDate) : null]}
 							format='DD/MM/YYYY'
-							className='w-40'
-						/>
-						<label className='font-medium text-gray-600'>Đến ngày:</label>
-						<DatePicker
-							disabledDate={(current) =>
-								current && params.StartDate ? current.isBefore(dayjs(params.StartDate), 'day') : false
-							}
-							onChange={(date) =>
-								setParams((prev) => ({
-									...prev,
-									EndDate: date ? dayjs(date).format('YYYY-MM-DD') : '',
-								}))
-							}
-							value={params.EndDate ? dayjs(params.EndDate) : null}
-							format='DD/MM/YYYY'
-							className='w-40'
+							className='w-80' // Tăng chiều rộng để hiển thị đầy đủ cả hai ngày
 						/>
 					</div>
 					<div className='ml-auto flex items-center gap-2'>
@@ -252,11 +248,11 @@ const ListOrder = () => {
 
 				<Table
 					columns={columns}
-					dataSource={data?.object?.Order.map((item: any, index: number) => {
+					dataSource={data?.object?.Order?.map((item: any, index: number) => {
 						return {
 							...item,
-							index: (index + 1) + (params.CurrentPage - 1) * params.PageSize
-						}
+							index: index + 1 + (params.CurrentPage - 1) * params.PageSize,
+						};
 					})}
 					loading={loading}
 					rowKey={data?.object?.Order?.orderDate}
