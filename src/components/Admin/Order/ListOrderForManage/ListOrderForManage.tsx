@@ -51,6 +51,7 @@ const ListOrderForManager = () => {
 	const [orderDetail, setOrderDetail] = useState<ListOrderForManage | undefined>();
 	const [data, setData] = useState<any>();
 	const [loading, setLoading] = useState(false);
+	const { RangePicker } = DatePicker;
 	const [params, setParams] = useState({
 		TextSearch: '',
 		PageSize: 5,
@@ -255,31 +256,26 @@ const ListOrderForManager = () => {
 				<div className='mb-6 flex flex-wrap items-center gap-4 border-b-2 p-4'>
 					<div className='flex items-center gap-2'>
 						<label className='font-medium text-gray-600'>Từ ngày:</label>
-						<DatePicker
-							onChange={(date) =>
-								setParams((prev) => ({
-									...prev,
-									StartDate: date ? dayjs(date).format('YYYY-MM-DD') : '',
-								}))
-							}
-							value={params.StartDate ? dayjs(params.StartDate) : null}
+						<RangePicker
+							onChange={(dates) => {
+								if (dates) {
+									const [start, end] = dates;
+									setParams((prev) => ({
+										...prev,
+										StartDate: start ? dayjs(start).format('YYYY-MM-DD') : '',
+										EndDate: end ? dayjs(end).format('YYYY-MM-DD') : '',
+									}));
+								} else {
+									setParams((prev) => ({
+										...prev,
+										StartDate: '',
+										EndDate: '',
+									}));
+								}
+							}}
+							value={[params.StartDate ? dayjs(params.StartDate) : null, params.EndDate ? dayjs(params.EndDate) : null]}
 							format='DD/MM/YYYY'
-							className='w-40'
-						/>
-						<label className='font-medium text-gray-600'>Đến ngày:</label>
-						<DatePicker
-							disabledDate={(current) =>
-								current && params.StartDate ? current.isBefore(dayjs(params.StartDate), 'day') : false
-							}
-							onChange={(date) =>
-								setParams((prev) => ({
-									...prev,
-									EndDate: date ? dayjs(date).format('YYYY-MM-DD') : '',
-								}))
-							}
-							value={params.EndDate ? dayjs(params.EndDate) : null}
-							format='DD/MM/YYYY'
-							className='w-40'
+							className='w-80' 
 						/>
 					</div>
 					<div className='ml-auto flex items-center gap-2'>

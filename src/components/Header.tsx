@@ -13,6 +13,7 @@ import EditProfileModal from './User/EditProfile/EditProfileModel';
 import ConfirmMeal from './Customer/ConfirmMeal/ConfirmMeal';
 import { parseResponseBody } from '@/api/util';
 
+const getRole = getCookie('roleType')?.toString();
 const Header = ({ toggleCollapsed, collapsed }: any) => {
 	const [isProfileModalVisible, setProfileModalVisible] = useState(false);
 	const [isPasswordModalVisible, setPasswordModalVisible] = useState(false);
@@ -23,6 +24,8 @@ const Header = ({ toggleCollapsed, collapsed }: any) => {
 	const [form] = Form.useForm();
 	const router = useRouter();
 
+	console.log('role', getRole);
+
 	const handleMenuClick = ({ key }: any) => {
 		if (key === '2') {
 			//setIsModalVisible(true);
@@ -30,7 +33,9 @@ const Header = ({ toggleCollapsed, collapsed }: any) => {
 		} else if (key === '3') {
 			setPasswordModalVisible(true);
 		} else if (key === '4') {
-			setConfirmMealVisible(true);
+			if (getRole !== '1') {
+				setConfirmMealVisible(true);
+			}
 		} else if (key === '5') {
 			handleLogout();
 		}
@@ -52,7 +57,6 @@ const Header = ({ toggleCollapsed, collapsed }: any) => {
 			message.error('An error occurred while logging out');
 		}
 	};
-
 
 	const items: MenuProps['items'] = [
 		{ key: '1', label: 'My Account', disabled: true },
@@ -138,16 +142,16 @@ const Header = ({ toggleCollapsed, collapsed }: any) => {
 				isVisible={isPasswordModalVisible}
 				onClose={() => setPasswordModalVisible(false)}
 			/>
-			{
-				isConfirmMealVisible &&
-				<ConfirmMeal handleModalCancel={() => {
-					setConfirmMealVisible(false)
-				}}
+			{isConfirmMealVisible && (
+				<ConfirmMeal
+					handleModalCancel={() => {
+						setConfirmMealVisible(false);
+					}}
 					// id={idFood}
 					// idCustomerEdit={idCustomerEdit}
 					open={isConfirmMealVisible}
 				/>
-			}
+			)}
 		</header>
 	);
 };
