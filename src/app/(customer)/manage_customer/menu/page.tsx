@@ -71,7 +71,7 @@ const FoodSelectorTable = () => {
 	const getMenuDetail = async () => {
 		try {
 			const startDate1 = startDate.format('YYYY-MM-DD');
-			const response = await axiosInstance.get('/Menu/GetMenuDetail', {
+			const response = await axiosInstance.get('/Menu/GetMenuWeekDetail', {
 				params: {
 					CustomerID: customerId,
 					StartDate: startDate1,

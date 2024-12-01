@@ -12,6 +12,8 @@ import RiceSelectorModal from '../components/RiceSelectorModal';
 import NoodleSoupsModal from '../components/NoodleSoupsModal';
 import clsx from 'clsx';
 import CheckableTag from 'antd/es/tag/CheckableTag';
+import EditMenuModal from '../components/EditMenuModal';
+import fetcher from '@/api/fetcher';
 dayjs.extend(isoWeek);
 
 export interface FoodItem {
@@ -92,6 +94,7 @@ const FoodSelectorTable = () => {
 	const [selectedMenuID, setSelectedMenuID] = useState<any>({});
 	const [isRiceSelectModal, setIsRiceSelectModal] = useState(false);
 	const [isNoodleSoupsModal, setIsNoodleSoupsModal] = useState(false);
+	const [isEditMenuModal, setIsEditMenuModal] = useState(false);
 	const [weekStart, setWeekStart] = useState(dayjs().startOf('isoWeek'));
 	const [groupMenu, setGroupMenu] = useState<GroupMenu[]>();
 	const [data, setData] = useState<any>();
@@ -99,6 +102,7 @@ const FoodSelectorTable = () => {
 		menuGroupID: '',
 		menuDate: '',
 	});
+	const [menuIDs, setMenuIDs] = useState<any>({});
 
 	const days = Array.from({ length: 5 }, (_, i) => weekStart.add(i, 'day').format('DD/MM'));
 	//const isLast = weekStart.add(7, 'day');
@@ -129,21 +133,33 @@ const FoodSelectorTable = () => {
 			const menuData = response?.data?.object?.WeeklyMenu;
 			setData(menuData || null);
 			setSelectedMenu(convertDataDetail(response?.data?.object));
-			setSelectedMenuID(response?.data?.object?.ListMenu)
+			const menuList = response?.data?.object?.ListMenu;
+			setSelectedMenuID(response?.data?.object?.ListMenu);
 		} catch (error) {
 			console.error('Error fetching data:', error);
 		}
 	};
 
-	const createMenu = async (data: any) => {
+	const createMenu = async () => {
 		try {
-			const response = await axiosInstance.post('/Menu/CreateMenu', data);
-			if (response?.data?.statusCode === 200) {
-				message.success('Thêm thực đơn thành công!');
-				router.push('/management_headchef/menu');
-			} else {
-				message.error(response?.data?.object || 'Menu đã được tạo');
-			}
+			const payload = {
+				customerID: id,
+				date: weekStart.format('YYYY-MM-DD'),
+			};
+			const response = await fetcher('/api/Menu/SaveWeeklyMenu', {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json',
+				},
+				body: JSON.stringify(payload),
+			});
+			//const response = await axiosInstance.post('/Menu/SaveWeeklyMenu', data);
+			// if (response?.ok) {
+			// 	message.success('Thêm thực đơn thành công!');
+			// 	router.push('/management_headchef/menu');
+			// } else {
+			// 	message.error( 'Menu đã được tạo');
+			// }
 		} catch (error) {
 			console.error('Lỗi:', error);
 			message.error('Có lỗi xảy ra khi thêm thực đơn!');
@@ -153,7 +169,7 @@ const FoodSelectorTable = () => {
 	useEffect(() => {
 		getMenuDetail();
 		getGroupMenu();
-	}, [id, weekStart, isRiceSelectModal]);
+	}, [id, weekStart, isRiceSelectModal, menuIDs, isEditMenuModal]);
 
 	const handleWeekChange: DatePickerProps['onChange'] = (date) => {
 		if (date) {
@@ -169,17 +185,10 @@ const FoodSelectorTable = () => {
 		} else if (key === '2') {
 			setIsNoodleSoupsModal(true);
 		}
-			const newMenuDate = dayjs(menuDate, 'DD/MM').add(12, 'hour').toISOString();
-
-			const menuID = selectedMenuID.find((m: any) => 
-				m.menuGroupID === menuGroupID 
-			)?.menuID;
-		
-			console.log('Selected menuID:', menuID);
 	};
 
 	const handleSubmit = () => {
-		createMenu(id);
+		createMenu();
 	};
 	const items: MenuProps['items'] = [
 		{ key: '1', label: 'Cơm xuất' },
@@ -200,11 +209,11 @@ const FoodSelectorTable = () => {
 			render: (_: any, record: any) => {
 				const cellKey = `${record.menuGroupID}-${day}`;
 				const foods = selectedMenu[cellKey] || [];
-				const menuID = selectedMenuID.find((m: any) => 
-					m.menuGroupID === record.menuGroupID && 
-					dayjs(m.menuDate).format('DD/MM') === day
-				)?.menuID;
-
+				const menuID = Array.isArray(selectedMenuID)
+					? selectedMenuID.find(
+							(m: any) => m.menuGroupID === record.menuGroupID && dayjs(m.menuDate).format('DD/MM') === day,
+						)?.menuID
+					: null;
 				return (
 					<div>
 						{foods.length > 0 ? (
@@ -217,7 +226,9 @@ const FoodSelectorTable = () => {
 									<Button
 										icon={<EditOutlined />}
 										onClick={() => {
-											//setEditMenu();
+											setIsEditMenuModal(true);
+											setMenuIDs(menuID);
+											console.log('menuID: ', menuID);
 										}}
 									>
 										Sửa thực đơn
@@ -230,9 +241,9 @@ const FoodSelectorTable = () => {
 								menu={{
 									items,
 									onClick: (menu) => {
-										const newday = dayjs(day, 'DD/MM').add(12,'hour').toISOString();
+										const newday = dayjs(day, 'DD/MM').add(12, 'hour').toISOString();
 										handleMenuClick(menu, record.menuGroupID, newday);
-									}
+									},
 								}}
 								trigger={['click']}
 							>
@@ -291,19 +302,28 @@ const FoodSelectorTable = () => {
 					/>
 				</div>
 				<div className='mt-6 flex justify-end'>
-					<Button
-						type='primary'
-						htmlType='submit'
-						className='rounded-md bg-blue-500 px-6 py-2 text-white'
-					>
-						Gửi
-					</Button>
+					{data?.isDraft === true && (
+						<Button
+							type='primary'
+							htmlType='submit'
+							className='rounded-md bg-blue-500 px-6 py-2 text-white'
+						>
+							Gửi
+						</Button>
+					)}
 				</div>
 				<RiceSelectorModal
 					isVisible={isRiceSelectModal}
 					onClose={() => setIsRiceSelectModal(false)}
 					customerID={id}
 					menuGroupID={selectedMenuDetails.menuGroupID}
+					menuDate={selectedMenuDetails.menuDate}
+				/>
+				<EditMenuModal
+					isVisible={isEditMenuModal}
+					onClose={() => setIsEditMenuModal(false)}
+					customerID={id}
+					menuID={menuIDs}
 					menuDate={selectedMenuDetails.menuDate}
 				/>
 				<NoodleSoupsModal
