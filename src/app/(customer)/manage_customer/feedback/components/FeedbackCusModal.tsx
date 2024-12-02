@@ -7,7 +7,6 @@ const FeedbackModal = ({ id, open, handleModalCancel, isView }: any) => {
     const [form] = Form.useForm();
     const [fileList, setFileList] = useState([]);
 
-    console.log("open", open);
 
     useEffect(() => {
         if (id) {

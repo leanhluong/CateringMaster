@@ -70,8 +70,6 @@ const ListGuestContact = () => {
 		}
 	};
 
-	console.log('12', data);
-
 	const columns = [
 		{ title: 'STT', dataIndex: 'index', key: 'index' },
 		{ title: 'fullName', dataIndex: 'fullName', key: 'fullName' },

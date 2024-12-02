@@ -16,14 +16,14 @@ const RiceSelectorModal = ({ isVisible, onClose,onUpdate, customerID, menuGroupI
 	const [data, setData] = useState<any[]>([]);
 	const [params, setParams] = useState({
 		Name: '',
-		CategoryID: 1,
+		CategoryID: 0,
 	});
 
 	const [selectedItems, setSelectedItems] = useState({
 		soupDish: null,
+		dessert: null,
 	});
 
-	console.log("date noodle modla", menuDate)
 	const getMenuItems = async () => {
 		try {
 			const response = await fetcher(
@@ -39,6 +39,10 @@ const RiceSelectorModal = ({ isVisible, onClose,onUpdate, customerID, menuGroupI
 	};
 
 	const handleSubmit = async () => {
+		setParams((prev) => ({
+			...prev,
+			CategoryID: 0,
+		  }));
 		try {
 			setIsLoading(true);
 			const menuItems = Object.values(selectedItems)
@@ -53,7 +57,11 @@ const RiceSelectorModal = ({ isVisible, onClose,onUpdate, customerID, menuGroupI
 				menuDate,
 				menuItems,
 			};
-			console.log('submit menu items:', payload);
+
+			setSelectedItems({
+				soupDish: null,
+				dessert: null,
+			});
 
 			await fetcher('/api/Menu/CreateMenu', {
 				method: 'POST',
@@ -75,8 +83,10 @@ const RiceSelectorModal = ({ isVisible, onClose,onUpdate, customerID, menuGroupI
 	};
 
 	useEffect(() => {
-		getMenuItems();
-	}, [params, menuGroupID, menuDate]);
+		if (isVisible) {
+			getMenuItems();
+		}
+	  }, [isVisible,params]);
 
 	return (
 		<Modal
@@ -90,6 +100,7 @@ const RiceSelectorModal = ({ isVisible, onClose,onUpdate, customerID, menuGroupI
 				<div className='flex flex-col gap-4'>
 					{[
 						{ label: 'Món nước', category: 'soupDish', categoryID: 3 },
+						{ label: 'Món tráng miệng', category: 'dessert', categoryID: 8 },
 					].map(({ label, category, categoryID }) => (
 						<div
 							className='flex flex-col gap-2'

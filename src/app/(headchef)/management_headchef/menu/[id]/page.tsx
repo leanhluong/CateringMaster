@@ -102,11 +102,7 @@ const FoodSelectorTable = () => {
 	const [weekStart, setWeekStart] = useState(dayjs().startOf('isoWeek'));
 	const [groupMenu, setGroupMenu] = useState<GroupMenu[]>();
 	const [data, setData] = useState<any>();
-	const [modals, setModals] = useState({
-		rice: false,
-		noodleSoups: false,
-		editMenu: false,
-	});
+
 	const [selectedMenuDetails, setSelectedMenuDetails] = useState({
 		menuGroupID: '',
 		menuDate: '',
@@ -142,7 +138,6 @@ const FoodSelectorTable = () => {
 			const menuData = response?.data?.object?.WeeklyMenu;
 			setData(menuData || null);
 			setSelectedMenu(convertDataDetail(response?.data?.object));
-			const menuList = response?.data?.object?.ListMenu;
 			setSelectedMenuID(response?.data?.object?.ListMenu);
 		} catch (error) {
 			console.error('Error fetching data:', error);
@@ -162,23 +157,26 @@ const FoodSelectorTable = () => {
 				},
 				body: JSON.stringify(payload),
 			});
-			//const response = await axiosInstance.post('/Menu/SaveWeeklyMenu', data);
-			// if (response?.ok) {
-			// 	message.success('Thêm thực đơn thành công!');
-			// 	router.push('/management_headchef/menu');
-			// } else {
-			// 	message.error( 'Menu đã được tạo');
-			// }
+			if (response?.ok) {
+				getMenuDetail();
+				message.success('Thêm thực đơn thành công!');
+				router.push('/management_headchef/menu');
+			} else {
+				message.error( 'Menu đã được tạo');
+			}
 		} catch (error) {
 			console.error('Lỗi:', error);
 			message.error('Có lỗi xảy ra khi thêm thực đơn!');
 		}
 	};
+	const handleSubmit = () => {
+		createMenu();
+	};
 
 	useEffect(() => {
 		getGroupMenu();
 		getMenuDetail();
-	}, [id, weekStart, menuIDs, isRiceSelectModal, isEditMenuModal, isNoodleSoupsModal, selectedMenuDetails]);
+	}, [ weekStart, menuIDs]);
 
 	const handleWeekChange: DatePickerProps['onChange'] = (date) => {
 		if (date) {
@@ -195,9 +193,7 @@ const FoodSelectorTable = () => {
 			setIsNoodleSoupsModal(true);
 		}
 	};
-	const handleSubmit = () => {
-		createMenu();
-	};
+	
 	const items: MenuProps['items'] = [
 		{ key: '1', label: 'Cơm xuất' },
 		{ type: 'divider' },
@@ -253,7 +249,8 @@ const FoodSelectorTable = () => {
 										{data?.status !== 2 && (
 											<Button
 												icon={<EditOutlined />}
-												onClick={() => {
+												onClick={(menu) => {
+													handleMenuClick(menu, record.menuGroupID, dayjs(day, 'DD/MM').add(12, 'hour').toISOString());
 													setIsEditMenuModal(true);
 													setMenuIDs(menuID);
 												}}

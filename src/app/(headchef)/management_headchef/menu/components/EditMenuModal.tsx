@@ -1,12 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Button, Form, Modal, Select, message } from 'antd';
 import fetcher from '@/api/fetcher';
-import menuDetail from '../../menu_details/page';
 
 interface EditMenuModalProps {
 	isVisible: boolean;
 	onClose: () => void;
-	onUpdate: () => void; 
+	onUpdate: () => void;
 	menuID: string;
 	menuDate: string;
 	menuGroupID: string;
@@ -18,10 +17,11 @@ const EditMenuModal = ({ isVisible, onClose, menuGroupID, onUpdate, menuID, menu
 	const [menuDetails, setMenuDetails] = useState<any>([]);
 	const [params, setParams] = useState({
 		Name: '',
-		CategoryID: 1,
+		CategoryID: 0,
 	});
 
 	const [selectedItems, setSelectedItems] = useState({
+		soupDish: null,
 		mainDish: null,
 		sideDish: null,
 		vegetables: null,
@@ -52,6 +52,9 @@ const EditMenuModal = ({ isVisible, onClose, menuGroupID, onUpdate, menuID, menu
 			const defaultSelectedItems = result?.object?.menuItems.reduce(
 				(acc: any, item: any) => {
 					switch (item.dishCategoryID) {
+						case 3:
+							acc.soupDish = item.dishId;
+							break;
 						case 4:
 							acc.mainDish = item.dishId;
 							break;
@@ -75,9 +78,8 @@ const EditMenuModal = ({ isVisible, onClose, menuGroupID, onUpdate, menuID, menu
 					}
 					return acc;
 				},
-				{ mainDish: null, sideDish: null, vegetables: null, soup: null,rice: null, dessert: null },
+				{ mainDish: null, sideDish: null, vegetables: null, soup: null, rice: null, dessert: null },
 			);
-
 			setSelectedItems(defaultSelectedItems);
 		} catch (error) {
 			console.error('Error fetching data:', error);
@@ -85,6 +87,10 @@ const EditMenuModal = ({ isVisible, onClose, menuGroupID, onUpdate, menuID, menu
 	};
 
 	const handleSubmit = async () => {
+		setParams((prev) => ({
+			...prev,
+			CategoryID: 0,
+		}));
 		try {
 			setIsLoading(true);
 			const menuItems = Object.entries(selectedItems)
@@ -106,8 +112,9 @@ const EditMenuModal = ({ isVisible, onClose, menuGroupID, onUpdate, menuID, menu
 				},
 				body: JSON.stringify(payload),
 			});
-			message.success('cập nhật thực đơn thành công!');
+			message.success('Cập nhật thực đơn thành công!');
 			setSelectedItems({
+				soupDish: null,
 				mainDish: null,
 				sideDish: null,
 				vegetables: null,
@@ -119,11 +126,12 @@ const EditMenuModal = ({ isVisible, onClose, menuGroupID, onUpdate, menuID, menu
 			onClose();
 		} catch (error) {
 			console.error('Error submitting menu:', error);
-			message.error('cập nhật thực đơn thất bại. Vui lòng thử lại.');
+			message.error('Cập nhật thực đơn thất bại. Vui lòng thử lại.');
 		} finally {
 			setIsLoading(false);
 		}
 	};
+
 	useEffect(() => {
 		if (isVisible) {
 			getMenuDetails();
@@ -136,7 +144,7 @@ const EditMenuModal = ({ isVisible, onClose, menuGroupID, onUpdate, menuID, menu
 
 	return (
 		<Modal
-			title={<div className='text-center text-lg font-bold'>Thực đơn cơm xuất </div>}
+			title={<div className='text-center text-lg font-bold'>Thực đơn cơm xuất</div>}
 			open={isVisible}
 			onCancel={onClose}
 			footer={null}
@@ -144,55 +152,58 @@ const EditMenuModal = ({ isVisible, onClose, menuGroupID, onUpdate, menuID, menu
 		>
 			<div className='p-6'>
 				<div>
-					<h2> Ngày: {menuDate} </h2>
-					<h2> Ca ăn: {menuGroupID} </h2>
+					<h2>Ngày: {menuDate}</h2>
+					<h2>Ca ăn: {menuGroupID}</h2>
 				</div>
 				<div className='flex flex-col gap-4'>
 					{[
+						{ label: 'Món nước', category: 'soupDish', categoryID: 3 },
 						{ label: 'Món mặn chính', category: 'mainDish', categoryID: 4 },
 						{ label: 'Món mặn phụ', category: 'sideDish', categoryID: 5 },
 						{ label: 'Chọn món rau (xào/luộc)', category: 'vegetables', categoryID: 6 },
 						{ label: 'Món canh', category: 'soup', categoryID: 7 },
 						{ label: 'Cơm', category: 'rice', categoryID: 8 },
 						{ label: 'Món tráng miệng', category: 'dessert', categoryID: 9 },
-					].map(({ label, category, categoryID }) => (
-						<div
-							className='flex flex-col gap-2'
-							key={category}
-						>
-							<label className='font-medium text-gray-700'>{label}</label>
-							<Select
-								showSearch
-								value={selectedItems[category as keyof typeof selectedItems]}
-								placeholder={`Chọn ${label.toLowerCase()}`}
-								className='w-full'
-								onClick={() =>
-									setParams((prev) => ({
-										...prev,
-										CategoryID: categoryID,
-									}))
-								}
-								onChange={(value) =>
-									setSelectedItems((prev) => ({
-										...prev,
-										[category]: value,
-									}))
-								}
-								filterOption={(input, option) => (option?.label ?? '').toLowerCase().includes(input.toLowerCase())}
-								options={data.map((item: any) => ({ value: item.dishID, label: item.name }))}
-							/>
-						</div>
-					))}
+					]
+						.filter(({ categoryID }) => menuDetails?.menuItems?.some((item: any) => item.dishCategoryID === categoryID))
+						.map(({ label, category, categoryID }) => (
+							<div
+								className='flex flex-col gap-2'
+								key={category}
+							>
+								<label className='font-medium text-gray-700'>{label}</label>
+								<Select
+									showSearch
+									value={selectedItems[category as keyof typeof selectedItems]}
+									placeholder={`Chọn ${label.toLowerCase()}`}
+									className='w-full'
+									onClick={() =>
+										setParams((prev) => ({
+											...prev,
+											CategoryID: categoryID,
+										}))
+									}
+									onChange={(value) =>
+										setSelectedItems((prev) => ({
+											...prev,
+											[category]: value,
+										}))
+									}
+									filterOption={(input, option) => (option?.label ?? '').toLowerCase().includes(input.toLowerCase())}
+									options={data.map((item: any) => ({ value: item.dishID, label: item.name }))}
+								/>
+							</div>
+						))}
 				</div>
 
 				<div className='mt-6 flex justify-end gap-4'>
-					<button
+					<Button
 						onClick={handleSubmit}
 						className='rounded-md bg-blue-500 px-4 py-2 text-white hover:bg-blue-600'
 						disabled={isLoading}
 					>
 						Save Draft
-					</button>
+					</Button>
 				</div>
 			</div>
 		</Modal>

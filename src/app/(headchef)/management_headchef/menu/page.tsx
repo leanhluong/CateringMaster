@@ -1,9 +1,10 @@
 "use client";
 import React, { useEffect, useState } from 'react';
-import { Table, Input, Button, Space, Pagination, Select, Form, Modal } from 'antd';
+import { Table, Input, Button, Space, Pagination, Select, Form, Modal, Tag } from 'antd';
 import { EyeOutlined, PlusOutlined, EditOutlined } from '@ant-design/icons';
 import { useRouter } from 'next/navigation';
 import axiosInstance from '@/api/axiosInstance';
+import dayjs from 'dayjs';
 
 const Menu = () => {
     const [data, setData] = useState({} as any)
@@ -30,40 +31,82 @@ const Menu = () => {
         setLoading(false)
     }, [params])
 
+    const startOfWeek = dayjs().startOf('week').format('DD/MM');
+    const endOfWeek = dayjs().endOf('week').format('DD/MM/YYYY');
+
     const columns = [
         { title: 'STT', dataIndex: 'index', key: 'index' },
         { title: 'Tên công ty', dataIndex: 'companyName', key: 'companyName' },
-        { title: 'Người đại diện', dataIndex: 'representFullName', key: 'representFullName' },
+        // { title: 'Người đại diện', dataIndex: 'representFullName', key: 'representFullName' },
         { title: 'Email', dataIndex: 'email', key: 'email' },
         { title: 'Số điện thoại', dataIndex: 'phoneNumber', key: 'phoneNumber' },
+        { 
+            title: `Thực đơn tuần (${startOfWeek} - ${endOfWeek})`, 
+            dataIndex: 'weeklyMenuStatus', 
+            key: 'weeklyMenuStatus',
+            render: (status: number) => {
+                let color = '';
+                let text = '';
+                switch (status) {
+                    case -1:
+                        color = 'red';
+                        text = 'Chưa tạo menu';
+                        break;
+                    case 1:
+                        color = 'blue';
+                        text = 'Chờ xác nhận';
+                        break;
+                    case 2:
+                        color = 'green';
+                        text = 'Đã xác nhận';
+                        break;
+                    case 3:
+                        color = 'red';
+                        text = 'Đã từ chối';
+                        break;
+                    default:
+                        color = 'gray';
+                        text = 'Không xác định';
+                }
+                return <Tag color={color}>{text}</Tag>;
+            },
+        },
         {
             title: 'Hành động',
             key: 'action',
             render: (text: any, record: any) => {
+                let buttonText = '';
+                switch (record.weeklyMenuStatus) {
+                    case -1:
+                        buttonText = 'Tạo thực đơn';
+                        break;
+                    case 1:
+                        buttonText = 'Sửa thực đơn';
+                        break;
+                    case 2:
+                        buttonText = 'Xem thực đơn';
+                        break;
+                    case 3:
+                        buttonText = 'Sửa thực đơn';
+                        break;
+                    default:
+                        buttonText = 'Không xác định';
+                }
                 return (
-                    <Space size="middle" >
+                    <Space size="middle">
                         <Button
-                            icon={<PlusOutlined />}
+                            icon={record.weeklyMenuStatus === -1 ? <PlusOutlined /> : record.weeklyMenuStatus === 2 ? <EyeOutlined /> : <EditOutlined />}
                             onClick={() => {
-                                router.push(`/management_headchef/menu/${record.customerId}`)
+                                router.push(`/management_headchef/menu/${record.customerID}`);
                             }}
                             type="primary"
                         >
-                            Thực Đơn
+                            {buttonText}
                         </Button>
-                        {/* <Button
-                            onClick={() => {
-                                router.push(`/management_headchef/menu_details?customerId=${record.customerId}`)
-                            }}
-                            type="primary"
-                        >
-                            Chi tiết
-                        </Button> */}
-                    </Space >
-                )
+                    </Space>
+                );
             }
         },
-
     ];
 
     return (

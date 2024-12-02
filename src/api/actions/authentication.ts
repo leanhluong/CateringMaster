@@ -5,7 +5,6 @@ import { redirect } from 'next/navigation';
 
 export const getCookie = async (key: string) => {
     const cookieStore = cookies();
-    console.log('aaaa', cookieStore.get(key)?.value.toString())
     return cookieStore.get(key)?.value.toString();
 }
 

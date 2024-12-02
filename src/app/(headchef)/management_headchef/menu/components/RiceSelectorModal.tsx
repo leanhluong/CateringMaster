@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Button, Form, Modal, Select, message } from 'antd';
 import fetcher from '@/api/fetcher';
+import dayjs from 'dayjs';
 
 interface RiceSelectorModalProps {
 	isVisible: boolean;
@@ -16,7 +17,7 @@ const RiceSelectorModal = ({ isVisible, onClose, customerID,onUpdate, menuGroupI
 	const [data, setData] = useState<any[]>([]);
 	const [params, setParams] = useState({
 		Name: '',
-		CategoryID: 1,
+		CategoryID: 0,
 	});
 
 	const [selectedItems, setSelectedItems] = useState({
@@ -43,6 +44,10 @@ const RiceSelectorModal = ({ isVisible, onClose, customerID,onUpdate, menuGroupI
 	};
 
 	const handleSubmit = async () => {
+		setParams((prev) => ({
+			...prev,
+			CategoryID: 0,
+		  }));
 		const isAllSelected = Object.values(selectedItems).every((value) => value !== null);
 		if (!isAllSelected) {
 			message.error('Vui lòng chọn tất cả các mục trước khi lưu.');
@@ -62,7 +67,6 @@ const RiceSelectorModal = ({ isVisible, onClose, customerID,onUpdate, menuGroupI
 				menuDate,
 				menuItems,
 			};
-			console.log('submit menu items:', payload);
 
 			await fetcher('/api/Menu/CreateMenu', {
 				method: 'POST',
@@ -90,14 +94,15 @@ const RiceSelectorModal = ({ isVisible, onClose, customerID,onUpdate, menuGroupI
 			setIsLoading(false);
 		}
 	};
-
 	useEffect(() => {
-		getMenuItems();
-	}, [params]);
+		if (isVisible) {
+			getMenuItems();
+		}
+	  }, [isVisible,params]);
 
 	return (
 		<Modal
-			title={<div className='text-center text-lg font-bold'>Thực đơn cơm xuất {menuDate}</div>}
+			title={<div className='text-center text-lg font-bold'>Thực đơn cơm xuất {dayjs(menuDate).format('DD/MM/YYYY')}</div>}
 			open={isVisible}
 			onCancel={onClose}
 			footer={null}

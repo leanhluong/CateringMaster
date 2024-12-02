@@ -11,7 +11,7 @@ interface EditProfileModalProps {
 	SAvatar: Dispatch<any>;
 }
 
-const EditProfileModal = ({ isVisible, onClose, setData, SAvatar }: EditProfileModalProps) => {
+const EditProfileModal = ({ isVisible, onClose, setData }: EditProfileModalProps) => {
 	const [isEditing, setIsEditing] = useState(false);
 	const [avatar, setAvatar] = useState('');
 	const [form] = Form.useForm();
@@ -23,7 +23,12 @@ const EditProfileModal = ({ isVisible, onClose, setData, SAvatar }: EditProfileM
 			const profileData = response.data.object;
 			form.setFieldsValue({
 				...profileData,
-				sex: profileData.sex === 1 ? 'Nam' : 'Nữ', 
+				sex:
+					profileData.sex === 1
+						? 'Nam'
+						: profileData.sex === 0
+						? 'Nữ'
+						: 'Không xác định', 
 			});
 			setAvatar(profileData.avatar || '/images/user.jpg');
 		} catch (error) {
@@ -43,8 +48,8 @@ const EditProfileModal = ({ isVisible, onClose, setData, SAvatar }: EditProfileM
 				setIsEditing(false);
 				onClose();
 
-				const data1 = { ...values, avatar };
-				setData(data1);
+				const dataProfile = { ...values, avatar };
+				setData(dataProfile);
 			} else {
 				message.error('Cập nhật thất bại!');
 			}
@@ -172,6 +177,7 @@ const EditProfileModal = ({ isVisible, onClose, setData, SAvatar }: EditProfileM
 					>
 						<Select.Option value="1">Nam</Select.Option>
 						<Select.Option value="2">Nữ</Select.Option>
+						<Select.Option value="0">Không xác định</Select.Option>
 					</Select>
 				</Form.Item>
 				<Form.Item

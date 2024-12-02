@@ -18,24 +18,18 @@ const Header = ({ toggleCollapsed, collapsed }: any) => {
 	const [isProfileModalVisible, setProfileModalVisible] = useState(false);
 	const [isPasswordModalVisible, setPasswordModalVisible] = useState(false);
 	const [isConfirmMealVisible, setConfirmMealVisible] = useState(false);
-	const [idCustomerEdit, setIdCustomerEdit] = useState();
 	const [avatar, setAvatar] = useState('/images/user.jpg');
 	const [data, setData] = useState<any>();
 	const [form] = Form.useForm();
 	const router = useRouter();
 
-	console.log('role', getRole);
-
 	const handleMenuClick = ({ key }: any) => {
 		if (key === '2') {
-			//setIsModalVisible(true);
 			setProfileModalVisible(true);
 		} else if (key === '3') {
 			setPasswordModalVisible(true);
-		} else if (key === '4') {
-			if (getRole !== '1') {
-				setConfirmMealVisible(true);
-			}
+		} else if (key === '4' && getRole === '2') {
+			setConfirmMealVisible(true);
 		} else if (key === '5') {
 			handleLogout();
 		}
@@ -63,16 +57,17 @@ const Header = ({ toggleCollapsed, collapsed }: any) => {
 		{ type: 'divider' },
 		{ key: '2', label: 'Thông tin cá nhân' },
 		{ key: '3', label: 'Đổi mật khẩu' },
-		{ key: '4', label: 'Xác nhận ca ăn' },
+		...(getRole === '2'
+			? [{ key: '4', label: 'Xác nhận ca ăn' }]
+			: []),
 		{ key: '5', label: 'Đăng xuất' },
 	];
 
 	const viewProfile = async () => {
 		try {
 			const response = await axiosInstance.get('/User/ViewProfile', {});
-			console.log('/User/ViewProfile', response);
 			form.setFieldsValue(response.data.object);
-			setAvatar(response.data.object.avatar || '/images/user.jpg'); // Set avatar if exists
+			setAvatar(response.data.object.avatar || '/images/user.jpg'); 
 			setData(response.data.object);
 		} catch (error) {
 			console.error('Error fetching data:', error);
@@ -81,7 +76,7 @@ const Header = ({ toggleCollapsed, collapsed }: any) => {
 
 	useEffect(() => {
 		viewProfile();
-	}, []);
+	  }, []);
 
 	return (
 		<header className='sticky top-0 z-50 flex items-center justify-between bg-white px-8 py-4 shadow-md'>
@@ -125,7 +120,7 @@ const Header = ({ toggleCollapsed, collapsed }: any) => {
 						<div>
 							<Avatar
 								size='large'
-								src={data?.avatar}
+								src={data?.avatar ||  avatar}
 								className='cursor-pointer'
 							/>
 						</div>

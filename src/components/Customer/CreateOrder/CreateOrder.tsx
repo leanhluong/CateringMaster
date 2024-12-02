@@ -59,7 +59,6 @@ export const CreateOrder = ({ order }: CreateOrderProps) => {
 	useEffect(() => {
 		fetchData();
 	}, [selectedDate]);
-	console.log('123', data);
 
 
 	const onFinish = async () => {
