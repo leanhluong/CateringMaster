@@ -1,6 +1,6 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { Table, Button, Form, DatePicker, message, Dropdown } from 'antd';
+import { Table, Button, Form, DatePicker, message, Dropdown, Tooltip } from 'antd';
 import { CloudFilled, EditOutlined, ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import isoWeek from 'dayjs/plugin/isoWeek';
@@ -161,7 +161,7 @@ const FoodSelectorTable = () => {
 				message.success('Thêm thực đơn thành công!');
 				router.push('/management_headchef/menu');
 			} else {
-				message.error( 'Menu đã được tạo');
+				message.error('Menu đã được tạo');
 			}
 		} catch (error) {
 			console.error('Lỗi:', error);
@@ -175,7 +175,7 @@ const FoodSelectorTable = () => {
 	useEffect(() => {
 		getGroupMenu();
 		getMenuDetail();
-	}, [ weekStart, menuIDs]);
+	}, [weekStart, menuIDs]);
 
 	const handleWeekChange: DatePickerProps['onChange'] = (date) => {
 		if (date) {
@@ -192,7 +192,7 @@ const FoodSelectorTable = () => {
 			setIsNoodleSoupsModal(true);
 		}
 	};
-	
+
 	const items: MenuProps['items'] = [
 		{ key: '1', label: 'Cơm xuất' },
 		{ type: 'divider' },
@@ -228,16 +228,16 @@ const FoodSelectorTable = () => {
 												key={food.foodId}
 												className='group mb-2 flex flex-col'
 											>
-												<Tooltip title= {food.notes} >
-											<div className='group flex items-center space-x-2'>
-												<span className='font-semibold'>{food.name}</span>
-												{food.notes && (
-													<div className='relative flex items-center'>
-														<ExclamationCircleOutlined style={{ color: 'red' }} />
+												<Tooltip title={food.notes}>
+													<div className='group flex items-center space-x-2'>
+														<span className='font-semibold'>{food.name}</span>
+														{food.notes && (
+															<div className='relative flex items-center'>
+																<ExclamationCircleOutlined style={{ color: 'red' }} />
+															</div>
+														)}
 													</div>
-												)}
-											</div>
-										</Tooltip>
+												</Tooltip>
 												<hr className='mt-1 border-t border-gray-300' />
 											</div>
 										))}
@@ -323,10 +323,10 @@ const FoodSelectorTable = () => {
 						className='mb-6 w-full'
 					/>
 				</div>
-				<div className='mt-6 gap-10 flex justify-between'>
-					<div className='flex items-center gap-10 '>
+				<div className='mt-6 flex justify-between gap-10'>
+					<div className='flex items-center gap-10'>
 						<p className='text-3xl font-bold text-blue-500'>Ghi chú thực đơn tuần:</p>
-						<p className='text-xl '>{data?.notes}</p>
+						<p className='text-xl'>{data?.notes}</p>
 					</div>
 					{data?.status !== 2 && (
 						<Button
