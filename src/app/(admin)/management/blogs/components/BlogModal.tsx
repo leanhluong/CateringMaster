@@ -31,36 +31,29 @@ const BlogModal = ({ id, open, handleModalCancel, initialValues = {}, isView }: 
             getPostDetail();
         }
     }, [id]);
-
+    
     useEffect(() => {
-        if (id) {
-            const date = dayjs(open.publishDate, "YYYY-MM-DD")
+        if (detail) {
             form.setFieldsValue({
-                ...open,
-                publishDate: date.add(24, "hour"),
-                summary: detail?.summary,
-            })
-            setImage(detail?.coverImageUrl);
-            setContent(detail?.content);
+                ...detail,
+                publishDate: dayjs(detail.publishDate),
+            });
+            setImage(detail.coverImageUrl);
+            setContent(detail.content);
         }
-    }, [detail, form, open]);
+    }, [detail, form]);
+    
 
     const handleBeforeUpload = (img: any) => {
-        const allowedImageTypes = ["image/jpeg", "image/png", "image/gif"]
-        const isAllowedType = allowedImageTypes.includes(img.type)
-        if (!isAllowedType) {
-            message.open({
-                content: 'Vui lòng chọn file hình ảnh đúng định dạng (JPG, PNG, GIF).',
-                type: 'error',
-                style: {
-                    marginTop: '10vh',
-                },
-            })
-        } else {
-            setImage(URL.createObjectURL(img))
+        const allowedTypes = ["image/jpeg", "image/png", "image/gif"];
+        if (!allowedTypes.includes(img.type)) {
+            message.error('Please upload an image in JPG, PNG, or GIF format.');
+            return Upload.LIST_IGNORE;
         }
-        return isAllowedType ? false : Upload.LIST_IGNORE
-    }
+        setImage(URL.createObjectURL(img));
+        return false; // Prevent default upload behavior
+    };
+    
 
 
     const handleSubmit = (values: any) => {

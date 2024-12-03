@@ -4,12 +4,54 @@ import axiosInstance from '@/api/axiosInstance';
 import dayjs from 'dayjs';
 
 const { RangePicker } = DatePicker;
-
+//listMealCate
+interface MealCate {
+	mealCateID: number;
+	menuGroupID: number;
+	mealCateName: string;
+	timeBegin: string;
+	timeEnd: string;
+}
+//data
+export interface ListDetailMealShift {
+	contractID: string;
+	startDate: string;
+	endDate: string;
+	customerID: string;
+	contractCode: string;
+	mealShift: MealShift[];
+}
+//mealShifts
+export interface MealShift {
+	mealShiftID: string;
+	mealCateID: number;
+	menuGroupID: number;
+	mealCateName: string;
+	estimatedQuantity: number;
+	price: number;
+}
 const EditCustomerModal = ({ isVisible, onClose, idCustomerEdit, onUpdate }: any) => {
 	const [isLoading, setLoading] = useState(true);
-	const [mealShifts, setMealShifts] = useState([]);
+	const [mealShifts, setMealShifts] = useState<MealShift[]>([]);
 	const [data, setData] = useState<any>();
+	const [listMealCate, setListMealCate] = useState<MealCate[]>([]);
 	const [form] = Form.useForm();
+	const [selectedShifts, setSelectedShifts] = useState<{ [key: number]: boolean }>({});
+
+	const handleCheckboxChange = (mealCateID: number, checked: boolean) => {
+		setSelectedShifts((prev) => ({ ...prev, [mealCateID]: checked }));
+	};
+	const getListMealCate = async () => {
+		try {
+			setLoading(true);
+			const response = await axiosInstance.get('MealShift/GetListMealCate');
+			setListMealCate(response.data.object);
+		} catch (error) {
+			console.error('Error fetching data:', error);
+		} finally {
+			setLoading(false);
+		}
+	};
 
 	const getDetailMealShift = async () => {
 		try {
@@ -22,8 +64,16 @@ const EditCustomerModal = ({ isVisible, onClose, idCustomerEdit, onUpdate }: any
 				contractCode: mealData?.contractCode,
 				dateRange: [dayjs(mealData?.startDate), dayjs(mealData?.endDate)],
 			});
-            setData(response?.data?.object);
+			setData(response?.data?.object);
 			setMealShifts(mealData?.mealShift || []);
+
+			// Set selected shifts based on the meal shifts received
+			const selectedMealShiftIDs = mealData?.mealShift?.map((shift: MealShift) => shift.mealCateID);
+			const updatedSelectedShifts: { [key: number]: boolean } = {};
+			selectedMealShiftIDs?.forEach((mealCateID: number) => {
+				updatedSelectedShifts[mealCateID] = true;
+			});
+			setSelectedShifts(updatedSelectedShifts); // Update selectedShifts state
 		} catch (error) {
 			console.error('Error fetching data:', error);
 		} finally {
@@ -34,36 +84,38 @@ const EditCustomerModal = ({ isVisible, onClose, idCustomerEdit, onUpdate }: any
 	useEffect(() => {
 		if (idCustomerEdit) {
 			getDetailMealShift();
+			getListMealCate();
 		}
 	}, [idCustomerEdit]);
 
 	const updateMealShift = async (values: any) => {
 		try {
-		    const [startDate, endDate] = values.dateRange.map((date: any) =>
-		        date.format("YYYY-MM-DD")
-		    );
-		    const payload = {
-		        contractID: data?.contractID,
-		        contractCode: values.contractCode,
-		        startDate,
-		        endDate,
-		        mealShift: mealShifts.map((shift: any) => ({
-		            mealCateID: shift.mealCateID,
-		            menuGroupID: shift.menuGroupID,
-		            estimatedQuantity: values[shift.mealCateID]?.quantity || shift.estimatedQuantity,
-		            price: values[shift.mealCateID]?.price || shift.price,
-		        })),
-		    };
-		    const response = await axiosInstance.post('MealShift/UpdateMealShift', payload);
-		    if (response?.data?.statusCode === 200) {
-		        message.success('Cập nhật ca ăn thành công!');
-		        onUpdate();
-		        onClose();
-		    } else {
-		        message.error(response?.data?.object);
-		    }
+			const [startDate, endDate] = values.dateRange.map((date: any) => date.format('YYYY-MM-DD'));
+			const selectedMealShifts = listMealCate
+				.filter((mealCate: MealCate) => selectedShifts[mealCate.mealCateID])
+				.map((mealCate: MealCate) => ({
+					mealCateID: mealCate.mealCateID,
+					menuGroupID: mealCate.menuGroupID,
+					estimatedQuantity: values[mealCate.mealCateID]?.quantity,
+					price: values[mealCate.mealCateID]?.price,
+				}));
+			const payload = {
+				contractID: data?.contractID,
+				contractCode: values.contractCode,
+				startDate,
+				endDate,
+				mealShift: selectedMealShifts,
+			};
+			const response = await axiosInstance.post('MealShift/UpdateMealShift', payload);
+			if (response?.data?.statusCode === 200) {
+				message.success('Cập nhật ca ăn thành công!');
+				onUpdate();
+				onClose();
+			} else {
+				message.error(response?.data?.object);
+			}
 		} catch (error) {
-		    console.error('Error:', error);
+			console.error('Error:', error);
 		}
 	};
 
@@ -74,40 +126,79 @@ const EditCustomerModal = ({ isVisible, onClose, idCustomerEdit, onUpdate }: any
 			title: 'Ca ăn',
 			dataIndex: 'mealCateName',
 			key: 'mealCateName',
+			render: (text: string, record: MealCate) => {
+				const mealShift = mealShifts.find((shift) => shift.mealCateID === record.mealCateID);
+				return (
+					<div>
+						<Checkbox
+							checked={selectedShifts[record.mealCateID] || false}
+							onChange={(e) => handleCheckboxChange(record.mealCateID, e.target.checked)}
+						>
+							{record.mealCateName}
+						</Checkbox>
+					</div>
+				);
+			},
+
+			// 	(
+			// 	<div>
+			// 		<Checkbox
+			// 			checked={selectedShifts[record.mealCateID] || false}
+			// 			onChange={(e) => handleCheckboxChange(record.mealCateID, e.target.checked)}
+			// 		>
+			// 			{record.mealCateName}
+			// 		</Checkbox>
+			// 	</div>
+			// ),
 		},
 		{
 			title: 'Số lượng',
 			dataIndex: 'quantity',
 			key: 'quantity',
-			render: (_: any, record: any) => (
-				<Form.Item
-					name={[record.mealCateID, 'quantity']}
-					initialValue={record.estimatedQuantity}
-					rules={[{ required: true, message: 'Nhập số lượng' }]}
-				>
-					<Input
-						type='number'
-						placeholder='Số lượng'
-					/>
-				</Form.Item>
-			),
+			render: (_: any, record: MealCate) => {
+				const mealShift = mealShifts.find((shift) => shift.mealCateName === record.mealCateName);
+				return (
+					<div>
+						{selectedShifts[record.mealCateID] && (
+							<Form.Item
+								name={[record.mealCateID, 'quantity']}
+								initialValue={mealShift?.estimatedQuantity || 0}
+								rules={[{ required: true, message: 'Nhập số lượng' }]}
+							>
+								<Input
+									type='number'
+									placeholder='Số lượng'
+								/>
+							</Form.Item>
+						)}
+					</div>
+				);
+			},
 		},
 		{
 			title: 'Giá',
 			dataIndex: 'price',
 			key: 'price',
-			render: (_: any, record: any) => (
-				<Form.Item
-					name={[record.mealCateID, 'price']}
-					initialValue={record.price}
-					rules={[{ required: true, message: 'Nhập giá' }]}
-				>
-					<Input
-						type='number'
-						placeholder='Giá'
-					/>
-				</Form.Item>
-			),
+			render: (_: any, record: MealCate) => {
+				// Find the corresponding meal shift for pre-filling
+				const mealShift = mealShifts.find((shift) => shift.mealCateName === record.mealCateName);
+				return (
+					<div>
+						{selectedShifts[record.mealCateID] && (
+							<Form.Item
+								name={[record.mealCateID, 'price']}
+								initialValue={mealShift?.price || 0}
+								rules={[{ required: true, message: 'Nhập giá' }]}
+							>
+								<Input
+									type='number'
+									placeholder='Giá'
+								/>
+							</Form.Item>
+						)}
+					</div>
+				);
+			},
 		},
 	];
 
@@ -143,7 +234,7 @@ const EditCustomerModal = ({ isVisible, onClose, idCustomerEdit, onUpdate }: any
 				</div>
 				<Table
 					columns={columns}
-					dataSource={mealShifts}
+					dataSource={listMealCate}
 					rowKey='mealCateID'
 					pagination={false}
 					loading={isLoading}

@@ -119,7 +119,7 @@ export default function MenuPage() {
 									height={80}
 									className='mx-auto mb-4 rounded-full'
 								/>
-								<p className='italic text-gray-600'>"{testimonial.feedback}"</p>
+								<p className='italic text-gray-600'>&quot;{testimonial.feedback}&quot;</p>
 								<h3 className='mt-4 text-lg font-bold'>{testimonial.name}</h3>
 							</div>
 						))}

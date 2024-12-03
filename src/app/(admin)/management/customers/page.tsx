@@ -1,6 +1,6 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { Table, Input, Button, Space, Pagination, Popconfirm, message, Select, Modal } from 'antd';
+import { Table, Input, Button, Space, Pagination, Popconfirm, message, Select, Modal, Tooltip } from 'antd';
 import { EditOutlined, DeleteOutlined, PlusOutlined } from '@ant-design/icons';
 import CustomerModal from './components/CustomerModal';
 import axiosInstance from '@/api/axiosInstance';
@@ -145,23 +145,26 @@ const Customers = () => {
 			title: 'Bếp trưởng',
 			dataIndex: 'headChefFullName',
 			key: 'headChefFullName',
-			render: (_: any, record: any) => (
-				<Select
-					value={record?.headChefFullName}
-					onChange={(value) => handleHeadChefChange(record, value)}
-					style={{ width: '90%' }} // Đảm bảo Select chiếm toàn bộ chiều rộng cột
-					placeholder='Vui lòng chọn bếp trưởng'
-				>
-					{headChefs.map((hed, idx) => (
-						<Option
-							key={idx}
-							value={hed.userID}
+			render: (_: any, record: any) => {
+				if (record.contractStatus === 3)
+					return (
+						<Select
+							value={record?.headChefFullName}
+							onChange={(value) => handleHeadChefChange(record, value)}
+							style={{ width: '90%' }} // Đảm bảo Select chiếm toàn bộ chiều rộng cột
+							placeholder='Vui lòng chọn bếp trưởng'
 						>
-							{hed.fullName}
-						</Option>
-					))}
-				</Select>
-			),
+							{headChefs.map((hed, idx) => (
+								<Option
+									key={idx}
+									value={hed.userID}
+								>
+									{hed.fullName}
+								</Option>
+							))}
+						</Select>
+					);
+			},
 		},
 		{
 			title: 'Trạng thái',
@@ -171,67 +174,64 @@ const Customers = () => {
 			render: (status: string) => {
 				const statusDescription = key.find((k) => k.codeValue === status)?.description || 'Không xác định';
 				return (
-					<span
-						style={{
-							display: 'inline-block',
-							padding: '4px 8px',
-							border: '1px solid #d9d9d9',
-							borderRadius: '4px',
-							backgroundColor: '#fafafa',
-						}}
-					>
-						{statusDescription}
-					</span>
+					<Tooltip title='Chỉnh sửa ca ăn'>
+						<span
+							style={{
+								display: 'inline-block',
+								padding: '4px 8px',
+								border: '1px solid #d9d9d9',
+								borderRadius: '4px',
+								backgroundColor: '#fafafa',
+							}}
+						>
+							{statusDescription}
+						</span>
+					</Tooltip>
 				);
 			},
 		},
 		{
 			title: 'Hành động',
+			dataIndex: 'contractStatus',
 			key: 'action',
-			render: (text: any, record: any) => {
+			render: (status: string, record: any) => {
 				return (
 					<Space size='middle'>
-						<Button
-							icon={<EditOutlined />}
-							onClick={() => {
-								setIdCustomerEdit(record.customerId);
-								setModalVisible(true);
-							}}
-						/>
-						<Button
-							icon={<PlusOutlined />}
-							onClick={() => {
-								setIEat(record.eatId);
-								setIdCustomerEdit(record.customerId);
-								setModal(true);
-							}}
-						/>
-						<Button
-							icon={<EditOutlined />}
-							onClick={() => {
-								setIEat(record.eatId);
-								setIdCustomerEdit(record.customerId);
-                                setIsEditModal(true)
-							}}
-						/>
-						{/* {
-                            record.isActive ? (
-                                <Button
-                                    type="primary"
-                                    danger
-                                    onClick={() => setOpenModalChangeStatus(record)}
-                                >
-                                    Kết thúc hợp đồng
-                                </Button>
-                            ) : (
-                                <Button
-                                    type="primary"
-                                    onClick={() => setOpenModalChangeStatus(record)}
-                                >
-                                    Tiếp tục hợp đồng
-                                </Button>
-                            )
-                        } */}
+						<Tooltip title='Chỉnh sửa thông tin khách hàng'>
+							<Button
+								icon={<EditOutlined />}
+								onClick={() => {
+									setIdCustomerEdit(record.customerId);
+									setModalVisible(true);
+								}}
+							/>
+						</Tooltip>
+
+						{record.contractStatus === 1 && (
+							<Tooltip title='Chỉnh sửa ca ăn'>
+								<Button
+									icon={<EditOutlined />}
+									onClick={() => {
+										setIEat(record.eatId);
+										setIdCustomerEdit(record.customerId);
+										setIsEditModal(true);
+									}}
+								/>
+							</Tooltip>
+						)}
+
+						{record.contractStatus === -1 && (
+							<Tooltip title='Thêm ca ăn mới'>
+								<Button
+									icon={<PlusOutlined />}
+									onClick={() => {
+										setIEat(record.eatId);
+										setIdCustomerEdit(record.customerId);
+										setModal(true);
+									}}
+								/>
+							</Tooltip>
+						)}
 					</Space>
 				);
 			},
@@ -343,8 +343,8 @@ const Customers = () => {
 				isVisible={isEditModal}
 				onClose={() => setIsEditModal(false)}
 				onUpdate={() => getListCustomer()}
-                idCustomerEdit={idCustomerEdit}
-			/>		
+				idCustomerEdit={idCustomerEdit}
+			/>
 		</div>
 	);
 };

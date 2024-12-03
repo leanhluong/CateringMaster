@@ -5,7 +5,6 @@ import { CloudFilled, EditOutlined, ExclamationCircleOutlined, PlusOutlined } fr
 import dayjs from 'dayjs';
 import isoWeek from 'dayjs/plugin/isoWeek';
 import type { DatePickerProps, MenuProps, TableProps } from 'antd';
-import FoodSelectorModal from '../components/FoodSelectorModal';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import axiosInstance from '@/api/axiosInstance';
 import RiceSelectorModal from '../components/RiceSelectorModal';
@@ -229,17 +228,16 @@ const FoodSelectorTable = () => {
 												key={food.foodId}
 												className='group mb-2 flex flex-col'
 											>
-												<div className='flex items-center space-x-2'>
-													<span className='font-semibold'>{food.name}</span>
-													{food.notes && (
-														<div className='relative flex items-center'>
-															<ExclamationCircleOutlined style={{ color: 'red' }} />
-															<span className='absolute ml-4 mt-2 hidden rounded-lg bg-gray-400 p-2 text-xs text-white shadow-lg group-hover:block'>
-																{food.notes}
-															</span>
-														</div>
-													)}
-												</div>
+												<Tooltip title= {food.notes} >
+											<div className='group flex items-center space-x-2'>
+												<span className='font-semibold'>{food.name}</span>
+												{food.notes && (
+													<div className='relative flex items-center'>
+														<ExclamationCircleOutlined style={{ color: 'red' }} />
+													</div>
+												)}
+											</div>
+										</Tooltip>
 												<hr className='mt-1 border-t border-gray-300' />
 											</div>
 										))}

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Modal, Typography, Skeleton, Image } from 'antd';
+import { Modal, Typography, Skeleton, Image, message } from 'antd';
 import axiosInstance from '@/api/axiosInstance';
 
 const { Title, Paragraph } = Typography;
@@ -23,7 +23,8 @@ const ViewBlogModal = ({ id, handleModalCancel }: any) => {
             });
             setDetail(response.data.object);
         } catch (error) {
-            console.error('Error fetching data:', error);
+            console.error('Error:', error);
+            message.error('Something went wrong. Please try again.');
         } finally {
             setLoading(false);
         }
