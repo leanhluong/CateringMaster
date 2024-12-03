@@ -181,103 +181,87 @@ const ListOrder = () => {
 	];
 
 	return (
-		<>
-			<div className='p-4'>
-				<h2 className='my-5 text-center text-3xl font-semibold text-primary'>Order List</h2>
-				<div className='mb-6 flex flex-wrap items-center gap-4 border-b-2 p-4'>
-					<div className='flex items-center gap-2'>
-						<label className='font-medium text-gray-600'>Từ ngày:</label>
-						<RangePicker
-							onChange={(dates) => {
-								if (dates) {
-									const [start, end] = dates;
-									setParams((prev) => ({
-										...prev,
-										StartDate: start ? dayjs(start).format('YYYY-MM-DD') : '',
-										EndDate: end ? dayjs(end).format('YYYY-MM-DD') : '',
-									}));
-								} else {
-									setParams((prev) => ({
-										...prev,
-										StartDate: '',
-										EndDate: '',
-									}));
-								}
-							}}
-							value={[params.StartDate ? dayjs(params.StartDate) : null, params.EndDate ? dayjs(params.EndDate) : null]}
-							format='DD/MM/YYYY'
-							className='w-80' 
-						/>
-					</div>
-					<div className='ml-auto flex items-center gap-2'>
-						<Input.Search
-							placeholder='Tìm kiếm đơn hàng'
-							enterButton
-							onChange={(value) =>
+		<div className='rounded-lg bg-white p-4 shadow-lg'>
+			<h2 className='my-5 text-center text-2xl font-semibold text-primary'>Danh sách đơn hàng</h2>
+			<div className='mb-6 flex flex-col gap-4 border-b-2 pb-4'>
+				<div className='flex items-center gap-4'>
+					<RangePicker
+						onChange={(dates) => {
+							if (dates) {
+								const [start, end] = dates;
 								setParams((prev) => ({
 									...prev,
-									TextSearch: value.target.value,
-								}))
-							}
-							className='w-72'
-						/>
-					</div>
-					<div className='flex items-center gap-2'>
-						<label className='font-medium text-gray-600'>Trạng thái:</label>
-						<Select
-							style={{ width: 150 }}
-							value={params.status}
-							onChange={(value) =>
+									StartDate: start ? dayjs(start).format('YYYY-MM-DD') : '',
+									EndDate: end ? dayjs(end).format('YYYY-MM-DD') : '',
+								}));
+							} else {
 								setParams((prev) => ({
 									...prev,
-									status: value,
-								}))
+									StartDate: '',
+									EndDate: '',
+								}));
 							}
-							options={[
-								{ value: '0', label: 'Tất cả' },
-								{ value: '1', label: 'Chờ xác nhận' },
-								{ value: '2', label: 'Đã xác nhận' },
-								{ value: '3', label: 'Đang giao' },
-								{ value: '4', label: 'Đã giao' },
-								{ value: '5', label: 'Đã nhận hàng' },
-							]}
-							className='w-40'
-						/>
-					</div>
+						}}
+						value={[params.StartDate ? dayjs(params.StartDate) : null, params.EndDate ? dayjs(params.EndDate) : null]}
+						format='DD/MM/YYYY'
+						className='w-80'
+					/>
 				</div>
-
-				<Table
-					columns={columns}
-					dataSource={data?.object?.Order?.map((item: any, index: number) => {
-						return {
-							...item,
-							index: index + 1 + (params.CurrentPage - 1) * params.PageSize,
-						};
-					})}
-					loading={loading}
-					rowKey={data?.object?.Order?.orderDate}
-					pagination={false}
-					size='small'
-				/>
-				<Pagination
-					current={params.CurrentPage}
-					pageSize={params.PageSize}
-					total={data?.object?.Total}
-					onChange={(page) =>
-						setParams((pre) => ({
-							...pre,
-							CurrentPage: page,
-						}))
-					}
-					style={{ marginTop: '16px' }}
-				/>
+				<div className='flex items-center gap-4'>
+					<Space>
+						{[
+							{ label: 'Tất cả', value: '0' },
+							{ label: 'Chờ xác nhận', value: '1' },
+							{ label: 'Đã xác nhận', value: '2' },
+							{ label: 'Đang giao', value: '3' },
+							{ label: 'Đã giao', value: '4' },
+							{ label: 'Đã nhận hàng', value: '5' },
+						].map((status) => (
+							<Button
+								key={status.value}
+								type={params.status === status.value ? 'primary' : 'default'}
+								onClick={() =>
+									setParams((prev) => ({
+										...prev,
+										status: status.value,
+									}))
+								}
+							>
+								{status.label}
+							</Button>
+						))}
+					</Space>
+				</div>
 			</div>
-			<OrderDetailModal
-				isModalVisible={isDetailModalOpen}
-				handleModalCancel={() => setIsDetailModalOpen(false)}
-				orderDetails={orderDetail}
+			<Table
+				columns={columns}
+				dataSource={data?.object?.Order?.map((item: any, index: number) => ({
+					...item,
+					index: index + 1 + (params.CurrentPage - 1) * params.PageSize,
+				}))}
+				loading={loading}
+				rowKey={(record) => record.orderID}
+				pagination={false}
+				bordered
+				size='middle'
+				className='rounded-lg shadow-sm'
 			/>
-		</>
+			<Pagination
+				current={params.CurrentPage}
+				pageSize={params.PageSize}
+				total={data?.object?.Total}
+				pageSizeOptions={['5', '10', '15', '20']}
+				showSizeChanger
+				onChange={(page, pageSize) =>
+					setParams((prev) => ({
+						...prev,
+						CurrentPage: page,
+						PageSize: pageSize,
+					}))
+				}
+				style={{ marginTop: '16px' }}
+			/>
+		</div>
 	);
 };
 export default ListOrder;

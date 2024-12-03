@@ -29,24 +29,15 @@ export interface GroupMenuResponse {
 }
 
 const convertDataDetail = (rawData: any) => {
-	// Kết quả đầu ra, tổ chức theo `shift-day`
 	const result: { [key: string]: FoodItem[] } = {};
 
-	// Duyệt qua từng thực đơn trong dữ liệu API trả về
 	rawData?.ListMenu?.forEach((menu: any) => {
-		// Chuyển đổi `menuDate` sang định dạng ngày/tháng
 		const menuDate = dayjs(menu.menuDate).format('DD/MM');
-		const shift = menu.menuGroupID; // Sử dụng `menuGroupID` làm ca ăn
-
-		// Tạo key duy nhất cho từng ô: `shift-day`
+		const shift = menu.menuGroupID; 
 		const key = `${shift}-${menuDate}`;
-
-		// Kiểm tra và khởi tạo mảng món ăn nếu chưa tồn tại
 		if (!result[key]) {
 			result[key] = [];
 		}
-
-		// Thêm các món ăn (`menuItems`) vào key tương ứng
 		menu.menuItems.forEach((food: any) => {
 			result[key].push({
 				foodId: food.dishId,
@@ -67,24 +58,19 @@ const FoodSelectorTable = () => {
 	const [data, setData] = useState<any>();
 	const [groupMenu, setGroupMenu] = useState<GroupMenu[]>();
 	const [startDate, setstartDate] = useState(dayjs().startOf('isoWeek'));
-
 	const days = Array.from({ length: 6 }, (_, i) => startDate.add(i, 'day').format('DD/MM'));
+
 	const customWeekStartEndFormat: DatePickerProps['format'] = (value) =>
 		`${dayjs(value).startOf('isoWeek').format('DD-MM-YYYY')} ~ ${dayjs(value).endOf('isoWeek').format('DD-MM-YYYY')}`;
-	const [form] = Form.useForm();
 	const [selectedFoodId, setSelectedFoodId] = useState<any | null>(null);
 	const [isModalVisible, setIsModalVisible] = useState(false);
-	const [menuItemID, setMenuItemID] = useState('');
 	const [note, setNote] = useState('');
-	const [statusConfirm, setStatusConfirm] = useState(false);
-
 
 	const getMenuDetail = async () => {
 		try {
 			const startDate1 = startDate.format('YYYY-MM-DD');
 			const response = await axiosInstance.get('/Menu/GetMenuWeekDetailForCustomer', {
 				params: {
-					//CustomerID: customerId,
 					StartDate: startDate1,
 				},
 			});
@@ -165,15 +151,8 @@ const FoodSelectorTable = () => {
 	const handleFoodClick = (food: FoodItem) => {
 		setSelectedFoodId(food);
 		setIsModalVisible(true);
-		setMenuItemID(food.menuItemID);
 	};
-	// const handleClick = (foodId: number) => {
-	// 	if (selectedFoodId === foodId) {
-	// 		setSelectedFoodId(null);
-	// 	} else {
-	// 		setSelectedFoodId(foodId);
-	// 	}
-	// };
+
 	const handleSubmit = () => {};
 
 	const dayNames = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
@@ -204,9 +183,9 @@ const FoodSelectorTable = () => {
 											<span className='font-semibold'>{food.name}</span>
 											{food.notes && (
 												<div className='relative flex items-center'>
-													<ExclamationCircleOutlined style={{color: "red"}} />
+													<ExclamationCircleOutlined style={{ color: 'red' }} />
 
-													<span className='ml-4 absolute mt-2 hidden rounded-lg bg-gray-400 p-2 text-xs text-white shadow-lg group-hover:block'>
+													<span className='absolute ml-4 mt-2 hidden rounded-lg bg-gray-400 p-2 text-xs text-white shadow-lg group-hover:block'>
 														{food.notes}
 													</span>
 												</div>
