@@ -74,8 +74,8 @@ const listMenu = [
 			{
 				key: '8',
 				icon: <UserOutlined />,
-				url: '#',
-				label: <Link href='#'>Thông tin cá nhân</Link>,
+				url: '/manage_customer/profile',
+				label: <Link href='/manage_customer/profile'>Thông tin cá nhân</Link>,
 			},
 			{
 				key: '9',
