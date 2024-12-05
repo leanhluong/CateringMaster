@@ -1,4 +1,4 @@
-import { Button, Menu } from 'antd';
+import { Button, Menu, message } from 'antd';
 import {
 	MenuOutlined,
 	ShoppingCartOutlined,
@@ -14,6 +14,10 @@ import {
 } from '@ant-design/icons';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import fetcher from '@/api/fetcher';
+import router from 'next/router';
+import { ENDPOINTS } from '@/api/constants';
+import { parseResponseBody } from '@/api/util';
 
 const listMenu = [
 	{
@@ -34,7 +38,7 @@ const listMenu = [
 				key: '2',
 				icon: <ShoppingCartOutlined />,
 				url: '/manage_customer/order',
-				label: <Link href='/manage_customer/order'>Đặt hàng</Link>,
+				label: <Link href='/manage_customer/order'>Đặt hàng Thêm</Link>,
 			},
 			{
 				key: '3',
@@ -95,6 +99,22 @@ const listMenu = [
 
 const Sidebar = ({ collapsed }: any) => {
 	const pathName = usePathname();
+	const handleLogout = async () => {
+		try {
+			const response = await fetcher(ENDPOINTS.LOGOUT, { method: 'GET' }).then((resp) => parseResponseBody<any>(resp));
+			if (response?.isOk) {
+				await fetch('/api/logout', {
+					method: 'GET',
+				});
+				message.success('Đăng xuất thành công ... ');
+				router.push('/login');
+			} else {
+				message.error(response?.data?.object);
+			}
+		} catch (error) {
+			message.error('An error occurred while logging out');
+		}
+	};
 
 	return (
 		<aside className='fixed flex h-screen w-64 flex-col text-white shadow-lg'>
