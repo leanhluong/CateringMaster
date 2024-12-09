@@ -42,22 +42,27 @@ const OrderDetailsModal = ({ isVisible, onClose, orderDetailss }: OrderDetailsMo
 
 	const columns = [
 		{
-			title: 'Món ăn',
+			title: 'xuất ăn',
 			dataIndex: 'dish',
 			key: 'dish',
 		},
 		{
-			title: 'Giá',
+			title: 'Menu',
 			dataIndex: 'price',
 			key: 'price',
 		},
 		{
-			title: 'Số lượng',
+			title: 'Số lượng dự tính',
 			dataIndex: 'quantity',
 			key: 'quantity',
 		},
 		{
-			title: 'Tổng cộng',
+			title: 'Số lượng thực tế',
+			dataIndex: 'subtotal',
+			key: 'subtotal',
+		},
+		{
+			title: 'Tổng tiền',
 			dataIndex: 'subtotal',
 			key: 'subtotal',
 		},
@@ -96,11 +101,11 @@ const OrderDetailsModal = ({ isVisible, onClose, orderDetailss }: OrderDetailsMo
 					<h3 className='mb-3 text-pretty pl-4 pt-4 text-base font-semibold'>Chi tiết đơn hàng :</h3>
 					<hr className='mb-2 border-t border-gray-300' />
 					<p className='my-4'>
-						<span className='m-4 font-semibold'>Số lượng dự tính :</span>
+						<span className='m-4 font-semibold'>Order ID :</span>
 						<hr className='mx-4 my-4 border-t border-gray-300' />
 					</p>
 					<p className='my-4'>
-						<span className='m-4 font-semibold'>Số lượng thực tế :</span>
+						<span className='m-4 font-semibold'>Order Date :</span>
 						<hr className='mx-4 my-4 border-t border-gray-300' />
 					</p>
 					<p className='my-4'>

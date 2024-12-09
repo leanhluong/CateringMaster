@@ -58,7 +58,7 @@ const EatModal = ({ open, handleModalCancel, idCustomerEdit, onFinish }: any) =>
 				mealShift: selectedMealShifts,
 				notes: '',
 			};
-			const response = await axiosInstance.post('MealShift/AddMealCateForCus', requestData);
+			const response = await axiosInstance.post('MealShift/AddMealShiftForCus', requestData);
 			if (response?.data?.statusCode === 200) {
 				message.success('Tạo ca ăn thành công!');
 				onFinish();
