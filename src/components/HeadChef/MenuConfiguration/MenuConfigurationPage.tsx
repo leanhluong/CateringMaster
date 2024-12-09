@@ -1,41 +1,48 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { Table, Button, Tag, Modal, Form, Input, Select, InputNumber } from 'antd';
-import { DeleteOutlined, PlusOutlined } from '@ant-design/icons';
+import { Table, Button, Tag, Form, Modal, Input, InputNumber, Select, Popconfirm } from 'antd';
+import { PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import fetcher from '@/api/fetcher';
+import AddMenuCateModal from './AddMenuCateModal';
+import SubMenuCategoryModal from './SubMenuCategoryModal';
+import CreateSubMenuCategoryModal from './CreateSubMenuCategoryModal';
+
+export interface MenuConfig {
+	menuCateID: number;
+	menuCateName: string;
+	minValue: number;
+	maxValue: number;
+	parentID: number;
+	isDelete: boolean;
+	menuDishCates: MenuDishCate[];
+}
+
+export interface MenuDishCate {
+	id: number;
+	menuCateID: number;
+	dishCategoryID: number;
+	dishCategoryName: string;
+	quantity: number;
+	ratio: number;
+}
 
 const MenuConfigurationPage = () => {
 	const [loading, setLoading] = useState(false);
-	const [isModalVisible, setIsModalVisible] = useState(false);
-	const [isEditing, setIsEditing] = useState(false); // Track if it's editing or creating
-	const [data, setData] = useState<any>();
+	const [listMenuCate, setListMenuCate] = useState<any[]>([]);
+	const [data, setData] = useState<MenuConfig[]>([]);
+	const [dataDetails, setDataDetails] = useState<MenuDishCate[]>([]);
+	const [menuCateID, setMenuCateID] = useState<number>(1);
+	const [isAddModalVisible, setIsAddModalVisible] = useState(false);
+	const [isSubModalVisible, setIsSubModalVisible] = useState(false);
+	const [isAddSubModalVisible, setIsAddSubModalVisible] = useState(false);
+	const [isEditing, setIsEditing] = useState(false);
 
-	const [form] = Form.useForm();
-
-	const formatDataForTable = (data: any) => {
-		return data.object.flatMap((menuCate: any, index: number) =>
-			menuCate.subMenuCates.map((subMenuCate: any, subIndex: number) => ({
-				key: `${index}-${subIndex}`,
-				index: subIndex + 1,
-				name: subMenuCate.menuCateName,
-				foodType: subMenuCate.menuDishCates.map((dish: any) => dish.dishCategoryName),
-				fromPrice: subMenuCate.minValue,
-				toPrice: subMenuCate.maxValue,
-			}))
-		);
-	};
-	
-
-	const getDataMenuConfig = async () => {
+	const GetListMenuCate = async () => {
 		setLoading(true);
 		try {
-			const response = await fetcher(
-				'/api/Menu/GetListMenuCateForSetting',
-				{ method: 'GET' },
-				false,
-			);
+			const response = await fetcher('/api/Menu/GetListMenuCate', { method: 'GET' }, false);
 			const result = await response.json();
-			setData(result);
+			setListMenuCate(result?.object || []);
 		} catch (error) {
 			console.error('Error', error);
 		} finally {
@@ -43,203 +50,224 @@ const MenuConfigurationPage = () => {
 		}
 	};
 
+	const getDataMenuConfig = async () => {
+		setLoading(true);
+		try {
+			const response = await fetcher(
+				`/api/Menu/GetListMenuCateForSetting?MenuCateID=${menuCateID}`,
+				{ method: 'GET' },
+				false,
+			);
+			const result = await response.json();
+			setData(result?.object || []);
+		} catch (error) {
+			console.error('Error', error);
+		} finally {
+			setLoading(false);
+		}
+	};
+
+	const handleAddMenuCate = async (values: any) => {
+		await fetcher('/api/Menu/AddMenuCategory', {
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/json',
+			},
+			body: JSON.stringify(values),
+		});
+		setIsAddModalVisible(false);
+		GetListMenuCate();
+	};
+
+	const handleDelete = async (menuCateID: number) => {
+		try {
+			await fetcher(`/api/Menu/DeleteSubMenuCategory?MenuCateID=${menuCateID}`, {
+				method: 'DELETE',
+			});
+			GetListMenuCate();
+			getDataMenuConfig();
+		} catch (error) {
+			console.error('Xoá thất bại:', error);
+		}
+	};
+
+	const handleSubMenuCategory = (values: any) => {
+		console.log('Sub menu category:', values);
+		setIsSubModalVisible(false);
+	};
+
+	const handleCreateSubMenuCategory = (values: any) => {
+		console.log('Create Sub menu category:', values);
+		setIsAddSubModalVisible(false);
+	};
+
 	useEffect(() => {
-		getDataMenuConfig();
+		GetListMenuCate();
 	}, []);
 
-	
-	const handleCreate = () => {
-		form.resetFields();
-		setIsEditing(false);
-		setIsModalVisible(true);
-	};
-
-	const handleEdit = (record: any) => {
-		form.setFieldsValue({
-			...record,
-			foodType: record.foodType.join(', '),
-		});
-		setIsEditing(true);
-		setIsModalVisible(true);
-	};
-
-	const handleOk = () => {
-		form.validateFields().then((values) => {
-			if (isEditing) {
-				console.log('Edited:', values);
-			} else {
-				console.log('Created:', values);
-			}
-			setIsModalVisible(false);
-		});
-	};
-
-	const handleCancel = () => {
-		setIsModalVisible(false);
-	};
+	useEffect(() => {
+		if (menuCateID) {
+			getDataMenuConfig();
+		}
+	}, [menuCateID]);
 
 	const columns = [
-		{ title: 'STT', dataIndex: 'index', key: 'index' },
+		{
+			title: 'STT',
+			dataIndex: 'index',
+			key: 'index',
+			render: (_: any, __: any, index: number) => <span className='font-medium'>{index + 1}</span>,
+		},
 		{
 			title: 'Tên',
-			dataIndex: 'name',
-			key: 'name',
+			dataIndex: 'menuCateName',
+			key: 'menuCateName',
 		},
 		{
 			title: 'Loại món ăn',
-			dataIndex: 'foodType',
-			key: 'foodType',
+			dataIndex: 'menuDishCates',
+			key: 'menuDishCates',
+			render: (menuDishCates: MenuDishCate[]) => {
+				if (!menuDishCates || menuDishCates.length === 0) {
+					return <span className='text-gray-500'>Không có loại món ăn</span>;
+				}
+
+				return (
+					<div className='space-y-2'>
+						{menuDishCates.map((dish) => (
+							<div
+								key={dish.id}
+								className='flex items-center gap-4 rounded-md bg-gray-50 p-2 shadow-sm'
+							>
+								<Tag
+									color='green'
+									className='min-w-[150px] font-medium'
+								>
+									{dish.dishCategoryName}
+								</Tag>
+								<span className='text-sm text-gray-600'>
+									Số lượng: <span className='font-medium'>{dish.quantity}</span>
+								</span>
+								<span className='text-sm text-gray-600'>
+									Tỉ lệ: <span className='font-medium'>{dish.ratio ? `${Math.round(dish.ratio * 100)}%` : '0%'}</span>
+								</span>
+							</div>
+						))}
+					</div>
+				);
+			},
 		},
+
 		{
 			title: 'Giá từ',
-			dataIndex: 'fromPrice',
-			key: 'fromPrice',
+			dataIndex: 'minValue',
+			key: 'minValue',
+			render: (minValue: number) => <span className='font-medium text-green-600'>{minValue}</span>,
 		},
 		{
 			title: 'Đến giá',
-			dataIndex: 'toPrice',
-			key: 'toPrice',
+			dataIndex: 'maxValue',
+			key: 'maxValue',
+			render: (maxValue: number) => <span className='font-medium text-red-600'>{maxValue}</span>,
 		},
 		{
 			title: 'Hành động',
 			key: 'action',
 			render: (_: any, record: any) => (
-				<Button
-					onClick={() => handleEdit(record)}
-					type='link'
-				>
-					Sửa
-				</Button>
+				<div className='mr-2 flex'>
+					<Button
+						type='link'
+						icon={<EditOutlined />}
+						onClick={() => {
+							setIsSubModalVisible(true);
+							setIsEditing(true);
+							setDataDetails(record);
+						}}
+					>
+						Sửa
+					</Button>
+					<Popconfirm
+						title='Sure to delete?'
+						onConfirm={() => handleDelete(record?.menuCateID)}
+					>
+						<Button
+							type='link'
+							icon={<DeleteOutlined />}
+						>
+							Xoá
+						</Button>
+					</Popconfirm>
+				</div>
 			),
 		},
 	];
+
 	return (
 		<div className='min-h-screen bg-gray-100 p-6'>
-			<div className='rounded bg-white p-4 shadow'>
-				<h1 className='mb-4 text-xl font-semibold'>Cấu hình thực đơn</h1>
-				<div className='tabs mb-4'>
-					<Button className='mr-2'>Cơm suất</Button>
-					<Button className='mr-2'>Món nước</Button>
-					<Button icon={<PlusOutlined />}>Thêm loại món ăn</Button>
+			<div className='rounded-lg bg-white p-6 shadow-md'>
+				<h1 className='mb-6 text-2xl font-bold text-gray-700'>Cấu hình thực đơn</h1>
+				<div className='mb-6 flex flex-wrap gap-3'>
+					{listMenuCate.map((obj: any) => (
+						<div
+							key={obj.menuCateID}
+							onClick={() => setMenuCateID(obj.menuCateID)}
+							className={`cursor-pointer rounded-md px-5 py-2 font-medium shadow-sm transition-all duration-200 ${
+								menuCateID === obj.menuCateID
+									? 'border border-green-400 bg-green-500 text-white shadow-md'
+									: 'bg-gray-200 text-gray-700 hover:bg-green-500 hover:text-white'
+							}`}
+						>
+							{obj.menuCateName}
+						</div>
+					))}
+
+					<div
+						onClick={() => setIsAddModalVisible(true)}
+						className='cursor-pointer rounded-md bg-green-400 px-5 py-2 font-medium text-white shadow-sm transition-all duration-200 hover:bg-green-500'
+					>
+						<PlusOutlined className='mr-2' />
+						Thêm loại xuất ăn
+					</div>
 				</div>
+
 				<Table
 					columns={columns}
+					dataSource={data}
+					loading={loading}
 					pagination={false}
+					rowKey={(record) => record.menuCateID}
 					bordered
 				/>
 				<div className='mt-4 flex justify-center'>
 					<Button
-						onClick={handleCreate}
 						type='dashed'
 						icon={<PlusOutlined />}
+						onClick={() => {
+							setIsAddSubModalVisible(true);
+						}}
 					>
 						Thêm loại món ăn
 					</Button>
 				</div>
 			</div>
 
-			{/* Modal for creating or editing */}
-			<Modal
-				title={isEditing ? 'Sửa loại món ăn' : 'Tạo loại món ăn'}
-				open={isModalVisible}
-				onOk={handleOk}
-				onCancel={handleCancel}
-				okText={isEditing ? 'Cập nhật' : 'Tạo mới'}
-			>
-				<Form
-					form={form}
-					layout='vertical'
-				>
-					<Form.Item
-						label='Tên'
-						name='name'
-						rules={[{ required: true, message: 'Vui lòng nhập tên loại món ăn' }]}
-					>
-						<Input />
-					</Form.Item>
-					<Form.Item
-						label='Khoảng giá'
-						name='priceRange'
-						rules={[{ required: true, message: 'Vui lòng nhập khoảng giá' }]}
-					>
-						<Input.Group compact>
-							<Form.Item
-								name='fromPrice'
-								noStyle
-							>
-								<InputNumber
-									style={{ width: '48%' }}
-									placeholder='Từ giá'
-								/>
-							</Form.Item>
-							<span className='mx-2'>~</span>
-							<Form.Item
-								name='toPrice'
-								noStyle
-							>
-								<InputNumber
-									style={{ width: '48%' }}
-									placeholder='Đến giá'
-								/>
-							</Form.Item>
-						</Input.Group>
-					</Form.Item>
-					<Form.Item label='Cấu hình loại món ăn'>
-						<Table
-							dataSource={[
-								{ key: '1', foodType: 'Món mặn chính', ratio: 50, style: 'Mặc định' },
-								{ key: '2', foodType: 'Món mặn phụ', ratio: 30, style: 'Mặc định' },
-								{ key: '3', foodType: 'Món tráng miệng', ratio: null, style: 'Tùy chọn' },
-								{ key: '3', foodType: 'Món tráng miệng', ratio: null, style: 'Tùy chọn' },
-								{ key: '3', foodType: 'Món tráng miệng', ratio: null, style: 'Tùy chọn' },
-							]}
-							columns={[
-								{
-									title: 'Loại món ăn',
-									dataIndex: 'foodType',
-									key: 'foodType',
-									render: (value) => (
-										<Select
-											defaultValue={value}
-											style={{ width: '100%' }}
-										>
-											<Select.Option value='Món mặn chính'>Món mặn chính</Select.Option>
-											<Select.Option value='Món mặn phụ'>Món mặn phụ</Select.Option>
-											<Select.Option value='Món tráng miệng'>Món tráng miệng</Select.Option>
-										</Select>
-									),
-								},
-								{
-									title: 'Tỉ lệ (%)',
-									dataIndex: 'ratio',
-									key: 'ratio',
-									render: (value, record) => (
-										<InputNumber
-											defaultValue={value}
-											style={{ width: '100%' }}
-										/>
-									),
-								},
-								{
-									title: 'Số lượng',
-									dataIndex: 'quantity',
-									key: 'quantity',
-									render: (value, index) => (
-										<InputNumber
-											defaultValue={value}
-											style={{ width: '100%' }}
-										/>
-									),
-								},						
-							]}
-							pagination={false}
-							bordered
-							
-						/>
-					</Form.Item>
-					
-				</Form>
-			</Modal>
+			<AddMenuCateModal
+				visible={isAddModalVisible}
+				onOk={handleAddMenuCate}
+				onCancel={() => setIsAddModalVisible(false)}
+			/>
+			<CreateSubMenuCategoryModal
+				visible={isAddSubModalVisible}
+				onOk={handleCreateSubMenuCategory}
+				onCancel={() => setIsAddSubModalVisible(false)}
+			/>
+			<SubMenuCategoryModal
+				visible={isSubModalVisible}
+				onOk={handleSubMenuCategory}
+				onCancel={() => setIsSubModalVisible(false)}
+				isEditing={isEditing}
+				data={dataDetails}
+			/>
 		</div>
 	);
 };
