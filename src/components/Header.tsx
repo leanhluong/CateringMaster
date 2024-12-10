@@ -1,7 +1,16 @@
 'use client';
 import Image from 'next/image';
-import { Avatar, Button, Dropdown, Menu, Modal, Input, Form, Upload, message, MenuProps } from 'antd';
-import { BellOutlined, MenuFoldOutlined, MenuUnfoldOutlined, UploadOutlined } from '@ant-design/icons';
+import { Avatar, Dropdown, Form, message, MenuProps, Badge } from 'antd';
+import {
+	BellOutlined,
+	CheckCircleOutlined,
+	LockOutlined,
+	LogoutOutlined,
+	MenuFoldOutlined,
+	MenuUnfoldOutlined,
+	SettingOutlined,
+	UserOutlined,
+} from '@ant-design/icons';
 import React, { useState, useEffect } from 'react';
 import axiosInstance from '@/api/axiosInstance';
 import { ENDPOINTS } from '@/api/constants';
@@ -53,21 +62,20 @@ const Header = ({ toggleCollapsed, collapsed }: any) => {
 	};
 
 	const items: MenuProps['items'] = [
-		{ key: '1', label: 'My Account', disabled: true },
+		{ key: '1', label: 'My Account', icon: <SettingOutlined />, disabled: true },
 		{ type: 'divider' },
-		{ key: '2', label: 'Thông tin cá nhân' },
-		{ key: '3', label: 'Đổi mật khẩu' },
-		...(getRole === '2'
-			? [{ key: '4', label: 'Xác nhận ca ăn' }]
-			: []),
-		{ key: '5', label: 'Đăng xuất' },
+		{ key: '2', label: 'Thông tin cá nhân', icon: <UserOutlined /> },
+		{ key: '3', label: 'Đổi mật khẩu', icon: <LockOutlined /> },
+		...(getRole === '2' ? [{ key: '4', label: 'Xác nhận ca ăn', icon: <CheckCircleOutlined /> }] : []),
+		{ type: 'divider' },
+		{ key: '5', label: 'Đăng xuất', icon: <LogoutOutlined /> },
 	];
 
 	const viewProfile = async () => {
 		try {
 			const response = await axiosInstance.get('/User/ViewProfile', {});
 			form.setFieldsValue(response.data.object);
-			setAvatar(response.data.object.avatar || '/images/user.jpg'); 
+			setAvatar(response.data.object.avatar || '/images/user.jpg');
 			setData(response.data.object);
 		} catch (error) {
 			console.error('Error fetching data:', error);
@@ -76,22 +84,22 @@ const Header = ({ toggleCollapsed, collapsed }: any) => {
 
 	useEffect(() => {
 		viewProfile();
-	  }, []);
+	}, []);
 
 	return (
-		<header className='sticky top-0 z-50 flex items-center justify-between bg-white px-8 py-4 shadow-md'>
+		<header className='sticky top-0 z-50 flex items-center justify-between bg-white px-8 shadow-md'>
 			<div className='flex items-center gap-6'>
 				<div className='flex items-center gap-4'>
-					<span className='h-12 w-12 rounded-full'>
+					<span className='h-20 w-20 rounded-full'>
 						<Image
 							src='/images/logo.png'
 							alt='Logo'
-							width={40}
-							height={40}
+							width={80}
+							height={80}
 							className='mr-2'
 						/>
 					</span>
-					{!collapsed && <h1 className='text-xl font-semibold'>An Anh Catering</h1>}
+					{!collapsed && <h1 className='text-2xl font-semibold text-gray-800'>An Anh Catering</h1>}
 				</div>
 				<div
 					onClick={toggleCollapsed}
@@ -102,27 +110,35 @@ const Header = ({ toggleCollapsed, collapsed }: any) => {
 			</div>
 
 			<div className='flex items-center space-x-6'>
-				<div className='relative'>
-					<BellOutlined className='cursor-pointer text-2xl' />
-					<div className='absolute -right-2 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-xs font-bold text-white'>
-						5
-					</div>
+				<div className='relative flex h-10 w-10 items-center justify-center rounded-full bg-gray-200'>
+					<Badge
+						count={2}
+						offset={[-5, 5]}
+					>
+						<BellOutlined className='cursor-pointer text-2xl' />
+					</Badge>
 				</div>
+
 				<Dropdown
 					menu={{ items: items, onClick: handleMenuClick }}
 					trigger={['click']}
 				>
 					<div className='flex items-center gap-4'>
-						<div className='hidden text-right lg:block'>
-							<p className='block text-sm font-medium text-black dark:text-white'>Xin chào !</p>
-							<p className='block text-xs'>{data?.fullName}</p>
-						</div>
 						<div>
 							<Avatar
-								size='large'
-								src={data?.avatar ||  avatar}
+								size={50}
+								src={data?.avatar || avatar}
 								className='cursor-pointer'
 							/>
+						</div>
+						<div className='hidden text-right lg:block'>
+							<p className='block text-xl font-medium'>{data?.fullName}</p>
+							{/* {getRole === '1' && (
+								<p className='block text-sm font-medium text-gray-600 dark:text-white'>Quản trị viên</p>
+							)}
+							{getRole === '2' && <p className='block text-sm font-medium text-gray-600 dark:text-white'>Người dùng</p>}
+							{getRole === '3' && <p className='block text-sm font-medium text-gray-600 dark:text-white'>Đầu bếp</p>}
+							{getRole === '4' && <p className='block text-sm font-medium text-gray-600 dark:text-white'>Lái xe</p>} */}
 						</div>
 					</div>
 				</Dropdown>

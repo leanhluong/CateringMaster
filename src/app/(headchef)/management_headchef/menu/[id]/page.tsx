@@ -1,16 +1,14 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import { Table, Button, Form, DatePicker, message, Dropdown, Tooltip } from 'antd';
-import { CloudFilled, EditOutlined, ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons';
+import { EditOutlined, ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import isoWeek from 'dayjs/plugin/isoWeek';
-import type { DatePickerProps, MenuProps, TableProps } from 'antd';
-import { useParams, useRouter, useSearchParams } from 'next/navigation';
+import type { DatePickerProps, MenuProps } from 'antd';
+import { useParams, useRouter } from 'next/navigation';
 import axiosInstance from '@/api/axiosInstance';
 import RiceSelectorModal from '../components/RiceSelectorModal';
 import NoodleSoupsModal from '../components/NoodleSoupsModal';
-import clsx from 'clsx';
-import CheckableTag from 'antd/es/tag/CheckableTag';
 import EditMenuModal from '../components/EditMenuModal';
 import fetcher from '@/api/fetcher';
 dayjs.extend(isoWeek);
@@ -256,8 +254,6 @@ const FoodSelectorTable = () => {
 										)}
 									</div>
 								</div>
-
-								{/* {menuID && <li>Menu ID: {menuID}</li>} */}
 							</ul>
 						) : (
 							<Dropdown
