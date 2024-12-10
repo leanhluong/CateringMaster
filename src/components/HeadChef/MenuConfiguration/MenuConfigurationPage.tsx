@@ -1,6 +1,6 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { Table, Button, Tag, Form, Modal, Input, InputNumber, Select, Popconfirm } from 'antd';
+import { Table, Button, Tag, Form, Modal, Input, InputNumber, Select, Popconfirm, message } from 'antd';
 import { PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import fetcher from '@/api/fetcher';
 import AddMenuCateModal from './AddMenuCateModal';
@@ -8,22 +8,22 @@ import SubMenuCategoryModal from './SubMenuCategoryModal';
 import CreateSubMenuCategoryModal from './CreateSubMenuCategoryModal';
 
 export interface MenuConfig {
-	menuCateID: number;
-	menuCateName: string;
+	subMenuCateID: number;
+	subMenuCateName: string;
 	minValue: number;
 	maxValue: number;
-	parentID: number;
+	menuCateID: number;
 	isDelete: boolean;
 	menuDishCates: MenuDishCate[];
 }
 
 export interface MenuDishCate {
 	id: number;
-	menuCateID: number;
+	subMenuCateID: number;
 	dishCategoryID: number;
-	dishCategoryName: string;
 	quantity: number;
 	ratio: number;
+	dishCategoryName: string;
 }
 
 const MenuConfigurationPage = () => {
@@ -79,9 +79,21 @@ const MenuConfigurationPage = () => {
 		GetListMenuCate();
 	};
 
-	const handleDelete = async (menuCateID: number) => {
+	const handleDeleteSubMenuCategory = async (subMenuCateID: number) => {
 		try {
-			await fetcher(`/api/Menu/DeleteSubMenuCategory?MenuCateID=${menuCateID}`, {
+			await fetcher(`/api/Menu/DeleteSubMenuCategory?subMenuCateID=${subMenuCateID}`, {
+				method: 'DELETE',
+			});
+			GetListMenuCate();
+			getDataMenuConfig();
+		} catch (error) {
+			console.error('Xoá thất bại:', error);
+		}
+	};
+
+	const handleDeleteMenuCategory = async (MenuCateID: number) => {
+		try {
+			await fetcher(`/api/Menu/api/Menu/DeleteMenuCategory?MenuCateID=${MenuCateID}`, {
 				method: 'DELETE',
 			});
 			GetListMenuCate();
@@ -96,9 +108,22 @@ const MenuConfigurationPage = () => {
 		setIsSubModalVisible(false);
 	};
 
-	const handleCreateSubMenuCategory = (values: any) => {
+	const handleCreateSubMenuCategory = async (values: any) => {
 		console.log('Create Sub menu category:', values);
-		setIsAddSubModalVisible(false);
+		const response = await fetcher('/api/Menu/AddSubMenuCategory', {
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/json',
+			},
+			body: JSON.stringify(values),
+		});
+		if (response.status === 200) {
+			getDataMenuConfig();
+			setIsAddSubModalVisible(false);
+			message.success('Cập nhật loại menu thành công');
+		} else {
+			message.error('Error: ' + response.status);
+		}
 	};
 
 	useEffect(() => {
@@ -120,8 +145,8 @@ const MenuConfigurationPage = () => {
 		},
 		{
 			title: 'Tên',
-			dataIndex: 'menuCateName',
-			key: 'menuCateName',
+			dataIndex: 'subMenuCateName',
+			key: 'subMenuCateName',
 		},
 		{
 			title: 'Loại món ăn',
@@ -149,7 +174,7 @@ const MenuConfigurationPage = () => {
 									Số lượng: <span className='font-medium'>{dish.quantity}</span>
 								</span>
 								<span className='text-sm text-gray-600'>
-									Tỉ lệ: <span className='font-medium'>{dish.ratio ? `${Math.round(dish.ratio * 100)}%` : '0%'}</span>
+									Tỉ lệ: <span className='font-medium'>{dish.ratio }%</span>
 								</span>
 							</div>
 						))}
@@ -188,7 +213,7 @@ const MenuConfigurationPage = () => {
 					</Button>
 					<Popconfirm
 						title='Sure to delete?'
-						onConfirm={() => handleDelete(record?.menuCateID)}
+						onConfirm={() => handleDeleteSubMenuCategory(record?.subMenuCateID)}
 					>
 						<Button
 							type='link'
@@ -235,7 +260,7 @@ const MenuConfigurationPage = () => {
 					dataSource={data}
 					loading={loading}
 					pagination={false}
-					rowKey={(record) => record.menuCateID}
+					rowKey={(record) => record.subMenuCateID}
 					bordered
 				/>
 				<div className='mt-4 flex justify-center'>
@@ -260,6 +285,7 @@ const MenuConfigurationPage = () => {
 				visible={isAddSubModalVisible}
 				onOk={handleCreateSubMenuCategory}
 				onCancel={() => setIsAddSubModalVisible(false)}
+				menuCateID={menuCateID}
 			/>
 			<SubMenuCategoryModal
 				visible={isSubModalVisible}

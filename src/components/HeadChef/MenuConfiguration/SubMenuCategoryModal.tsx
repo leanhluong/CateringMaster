@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
-import { Modal, Form, Input, InputNumber, Table, Select, Button } from 'antd';
+import { Modal, Form, Input, InputNumber, Table, Select, Button, message } from 'antd';
+import fetcher from '@/api/fetcher';
 
 interface SubMenuCategoryModalProps {
 	visible: boolean;
@@ -15,20 +16,17 @@ const SubMenuCategoryModal: React.FC<SubMenuCategoryModalProps> = ({ visible, on
 	useEffect(() => {
 		if (data) {
 			form.setFieldsValue({
-				menuCateName: data.menuCateName,
+				subMenuCateName: data.subMenuCateName,
 				minValue: data.minValue,
 				maxValue: data.maxValue,
 				menuDishCates: data.menuDishCates,
 			});
-		} else {
-			form.resetFields();
 		}
 	}, [data, form]);
 
-	const handleOk = () => {
+	const handleOk = async (value: any) => {
 		form.validateFields().then((values) => {
-			onOk(values);
-			form.resetFields();
+			onOk(values);			
 		});
 	};
 
@@ -101,7 +99,7 @@ const SubMenuCategoryModal: React.FC<SubMenuCategoryModalProps> = ({ visible, on
 			>
 				<Form.Item
 					label='Tên loại món ăn'
-					name='menuCateName'
+					name='subMenuCateName'
 					rules={[{ required: true, message: 'Vui lòng nhập tên loại món ăn' }]}
 				>
 					<Input />

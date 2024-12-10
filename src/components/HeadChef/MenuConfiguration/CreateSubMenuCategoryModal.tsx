@@ -1,6 +1,7 @@
 import { Modal, Input, Button, Form, Select, Row, Col } from 'antd';
 import { MinusCircleOutlined, PlusOutlined } from '@ant-design/icons';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import fetcher from '@/api/fetcher';
 
 const { Option } = Select;
 
@@ -8,14 +9,48 @@ interface CreateMealShiftModalProps {
   visible: boolean;
   onOk: (values: any) => void;
   onCancel: () => void;
+  menuCateID: any;
 }
 
-const CreateMealShiftModal = ({ visible, onCancel, onOk }: CreateMealShiftModalProps) => {
+const CreateMealShiftModal = ({ visible, onCancel, onOk, menuCateID }: CreateMealShiftModalProps) => {
+  const [isLoading, setIsLoading] = useState(false);
+	const [data, setData] = useState<any[]>([]);
+	const [params, setParams] = useState({
+		Name: '',
+		CategoryID: 0,
+	});
   const [form] = Form.useForm();
+
+  
+  const getAllCate = async () => {
+		try {
+			const response = await fetcher(
+				`/api/Menu/GetListDishCateByMenuCate?MenuCateID=${params.CategoryID}`,
+				{ method: 'GET' },
+				false,
+			);
+			const result = await response.json();
+			setData(result?.object || []);
+      console.log("data", data);
+		} catch (error) {
+			console.error('Error fetching data:', error);
+		}
+	};
 
   const handleOk = () => {
     form.validateFields().then((values) => {
-      onOk(values);
+      const payload = {
+        name: values.name,
+        minValue: Number(values.minPrice),
+        maxValue: Number(values.maxPrice),
+        menuCateID: menuCateID,
+        menuDishCates: values.menuDishCates.map((item: any) => ({
+          dishCategoryID: Number (item.dishCategoryID), 
+          quantity: Number(item.quantity),
+          ratio: Number(item.ratio),
+        })),
+      };
+      onOk(payload);
       form.resetFields();
     });
   };
@@ -25,14 +60,11 @@ const CreateMealShiftModal = ({ visible, onCancel, onOk }: CreateMealShiftModalP
     form.resetFields();
   };
 
-  const dishOptions = [
-    'Món mặn chính',
-    'Món mặn phụ',
-    'Món rau (xào/luộc)',
-    'Món canh',
-    'Cơm',
-    'Món tráng miệng',
-  ];
+  useEffect(() => {
+		if (visible) {
+      getAllCate();
+		}
+	  }, [visible]);
 
   return (
     <Modal
@@ -40,6 +72,7 @@ const CreateMealShiftModal = ({ visible, onCancel, onOk }: CreateMealShiftModalP
       open={visible}
       onCancel={handleCancel}
       onOk={handleOk}
+      width='60%'
       footer={[
         <Button key="cancel" onClick={handleCancel}>
           Cancel
@@ -49,7 +82,7 @@ const CreateMealShiftModal = ({ visible, onCancel, onOk }: CreateMealShiftModalP
         </Button>,
       ]}
     >
-      <Form form={form} layout="vertical" onFinish={onOk}>
+      <Form form={form} layout="vertical" onFinish={handleOk}>
         <Form.Item
           name="name"
           label="Tên ca ăn"
@@ -60,12 +93,20 @@ const CreateMealShiftModal = ({ visible, onCancel, onOk }: CreateMealShiftModalP
 
         <Row gutter={16}>
           <Col span={12}>
-            <Form.Item label="Khoảng giá thấp nhất" name="minPrice">
+            <Form.Item
+              label="Khoảng giá thấp nhất"
+              name="minPrice"
+              rules={[{ required: true, message: 'Vui lòng nhập giá thấp nhất' }]}
+            >
               <Input placeholder="Nhập giá thấp nhất" type="number" />
             </Form.Item>
           </Col>
           <Col span={12}>
-            <Form.Item label="Khoảng giá cao nhất" name="maxPrice">
+            <Form.Item
+              label="Khoảng giá cao nhất"
+              name="maxPrice"
+              rules={[{ required: true, message: 'Vui lòng nhập giá cao nhất' }]}
+            >
               <Input placeholder="Nhập giá cao nhất" type="number" />
             </Form.Item>
           </Col>
@@ -74,21 +115,24 @@ const CreateMealShiftModal = ({ visible, onCancel, onOk }: CreateMealShiftModalP
         <Form.List name="menuDishCates">
           {(fields, { add, remove }) => (
             <>
-              <Row gutter={16} className="font-bold">
+              <Row gutter={16} className="font-bold ">
                 <Col span={10}>Loại món ăn</Col>
                 <Col span={6}>Tỉ lệ (%)</Col>
                 <Col span={6}>Số lượng</Col>
                 <Col span={2}></Col>
               </Row>
 
-              {fields.map(({ key, name  }) => (
-                <Row key={key} gutter={16} align="middle" className="mb-2">
+              {fields.map(({ key, name }) => (
+                <Row key={key} gutter={16} align="middle" className="mb-2 mt-4 items-center ">
                   <Col span={10}>
-                    <Form.Item name={[name, 'dishType']} >
+                    <Form.Item
+                      name={[name, 'dishCategoryID']}
+                      rules={[{ required: true, message: 'Vui lòng chọn loại món ăn' }]}
+                    >
                       <Select placeholder="Chọn loại món ăn">
-                        {dishOptions.map((option, idx) => (
-                          <Option key={idx} value={option}>
-                            {option}
+                        {data?.map((option) => (
+                          <Option key={option.dishCategoryID} value={option.dishCategoryID}>
+                            {option.dishCategoryName}
                           </Option>
                         ))}
                       </Select>
@@ -96,13 +140,19 @@ const CreateMealShiftModal = ({ visible, onCancel, onOk }: CreateMealShiftModalP
                   </Col>
 
                   <Col span={6}>
-                    <Form.Item name={[name, 'ratio']} >
+                    <Form.Item
+                      name={[name, 'ratio']}
+                      rules={[{ required: true, message: 'Vui lòng nhập tỉ lệ' }]}
+                    >
                       <Input placeholder="Nhập tỉ lệ" type="number" />
                     </Form.Item>
                   </Col>
 
                   <Col span={6}>
-                    <Form.Item name={[name, 'quantity']} >
+                    <Form.Item
+                      name={[name, 'quantity']}
+                      rules={[{ required: true, message: 'Vui lòng nhập số lượng' }]}
+                    >
                       <Input placeholder="Nhập số lượng" type="number" />
                     </Form.Item>
                   </Col>
