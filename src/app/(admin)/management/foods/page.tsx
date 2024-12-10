@@ -6,14 +6,17 @@ import axiosInstance from '@/api/axiosInstance';
 import dayjs from 'dayjs';
 import FoodModal from './components/FoodModal';
 import ModalChangeStatus from './components/SwitchModal';
+import FoodDetailsModal from './components/FoodDetailsModal';
 
 const FoodManagement = () => {
 	const [isLoading, setLoading] = useState(true);
 	const [modalVisible, setModalVisible] = useState(false);
 	const [openModalChangeStatus, setOpenModalChangeStatus] = useState(false);
+	const [isModalDetailsOpen, setIsModalDetailsOpen] = useState(false);
 	const [isView, setIsView] = useState(false);
 	const [data, setData] = useState({} as any);
 	const [idFood, setIdFood] = useState();
+	const [foodDetails, setFoodDetails] = useState();
 	const [params, setParams] = useState({
 		TextSearch: '',
 		PageSize: 10,
@@ -35,6 +38,8 @@ const FoodManagement = () => {
 			setLoading(false);
 		}
 	};
+
+	console.log("data", foodDetails)
 
 	useEffect(() => {
 		getListDish();
@@ -120,9 +125,8 @@ const FoodManagement = () => {
 					<Button
 						icon={<EyeOutlined />}
 						onClick={() => {
-							setIdFood(record.foodId);
-							setModalVisible(record);
-							setIsView(true);
+							setIsModalDetailsOpen(true);							
+							setFoodDetails(record);
 						}}
 					/>
 					{record.isActive ? (
@@ -238,6 +242,11 @@ const FoodManagement = () => {
 					isView={isView}
 				/>
 			)}
+			<FoodDetailsModal
+				//foodDetails={foodDetails}
+				isVisible={isModalDetailsOpen}
+				onClose={()=>setIsModalDetailsOpen(false)}
+			></FoodDetailsModal>
 		</div>
 	);
 };

@@ -103,9 +103,22 @@ const MenuConfigurationPage = () => {
 		}
 	};
 
-	const handleSubMenuCategory = (values: any) => {
-		console.log('Sub menu category:', values);
-		setIsSubModalVisible(false);
+	const handleSubMenuCategory = async (values: any) => {
+		console.log('Create Sub menu category:', values);
+		const response = await fetcher('/api/Menu/UpdateSubMenuCategory', {
+			method: 'PUT',
+			headers: {
+				'Content-Type': 'application/json',
+			},
+			body: JSON.stringify(values),
+		});
+		if (response.status === 200) {
+			getDataMenuConfig();
+			setIsSubModalVisible(false);
+			message.success('Cập nhật loại menu thành công');
+		} else {
+			message.error('Error: ' + response.status);
+		}		
 	};
 
 	const handleCreateSubMenuCategory = async (values: any) => {
@@ -120,7 +133,7 @@ const MenuConfigurationPage = () => {
 		if (response.status === 200) {
 			getDataMenuConfig();
 			setIsAddSubModalVisible(false);
-			message.success('Cập nhật loại menu thành công');
+			message.success('Thêm loại menu thành công');
 		} else {
 			message.error('Error: ' + response.status);
 		}
