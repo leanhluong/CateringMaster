@@ -1,13 +1,17 @@
 "use client";
 import React, { useEffect, useState } from 'react';
-import { Table, Input, Button, Space, Pagination, Select, Form, Modal, Tag } from 'antd';
+import { Table, Input, Button, Space, Pagination, Select, Form, Modal, Tag, Tooltip } from 'antd';
 import { EyeOutlined, PlusOutlined, EditOutlined } from '@ant-design/icons';
 import { useRouter } from 'next/navigation';
 import axiosInstance from '@/api/axiosInstance';
 import dayjs from 'dayjs';
+import ContractMealModal from './components/AddContractMeal';
 
 const Menu = () => {
     const [data, setData] = useState({} as any)
+    const [idCustomerEdit, setIdCustomerEdit] = useState();
+    const [idContractMeal, setIdContractMeal] = useState();
+    const [modal, setModal] = useState(false);
     const [isLoading, setLoading] = useState(true)
     const router = useRouter();
     const [params, setParams] = useState({
@@ -40,9 +44,9 @@ const Menu = () => {
         // { title: 'Người đại diện', dataIndex: 'representFullName', key: 'representFullName' },
         { title: 'Email', dataIndex: 'email', key: 'email' },
         { title: 'Số điện thoại', dataIndex: 'phoneNumber', key: 'phoneNumber' },
-        { 
-            title: `Thực đơn tuần (${startOfWeek} - ${endOfWeek})`, 
-            dataIndex: 'weeklyMenuStatus', 
+        {
+            title: `Thực đơn tuần (${startOfWeek} - ${endOfWeek})`,
+            dataIndex: 'weeklyMenuStatus',
             key: 'weeklyMenuStatus',
             render: (status: number) => {
                 let color = '';
@@ -103,6 +107,16 @@ const Menu = () => {
                         >
                             {buttonText}
                         </Button>
+                        <Tooltip title='Thêm ca ăn mới'>
+                            <Button
+                                icon={<PlusOutlined />}
+                                onClick={() => {
+                                    setIdContractMeal(record.eatId);
+                                    // setIdCustomerEdit(record.customerId);
+                                    setModal(true);
+                                }}
+                            />
+                        </Tooltip>
                     </Space>
                 );
             }
@@ -148,6 +162,19 @@ const Menu = () => {
                 }))}
                 style={{ marginTop: '16px' }}
             />
+            {modal && (
+                <ContractMealModal
+                    handleModalCancel={() => {
+                        setModal(false);
+                    }}
+                    open={modal}
+                    // idCustomerEdit={idCustomerEdit}
+                    id={idContractMeal}
+                    onFinish={() => {
+                        fetchData();
+                    }}
+                />
+            )}
         </div>
     );
 }
