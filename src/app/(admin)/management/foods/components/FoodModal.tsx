@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Modal, Form, Input, Button, Select, message, Image, Upload, Row, Col } from 'antd';
+import { Modal, Form, Input, Button, Select, message, Image, Upload, Row, Col, InputNumber } from 'antd';
 import axiosInstance from '@/api/axiosInstance';
 import { CameraOutlined, DeleteOutlined, MinusCircleOutlined, PlusOutlined } from '@ant-design/icons';
+import fetcher from '@/api/fetcher';
 
 const { Option } = Select;
 
@@ -15,12 +16,39 @@ interface ListIngredient {
 	ingredientName: string;
 }
 
-const FoodModal = ({ id, open, handleModalCancel, isView }: any) => {
+const FoodModal = ({ DishID, open, handleModalCancel, isEdit }: any) => {
 	const [dishCategory, setDishCategory] = useState<ListDishCategory[]>([]);
 	const [ingredient, setIngredient] = useState<ListIngredient[]>([]);
 	const [image, setImage] = useState<any>();
+	const [data, setData] = useState<any>();
 	const [form] = Form.useForm();
 	const [params, setParams] = useState({ name: '' });
+
+	const getFoodDetails = async () => {
+		try {
+			const response = await fetcher(`/api/Dish/GetDetailDish?DishID=${DishID}`, {
+				method: 'GET',
+			});
+			const result = await response.json();
+			setData(result?.object || {});
+			form.setFieldsValue({
+				dishName: result?.object?.dishName,
+				dishCategoryID: result?.object?.dishCategoryID,
+				dishPrice: result?.objects?.dishPrice,
+				ingredients: result?.object?.ingredients || [],
+			});
+			setImage(result?.object?.imageUrl);
+		} catch (error) {
+			console.error('Error', error);
+		}
+	};
+	console.log('disscata', dishCategory);
+
+	useEffect(() => {
+		if (open && isEdit) {
+			getFoodDetails();
+		}
+	}, [open]);
 
 	const getListDishCategory = async () => {
 		try {
@@ -36,7 +64,6 @@ const FoodModal = ({ id, open, handleModalCancel, isView }: any) => {
 			const response = await axiosInstance.get('Dish/GetListIngredient', {
 				params: { name: searchTerm },
 			});
-			console.log('ingredient', response);
 
 			const formattedData = response.data.object.map((ingredient: any) => ({
 				value: ingredient.ingredientID,
@@ -47,6 +74,11 @@ const FoodModal = ({ id, open, handleModalCancel, isView }: any) => {
 			console.error('Error fetching data:', error);
 		}
 	};
+
+	useEffect(() => {
+		getListDishCategory();
+		getListIngredient(params.name);
+	}, [params]);
 
 	const handleBeforeUpload = (img: any) => {
 		const allowedImageTypes = ['image/jpeg', 'image/png', 'image/gif'];
@@ -65,50 +97,69 @@ const FoodModal = ({ id, open, handleModalCancel, isView }: any) => {
 		return isAllowedType ? false : Upload.LIST_IGNORE;
 	};
 
+	const createOrUpdateDish = async (data: any) => {
+		try {
+			const file = data.coverImage?.file;
+			let imageUrl = image;
+
+			if (file) {
+				const formData = new FormData();
+				formData.append('file', file);
+				const response2 = await axiosInstance.post('File/UploadFileCloudinary', formData, {
+					headers: {
+						'Content-Type': 'multipart/form-data',
+					},
+				});
+				imageUrl = response2.data.object;
+			}
+
+			const payloadAdd = {
+				dishName: data.dishName,
+				imageUrl,
+				dishPrice: data.dishPrice,
+				categoryID: data.dishCategoryID,
+				ingredients: data.ingredients || [],
+			};
+
+			const payloadEdit = {
+				dishID: DishID,
+				dishName: data.dishName,
+				imageUrl,
+				dishPrice: data.dishPrice,
+				dishCategoryID: data.dishCategoryID,
+				ingredients: data.ingredients || [],
+			};
+
+			if (isEdit) {
+				const response = await axiosInstance.put('Dish/UpdateDish', payloadEdit);
+				if (response?.status === 200) {
+					message.success('Thêm món ăn thành công!');
+				} else {
+					message.error('Thêm món ăn thất bại');
+				}
+			} else {
+				const response = await axiosInstance.post('Dish/AddNewDish', payloadAdd);
+				if (response?.status === 200) {
+					message.success('Thêm món ăn thành công!');
+				} else {
+					message.error('Thêm món ăn thất bại');
+				}
+			}
+
+			handleModalCancel();
+		} catch (error) {
+			console.error('Error:', error);
+			message.error('Có lỗi xảy ra!');
+		}
+	};
 	const handleChange = (value: string) => {
 		setParams({ name: value });
 		getListIngredient(value);
 	};
 
-	useEffect(() => {
-		getListDishCategory();
-		getListIngredient(params.name);
-	}, [params]);
-
-	const createDish = async (data: any) => {
-		try {
-			const file = data.coverImage.file;
-			const formData = new FormData();
-			formData.append('file', file);
-			const response2 = await axiosInstance.post('File/UploadFileCloudinary', formData, {
-				headers: {
-					'Content-Type': 'multipart/form-data',
-				},
-			});
-			const imageUrl = response2.data.object;
-
-			const value2 = {
-				DishName: data.name,
-				imageUrl: imageUrl,
-				catedoryID: data.categoryID,
-				ingredients: data.ingredients || [],
-			};
-            
-            console.log("first", value2)
-			const response = await axiosInstance.post('Dish/AddNewDish', value2);
-
-			if (response?.data?.statusCode === 200) {
-				message.success('Thêm món ăn thành công !');
-				handleModalCancel();
-			}
-		} catch (error) {
-			console.error('Error fetching data:', error);
-		}
-	};
-
 	return (
 		<Modal
-			title={isView ? 'Xem món ăn' : 'Tạo món ăn'}
+			title={isEdit ? 'Sửa món ăn' : 'Tạo món ăn'}
 			open={open}
 			onCancel={handleModalCancel}
 			style={{ marginTop: '-80px' }}
@@ -118,15 +169,22 @@ const FoodModal = ({ id, open, handleModalCancel, isView }: any) => {
 			<Form
 				form={form}
 				layout='vertical'
-				onFinish={createDish}
+				onFinish={createOrUpdateDish}
 			>
 				<Form.Item
 					label='Tên món ăn'
-					name='name'
+					name='dishName'
 					rules={[{ required: true, message: 'Vui lòng nhập tên món ăn' }]}
 				>
 					<Input placeholder='Nhập tên món ăn' />
 				</Form.Item>
+				<Form.Item
+					label='Giá tiền'
+					name='dishPrice'
+				>
+					<Input placeholder='Nhập giá tiền món ' />
+				</Form.Item>
+
 				<div
 					className='flex justify-between'
 					style={{ marginBottom: '20px' }}
@@ -142,38 +200,37 @@ const FoodModal = ({ id, open, handleModalCancel, isView }: any) => {
 								width={100}
 							/>
 						)}
-						{isView ? null : (
-							<Form.Item
-								name='coverImage'
-								rules={[{ required: !id, message: 'Vui lòng upload ảnh' }]}
+
+						<Form.Item
+							name='coverImage'
+							rules={[{ required: !DishID, message: 'Vui lòng upload ảnh' }]}
+						>
+							<Upload.Dragger
+								className='dragger'
+								beforeUpload={(file) => handleBeforeUpload(file)}
+								style={{ width: '150px', height: '150px', border: 'none' }}
+								accept='image/*'
+								multiple={false}
+								maxCount={1}
+								fileList={[]}
 							>
-								<Upload.Dragger
-									className='dragger'
-									beforeUpload={(file) => handleBeforeUpload(file)}
-									style={{ width: '150px', height: '150px', border: 'none' }}
-									accept='image/*'
-									multiple={false}
-									maxCount={1}
-									fileList={[]}
-								>
-									<CameraOutlined className='fs-20' />
-								</Upload.Dragger>
-							</Form.Item>
-						)}
+								<CameraOutlined className='fs-20' />
+							</Upload.Dragger>
+						</Form.Item>
 					</div>
 					<div className='w-1/2 pl-2'>
 						<Form.Item
 							label='Loại món ăn'
-							name='categoryID'
+							name='dishCategoryID'
 							rules={[{ required: true, message: 'Vui lòng chọn loại món ăn' }]}
 						>
 							<Select
 								placeholder='Chọn loại món ăn'
 								allowClear
 							>
-								{dishCategory.map((dis, idx) => (
+								{dishCategory.map((dis) => (
 									<Option
-										key={idx}
+										key={dis.dishCategoryID}
 										value={dis.dishCategoryID}
 									>
 										{dis.dishCategoryName}
@@ -183,6 +240,7 @@ const FoodModal = ({ id, open, handleModalCancel, isView }: any) => {
 						</Form.Item>
 					</div>
 				</div>
+
 				<Form.List name='ingredients'>
 					{(fields, { add, remove }) => (
 						<>
@@ -209,7 +267,10 @@ const FoodModal = ({ id, open, handleModalCancel, isView }: any) => {
 											rules={[{ required: true, message: 'Vui lòng chọn nguyên liệu' }]}
 											className='m-0'
 										>
-											<Select placeholder='Chọn nguyên liệu'>
+											<Select
+												showSearch
+												placeholder='Chọn nguyên liệu'
+											>
 												{ingredient?.map((option: any) => (
 													<Option
 														key={option.value}
@@ -231,6 +292,7 @@ const FoodModal = ({ id, open, handleModalCancel, isView }: any) => {
 											<Input
 												placeholder='Nhập số lượng'
 												type='number'
+												min={0}
 											/>
 										</Form.Item>
 									</Col>
@@ -267,7 +329,7 @@ const FoodModal = ({ id, open, handleModalCancel, isView }: any) => {
 									block
 									icon={<PlusOutlined />}
 								>
-									Thêm món ăn
+									Thêm nguyên liệu
 								</Button>
 							</Form.Item>
 						</>
@@ -286,7 +348,7 @@ const FoodModal = ({ id, open, handleModalCancel, isView }: any) => {
 						htmlType='submit'
 						type='primary'
 					>
-						Tạo
+						{isEdit ? 'Cập nhật' : 'Tạo'}
 					</Button>
 				</div>
 			</Form>

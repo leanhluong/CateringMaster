@@ -1,7 +1,7 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import { Table, Button, Tag, Form, Modal, Input, InputNumber, Select, Popconfirm, message } from 'antd';
-import { PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
+import { PlusOutlined, EditOutlined, DeleteOutlined, CloseOutlined, DeleteColumnOutlined } from '@ant-design/icons';
 import fetcher from '@/api/fetcher';
 import AddMenuCateModal from './AddMenuCateModal';
 import SubMenuCategoryModal from './SubMenuCategoryModal';
@@ -93,7 +93,7 @@ const MenuConfigurationPage = () => {
 
 	const handleDeleteMenuCategory = async (MenuCateID: number) => {
 		try {
-			await fetcher(`/api/Menu/api/Menu/DeleteMenuCategory?MenuCateID=${MenuCateID}`, {
+			await fetcher(`/api/Menu/DeleteMenuCategory?MenuCateID=${MenuCateID}`, {
 				method: 'DELETE',
 			});
 			GetListMenuCate();
@@ -118,7 +118,7 @@ const MenuConfigurationPage = () => {
 			message.success('Cập nhật loại menu thành công');
 		} else {
 			message.error('Error: ' + response.status);
-		}		
+		}
 	};
 
 	const handleCreateSubMenuCategory = async (values: any) => {
@@ -187,7 +187,7 @@ const MenuConfigurationPage = () => {
 									Số lượng: <span className='font-medium'>{dish.quantity}</span>
 								</span>
 								<span className='text-sm text-gray-600'>
-									Tỉ lệ: <span className='font-medium'>{dish.ratio }%</span>
+									Tỉ lệ: <span className='font-medium'>{dish.ratio}%</span>
 								</span>
 							</div>
 						))}
@@ -225,7 +225,7 @@ const MenuConfigurationPage = () => {
 						Sửa
 					</Button>
 					<Popconfirm
-						title='Sure to delete?'
+						title='Bạn có chắc chắn xoá?'
 						onConfirm={() => handleDeleteSubMenuCategory(record?.subMenuCateID)}
 					>
 						<Button
@@ -244,27 +244,41 @@ const MenuConfigurationPage = () => {
 		<div className='min-h-screen bg-gray-100 p-6'>
 			<div className='rounded-lg bg-white p-6 shadow-md'>
 				<h1 className='mb-6 text-2xl font-bold text-gray-700'>Cấu hình thực đơn</h1>
-				<div className='mb-6 flex flex-wrap gap-3'>
+				<div className='mb-4 flex flex-wrap gap-2'>
 					{listMenuCate.map((obj: any) => (
 						<div
 							key={obj.menuCateID}
-							onClick={() => setMenuCateID(obj.menuCateID)}
-							className={`cursor-pointer rounded-md px-5 py-2 font-medium shadow-sm transition-all duration-200 ${
+							className={`group relative flex items-center rounded-md border px-3 text-sm font-medium shadow-sm transition-all duration-300 ${
 								menuCateID === obj.menuCateID
-									? 'border border-green-400 bg-green-500 text-white shadow-md'
-									: 'bg-gray-200 text-gray-700 hover:bg-green-500 hover:text-white'
+									? 'border-green-500 bg-green-100 text-green-700'
+									: 'border-gray-300 bg-gray-50 text-gray-700 hover:border-green-500 hover:bg-green-50 hover:text-green-700'
 							}`}
+							onClick={() => setMenuCateID(obj.menuCateID)}
 						>
-							{obj.menuCateName}
+							<span className='truncate'>{obj.menuCateName}</span>
+
+							<Popconfirm
+								title='Bạn có chắc chắn xoá?'
+								onConfirm={() => handleDeleteMenuCategory(obj.menuCateID)}
+							>
+								<button
+									className='absolute bottom-5 right-0 rounded p-1 text-gray-400 transition-all duration-200 hover:text-red-500'
+									onClick={(e) => {
+										e.stopPropagation();
+									}}
+								>
+									<DeleteOutlined />
+								</button>
+							</Popconfirm>
 						</div>
 					))}
 
 					<div
 						onClick={() => setIsAddModalVisible(true)}
-						className='cursor-pointer rounded-md bg-green-400 px-5 py-2 font-medium text-white shadow-sm transition-all duration-200 hover:bg-green-500'
+						className='flex cursor-pointer items-center rounded-md border border-dashed border-gray-300 px-3 py-2 text-sm font-medium text-gray-500 shadow-sm transition-all duration-300 hover:border-green-500 hover:bg-green-50 hover:text-green-600'
 					>
-						<PlusOutlined className='mr-2' />
-						Thêm loại xuất ăn
+						<PlusOutlined className='mr-1 text-base' />
+						<span>Thêm loại xuất ăn</span>
 					</div>
 				</div>
 

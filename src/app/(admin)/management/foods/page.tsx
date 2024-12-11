@@ -1,7 +1,7 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import { Table, Input, Button, Space, Pagination, Select, Modal, Switch, Popconfirm, message } from 'antd';
-import { EyeOutlined, PlusOutlined } from '@ant-design/icons';
+import { EditOutlined, EyeOutlined, PlusOutlined } from '@ant-design/icons';
 import axiosInstance from '@/api/axiosInstance';
 import dayjs from 'dayjs';
 import FoodModal from './components/FoodModal';
@@ -13,10 +13,9 @@ const FoodManagement = () => {
 	const [modalVisible, setModalVisible] = useState(false);
 	const [openModalChangeStatus, setOpenModalChangeStatus] = useState(false);
 	const [isModalDetailsOpen, setIsModalDetailsOpen] = useState(false);
-	const [isView, setIsView] = useState(false);
+	const [isEdit, setIsEdit] = useState(false);
 	const [data, setData] = useState({} as any);
-	const [idFood, setIdFood] = useState();
-	const [foodDetails, setFoodDetails] = useState();
+	const [dishID, setDishID] = useState();
 	const [params, setParams] = useState({
 		TextSearch: '',
 		PageSize: 10,
@@ -38,8 +37,6 @@ const FoodManagement = () => {
 			setLoading(false);
 		}
 	};
-
-	console.log("data", foodDetails)
 
 	useEffect(() => {
 		getListDish();
@@ -126,7 +123,15 @@ const FoodManagement = () => {
 						icon={<EyeOutlined />}
 						onClick={() => {
 							setIsModalDetailsOpen(true);							
-							setFoodDetails(record);
+							setDishID(record.dishID);
+						}}
+					/>
+					<Button
+						icon={<EditOutlined />}
+						onClick={() => {
+							setModalVisible(true);
+							setIsEdit(true);
+							setDishID(record.dishID);
 						}}
 					/>
 					{record.isActive ? (
@@ -191,7 +196,7 @@ const FoodManagement = () => {
 						icon={<PlusOutlined />}
 						onClick={() => {
 							setModalVisible(true);
-							setIsView(false);
+							setIsEdit(false);
 						}}
 					>
 						Tạo món ăn
@@ -237,13 +242,13 @@ const FoodManagement = () => {
 					handleModalCancel={() => {
 						setModalVisible(false);
 					}}
-					id={idFood}
+					DishID={dishID}
 					open={modalVisible}
-					isView={isView}
+					isEdit={isEdit}
 				/>
 			)}
 			<FoodDetailsModal
-				//foodDetails={foodDetails}
+				DishID={dishID}
 				isVisible={isModalDetailsOpen}
 				onClose={()=>setIsModalDetailsOpen(false)}
 			></FoodDetailsModal>
