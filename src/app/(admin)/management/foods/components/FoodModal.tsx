@@ -23,6 +23,7 @@ const FoodModal = ({ DishID, open, handleModalCancel, isEdit }: any) => {
 	const [data, setData] = useState<any>();
 	const [form] = Form.useForm();
 	const [params, setParams] = useState({ name: '' });
+	const [editable, setEditable] = useState(true);
 
 	const getFoodDetails = async () => {
 		try {
@@ -31,10 +32,11 @@ const FoodModal = ({ DishID, open, handleModalCancel, isEdit }: any) => {
 			});
 			const result = await response.json();
 			setData(result?.object || {});
+
 			form.setFieldsValue({
 				dishName: result?.object?.dishName,
 				dishCategoryID: result?.object?.dishCategoryID,
-				dishPrice: result?.objects?.dishPrice,
+				dishPrice: result?.object?.dishPrice,
 				ingredients: result?.object?.ingredients || [],
 			});
 			setImage(result?.object?.imageUrl);
@@ -42,13 +44,15 @@ const FoodModal = ({ DishID, open, handleModalCancel, isEdit }: any) => {
 			console.error('Error', error);
 		}
 	};
-	console.log('disscata', dishCategory);
 
 	useEffect(() => {
 		if (open && isEdit) {
+			setEditable(false);
 			getFoodDetails();
+		} else {
+			setEditable(true);
 		}
-	}, [open]);
+	}, [open, isEdit]);
 
 	const getListDishCategory = async () => {
 		try {
@@ -133,9 +137,9 @@ const FoodModal = ({ DishID, open, handleModalCancel, isEdit }: any) => {
 			if (isEdit) {
 				const response = await axiosInstance.put('Dish/UpdateDish', payloadEdit);
 				if (response?.status === 200) {
-					message.success('Thêm món ăn thành công!');
+					message.success('Cập nhật món ăn thành công!');
 				} else {
-					message.error('Thêm món ăn thất bại');
+					message.error('Cập nhật món ăn thất bại');
 				}
 			} else {
 				const response = await axiosInstance.post('Dish/AddNewDish', payloadAdd);
@@ -152,9 +156,9 @@ const FoodModal = ({ DishID, open, handleModalCancel, isEdit }: any) => {
 			message.error('Có lỗi xảy ra!');
 		}
 	};
-	const handleChange = (value: string) => {
-		setParams({ name: value });
-		getListIngredient(value);
+
+	const toggleEditable = () => {
+		setEditable(!editable);
 	};
 
 	return (
@@ -176,13 +180,19 @@ const FoodModal = ({ DishID, open, handleModalCancel, isEdit }: any) => {
 					name='dishName'
 					rules={[{ required: true, message: 'Vui lòng nhập tên món ăn' }]}
 				>
-					<Input placeholder='Nhập tên món ăn' />
+					<Input
+						placeholder='Nhập tên món ăn'
+						disabled={!editable}
+					/>
 				</Form.Item>
 				<Form.Item
 					label='Giá tiền'
 					name='dishPrice'
 				>
-					<Input placeholder='Nhập giá tiền món ' />
+					<Input
+						placeholder='Nhập giá tiền món '
+						disabled={!editable}
+					/>
 				</Form.Item>
 
 				<div
@@ -213,6 +223,7 @@ const FoodModal = ({ DishID, open, handleModalCancel, isEdit }: any) => {
 								multiple={false}
 								maxCount={1}
 								fileList={[]}
+								disabled={!editable}
 							>
 								<CameraOutlined className='fs-20' />
 							</Upload.Dragger>
@@ -227,6 +238,7 @@ const FoodModal = ({ DishID, open, handleModalCancel, isEdit }: any) => {
 							<Select
 								placeholder='Chọn loại món ăn'
 								allowClear
+								disabled={!editable}
 							>
 								{dishCategory.map((dis) => (
 									<Option
@@ -270,6 +282,7 @@ const FoodModal = ({ DishID, open, handleModalCancel, isEdit }: any) => {
 											<Select
 												showSearch
 												placeholder='Chọn nguyên liệu'
+												disabled={!editable}
 											>
 												{ingredient?.map((option: any) => (
 													<Option
@@ -293,6 +306,7 @@ const FoodModal = ({ DishID, open, handleModalCancel, isEdit }: any) => {
 												placeholder='Nhập số lượng'
 												type='number'
 												min={0}
+												disabled={!editable}
 											/>
 										</Form.Item>
 									</Col>
@@ -306,6 +320,7 @@ const FoodModal = ({ DishID, open, handleModalCancel, isEdit }: any) => {
 											<Select
 												placeholder='Chọn đơn vị'
 												allowClear
+												disabled={!editable}
 											>
 												<Select.Option value='g'>g</Select.Option>
 												<Select.Option value='kg'>kg</Select.Option>
@@ -315,7 +330,10 @@ const FoodModal = ({ DishID, open, handleModalCancel, isEdit }: any) => {
 
 									<Col span={2}>
 										<Form.Item>
-											<DeleteOutlined onClick={() => remove(name)} />
+											<DeleteOutlined
+												disabled={!editable}
+												onClick={() => remove(name)}
+											/>
 										</Form.Item>
 									</Col>
 								</Row>
@@ -323,6 +341,7 @@ const FoodModal = ({ DishID, open, handleModalCancel, isEdit }: any) => {
 
 							<Form.Item>
 								<Button
+									disabled={!editable}
 									className='mt-2'
 									type='dashed'
 									onClick={() => add()}
@@ -336,21 +355,33 @@ const FoodModal = ({ DishID, open, handleModalCancel, isEdit }: any) => {
 					)}
 				</Form.List>
 
-				<div className='flex justify-end gap-6'>
-					<Button
-						className='w-[100px]'
-						onClick={handleModalCancel}
-					>
-						Hủy
-					</Button>
-					<Button
-						className='w-[100px]'
-						htmlType='submit'
-						type='primary'
-					>
-						{isEdit ? 'Cập nhật' : 'Tạo'}
-					</Button>
-				</div>
+				{editable === false ? (
+					<div className='flex justify-end gap-6'>
+						<Button
+							className='w-[100px]'
+							onClick={toggleEditable}
+						>
+							Chỉnh sửa
+						</Button>
+					</div>
+				) : (
+					<div className='flex justify-end gap-6'>
+						<Button
+							className='w-[100px]'
+							onClick={handleModalCancel}
+						>
+							Hủy
+						</Button>
+						<Button
+							className='w-[100px]'
+							htmlType='submit'
+							type='primary'
+							onClick={toggleEditable}
+						>
+							{isEdit ? 'Cập nhật' : 'Tạo'}
+						</Button>
+					</div>
+				)}
 			</Form>
 		</Modal>
 	);

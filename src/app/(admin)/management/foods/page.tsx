@@ -119,15 +119,15 @@ const FoodManagement = () => {
 			key: 'action',
 			render: (_: any, record: any) => (
 				<Space size='middle'>
-					<Button
+					{/* <Button
 						icon={<EyeOutlined />}
 						onClick={() => {
 							setIsModalDetailsOpen(true);							
 							setDishID(record.dishID);
 						}}
-					/>
+					/> */}
 					<Button
-						icon={<EditOutlined />}
+						icon={<EyeOutlined />}
 						onClick={() => {
 							setModalVisible(true);
 							setIsEdit(true);
