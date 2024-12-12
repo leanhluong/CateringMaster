@@ -21,6 +21,18 @@ const listMenu = [
         url: "/management_headchef/menu",
         label: <Link href="/management_headchef/menu">Khách hàng</Link>,
     },
+    {
+        key: '3',
+        icon: <MenuOutlined />,
+        url: "/management_headchef/menuConfiguration",
+        label: <Link href="/management_headchef/menuConfiguration">Cấu hình menu</Link>,
+    },
+    {
+        key: '4',
+        icon: <MenuOutlined />,
+        url: "/management_headchef/list-demo",
+        label: <Link href="/management_headchef/list-demo">Demo</Link>,
+    },
 
 ];
 

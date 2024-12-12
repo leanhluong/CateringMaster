@@ -1,36 +1,40 @@
-import React from 'react';
-import { Modal, Table, Tag, Row, Col, Typography, Divider, Badge } from 'antd';
-import { render } from 'react-dom';
+import React, { useEffect, useState } from 'react';
+import { Modal, Table, Tag, Row, Col, Typography, Divider, Badge, message } from 'antd';
+import axiosInstance from '@/api/axiosInstance';
+import fetcher from '@/api/fetcher';
 
 const { Title, Text } = Typography;
 
 interface FoodDetailsModalProps {
 	isVisible: boolean;
 	onClose: () => void;
+	DishID: any;
 }
 
-const food = {
-	name: 'Thịt Ngon',
-	image: '/images/logo.png',
-	category: 'Món mặn',
-	tags: ['Thịt', 'Rau', 'Bột'],
-	createBy: 'Lê Anh Lương',
-	isActive: true,
-	date: '2017-12',
-	price: 1000,
-	ingredients: [
-		{ key: 1, ingredient: 'Thịt', quantity: '50', unit: 'g' },
-		{ key: 2, ingredient: 'Rau', quantity: '30', unit: 'g' },
-		{ key: 3, ingredient: 'Bột', quantity: '20', unit: 'g' },
-	],
-};
+const FoodDetailsModal: React.FC<FoodDetailsModalProps> = ({ isVisible, onClose, DishID }) => {
+	const [data, setData] = useState<any>();
+	const getFoodDetails = async () => {
+		try {
+			const response = await fetcher(`/api/Dish/GetDetailDish?DishID=${DishID}`, {
+				method: 'GET',
+			});
+			const result = await response.json();
+			setData(result?.object || []);
+		} catch (error) {
+			console.error('Error', error);
+		}
+	};
+	useEffect(() => {
+		if (isVisible) {
+			getFoodDetails();
+		}
+	}, [isVisible]);
 
-const FoodDetailsModal: React.FC<FoodDetailsModalProps> = ({ isVisible, onClose }) => {
 	const columns = [
 		{
 			title: 'Nguyên liệu',
-			dataIndex: 'ingredient',
-			key: 'ingredient',
+			dataIndex: 'ingredientName',
+			key: 'ingredientName',
 		},
 		{
 			title: 'Số lượng',
@@ -53,7 +57,7 @@ const FoodDetailsModal: React.FC<FoodDetailsModalProps> = ({ isVisible, onClose 
 					level={3}
 					className='bg-gradient-to-r from-purple-400 to-blue-500 bg-clip-text text-transparent'
 				>
-					{food.name}
+					{data?.dishName}
 				</Title>
 			}
 			onCancel={onClose}
@@ -70,8 +74,8 @@ const FoodDetailsModal: React.FC<FoodDetailsModalProps> = ({ isVisible, onClose 
 					className='flex items-center justify-center'
 				>
 					<img
-						src={food.image}
-						alt={food.name}
+						src={data?.imageUrl}
+						alt={data?.dishName}
 						className='h-auto w-full rounded-lg border border-gray-300 shadow-lg transition-shadow duration-300 hover:shadow-2xl'
 					/>
 				</Col>
@@ -83,23 +87,23 @@ const FoodDetailsModal: React.FC<FoodDetailsModalProps> = ({ isVisible, onClose 
 						level={4}
 						className='font-bold text-gray-900'
 					>
-						{food.name}
+						{data?.name}
 					</Title>
 					<Text className='text-gray-700'>
-						Danh mục: <span className='font-medium text-purple-500'>{food.category}</span>
+						Danh mục: <span className='font-medium text-purple-500'>{data?.category}</span>
 					</Text>
 					<br />
 					<Text className='text-gray-700'>
-						Tạo bởi: <span className='font-medium text-blue-500'>{food.createBy}</span>
+						Tạo bởi: <span className='font-medium text-blue-500'>{data?.createdBy}</span>
 					</Text>
 					<br />
 					<Text className='text-gray-700'>
-						Ngày tạo: <span className='font-medium text-green-500'>{food.date}</span>
+						Ngày tạo: <span className='font-medium text-green-500'>{data?.createdDate}</span>
 					</Text>
 					<br />
 					<Text className='text-gray-700'>
 						Trạng thái:{' '}
-						{food.isActive ? (
+						{data?.isActive ? (
 							<Badge
 								status='processing'
 								text='Hoạt động'
@@ -115,15 +119,15 @@ const FoodDetailsModal: React.FC<FoodDetailsModalProps> = ({ isVisible, onClose 
 					<div>
 						<h2 className='text-lg font-semibold text-gray-900'>Nguyên Liệu cần để nấu:</h2>
 						<div className='flex flex-wrap gap-3'>
-							{food.tags.map((tag) => (
+							{/* {data?.ingredients.map((tag: any) => (
 								<Tag
-									key={tag}
+									key={tag.}
 									color='cyan'
 									className='text-sm font-medium transition-colors duration-300 hover:bg-cyan-600'
 								>
 									{tag}
 								</Tag>
-							))}
+							))} */}
 						</div>
 					</div>
 				</Col>
@@ -137,10 +141,10 @@ const FoodDetailsModal: React.FC<FoodDetailsModalProps> = ({ isVisible, onClose 
 						level={5}
 						className='font-semibold text-gray-900'
 					>
-						Công thức Nguyên liệu cho <span className='text-red-500'>{food.price} VND</span>
+						Công thức Nguyên liệu cho <span className='text-red-500'>{data?.dishPrice} VND</span>
 					</Title>
 					<Table
-						dataSource={food.ingredients}
+						dataSource={data?.ingredients}
 						columns={columns}
 						pagination={false}
 						bordered

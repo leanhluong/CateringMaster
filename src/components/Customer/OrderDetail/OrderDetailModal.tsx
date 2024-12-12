@@ -1,12 +1,11 @@
 import React from 'react';
 import { Modal, Table, Tag } from 'antd';
-import { OrderForCustomer } from '../ListOrder';
 import dayjs from 'dayjs';
 
 interface OrderDetailModalProps {
 	isModalVisible: boolean;
 	handleModalCancel: () => void;
-	orderDetails: OrderForCustomer | undefined;
+	orderDetails: any;
 }
 
 const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
