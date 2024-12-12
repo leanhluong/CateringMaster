@@ -1,10 +1,9 @@
 import React from 'react';
 import { Modal, Form, Input } from 'antd';
-import fetcher from '@/api/fetcher';
 
 interface AddMenuCateModalProps {
   visible: boolean;
-  onOk: (values: String) => void;
+  onOk: (values: string) => void;
   onCancel: () => void;
 }
 
