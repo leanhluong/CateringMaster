@@ -8,7 +8,6 @@ import type { DatePickerProps, MenuProps } from 'antd';
 import { useParams, useRouter } from 'next/navigation';
 import axiosInstance from '@/api/axiosInstance';
 import RiceSelectorModal from '../components/RiceSelectorModal';
-import NoodleSoupsModal from '../components/NoodleSoupsModal';
 import EditMenuModal from '../components/EditMenuModal';
 import fetcher from '@/api/fetcher';
 dayjs.extend(isoWeek);
@@ -20,59 +19,29 @@ export interface FoodItem {
 	notes?: string;
 }
 
-interface SelectedCell {
-	shift: string;
-	day: string;
-}
-
 export interface GroupMenu {
 	menuGroupID: string;
 	menuGroupName: string;
 	menuID: string;
 }
-
 export interface GroupMenuResponse {
 	object?: GroupMenu[];
 }
 
-const transformData = (data: any, customerId: any): any => {
-	const menu = Object.entries(data).map(([key, items]: any) => {
-		const date = key.split('-').at(-1);
-		const menuGroupID = key.split('-').slice(0, -1).join('-');
-
-		const formattedDate = new Date(`2024-${date.split('/').reverse().join('-')}`).toISOString();
-
-		return {
-			menuGroupID: menuGroupID,
-			menuDate: formattedDate,
-			menuItems: items.map((item: FoodItem) => item.foodId),
-		};
-	});
-
-	return {
-		customerID: customerId,
-		menu,
-	};
-};
-
 const convertDataDetail = (rawData: any) => {
 	// Kết quả đầu ra, tổ chức theo `shift-day`
 	const result: { [key: string]: FoodItem[] } = {};
-
 	// Duyệt qua từng thực đơn trong dữ liệu API trả về
 	rawData?.ListMenu?.forEach((menu: any) => {
 		// Chuyển đổi `menuDate` sang định dạng ngày/tháng
 		const menuDate = dayjs(menu.menuDate).format('DD/MM');
 		const shift = menu.menuGroupID; // Sử dụng `menuGroupID` làm ca ăn
-
 		// Tạo key duy nhất cho từng ô: `shift-day`
 		const key = `${shift}-${menuDate}`;
-
 		// Kiểm tra và khởi tạo mảng món ăn nếu chưa tồn tại
 		if (!result[key]) {
 			result[key] = [];
 		}
-
 		// Thêm các món ăn (`menuItems`) vào key tương ứng
 		menu.menuItems.forEach((food: any) => {
 			result[key].push({
@@ -94,7 +63,6 @@ const FoodSelectorTable = () => {
 	const [selectedMenu, setSelectedMenu] = useState<any>({});
 	const [selectedMenuID, setSelectedMenuID] = useState<any>({});
 	const [isRiceSelectModal, setIsRiceSelectModal] = useState(false);
-	const [isNoodleSoupsModal, setIsNoodleSoupsModal] = useState(false);
 	const [isEditMenuModal, setIsEditMenuModal] = useState(false);
 	const [weekStart, setWeekStart] = useState(dayjs().startOf('isoWeek'));
 	const [groupMenu, setGroupMenu] = useState<GroupMenu[]>();
@@ -103,11 +71,12 @@ const FoodSelectorTable = () => {
 	const [selectedMenuDetails, setSelectedMenuDetails] = useState({
 		menuGroupID: '',
 		menuDate: '',
+		menuCateID: '',
 	});
 	const [menuIDs, setMenuIDs] = useState<any>({});
+	const [menuItems, setMenuItems] = useState<MenuProps['items']>([]);
 
 	const days = Array.from({ length: 5 }, (_, i) => weekStart.add(i, 'day').format('DD/MM'));
-	//const isLast = weekStart.add(7, 'day');
 
 	const customWeekStartEndFormat: DatePickerProps['format'] = (value) =>
 		`${dayjs(value).startOf('isoWeek').format('DD-MM-YYYY')} ~ ${dayjs(value).endOf('isoWeek').format('DD-MM-YYYY')}`;
@@ -183,19 +152,49 @@ const FoodSelectorTable = () => {
 	};
 
 	const handleMenuClick = ({ key }: any, menuGroupID: string, menuDate: string) => {
-		setSelectedMenuDetails({ menuGroupID, menuDate });
-		if (key === '1') {
-			setIsRiceSelectModal(true);
-		} else if (key === '2') {
-			setIsNoodleSoupsModal(true);
+		setSelectedMenuDetails({ menuGroupID, menuDate, menuCateID: key });
+		setIsRiceSelectModal(true);
+	};
+
+	const GetListMenuCateByCustomer = async (MenuGroupID: string) => {
+		try {
+			const response = await fetcher(
+				`/api/Menu/GetListMenuCateByCustomer?CustomerID=${id}&MenuGroupID=${MenuGroupID}`,
+				{
+					method: 'GET',
+				},
+			);
+			const result = await response.json();
+
+			if (result?.isOk && Array.isArray(result.object) && result.object.length > 0) {
+				const items = result.object.map((item: any) => ({
+					key: item.menuCateID.toString(),
+					label: item.menuCateName,
+				}));
+				setMenuItems(items);
+			} else {
+				setMenuItems([
+					{
+						key: '1',
+						label: 'Chưa tạo thực đơn',
+						disabled: true,
+					},
+				]);
+				message.error('Không có danh mục thực đơn.');
+			}
+		} catch (error) {
+			console.error('Error fetching menu categories:', error);
+			setMenuItems([
+				{
+					key: '1',
+					label: 'Chưa tạo thực đơn',
+					disabled: true,
+				},
+			]);
+			message.error('Có lỗi xảy ra khi lấy danh sách thực đơn.');
 		}
 	};
 
-	const items: MenuProps['items'] = [
-		{ key: '1', label: 'Cơm xuất' },
-		{ type: 'divider' },
-		{ key: '2', label: 'Món nước' },
-	];
 	const dayNames = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6'];
 	const columns = [
 		{
@@ -246,7 +245,6 @@ const FoodSelectorTable = () => {
 											<Button
 												icon={<EditOutlined />}
 												onClick={(menu) => {
-													handleMenuClick(menu, record.menuGroupID, dayjs(day, 'DD/MM').add(12, 'hour').toISOString());
 													setIsEditMenuModal(true);
 													setMenuIDs(menuID);
 												}}
@@ -258,12 +256,13 @@ const FoodSelectorTable = () => {
 						) : (
 							<Dropdown
 								menu={{
-									items,
+									items: menuItems,
 									onClick: (menu) => {
 										handleMenuClick(menu, record.menuGroupID, dayjs(day, 'DD/MM').add(12, 'hour').toISOString());
 									},
 								}}
 								trigger={['click']}
+								onOpenChange={() => GetListMenuCateByCustomer(record.menuGroupID)}
 							>
 								<a>
 									<PlusOutlined /> Tạo thực đơn
@@ -336,26 +335,21 @@ const FoodSelectorTable = () => {
 				</div>
 				<RiceSelectorModal
 					isVisible={isRiceSelectModal}
-					onClose={() => setIsRiceSelectModal(false)}
-					onUpdate={() => getMenuDetail()}
+					onClose={() => {
+						setIsRiceSelectModal(false), getMenuDetail();
+					}}					
 					customerID={id}
 					menuGroupID={selectedMenuDetails.menuGroupID}
 					menuDate={selectedMenuDetails.menuDate}
+					menuCateID={selectedMenuDetails.menuCateID}
 				/>
 				<EditMenuModal
 					isVisible={isEditMenuModal}
-					onClose={() => setIsEditMenuModal(false)}
-					onUpdate={() => getMenuDetail()}
+					onClose={() => {
+						setIsEditMenuModal(false), getMenuDetail();
+					}}
 					menuGroupID={selectedMenuDetails.menuGroupID}
 					menuID={menuIDs}
-					menuDate={selectedMenuDetails.menuDate}
-				/>
-				<NoodleSoupsModal
-					isVisible={isNoodleSoupsModal}
-					onClose={() => setIsNoodleSoupsModal(false)}
-					onUpdate={() => getMenuDetail()}
-					customerID={id}
-					menuGroupID={selectedMenuDetails.menuGroupID}
 					menuDate={selectedMenuDetails.menuDate}
 				/>
 			</Form>
