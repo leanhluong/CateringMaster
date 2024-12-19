@@ -8,9 +8,37 @@ const MealItemsModal = ({ mealShiftID, onCancel, onSelect, modalPosition }: any)
 	const [checkedItems, setCheckedItems] = useState<{ [key: number]: boolean }>({});
 	const [selectedSubMenus, setSelectedSubMenus] = useState<{ [key: number]: number | null }>({});
 	const [isLoading, setLoading] = useState(false);
+	const [mealDetail, setMealDetail] = useState<any>(null);
 	const [params, setParams] = useState({
 		menuCateID: 1,
 	});
+
+	const fetchMealDetail = async () => {
+		try {
+			const response = await fetcher(`/api/MealShift/GetMenuCateByMealShift?MealShiftID=${mealShiftID}`, {
+				method: 'GET',
+			});
+			const result = await response.json();
+	
+			if (result?.isOk) {
+				setMealDetail(result.object);
+	
+				const initialCheckedItems: { [key: number]: boolean } = {};
+				const initialSelectedSubMenus: { [key: number]: number } = {};
+	
+				result.object.listMenuCate.forEach((item: any) => {
+					initialCheckedItems[item.menuCateID] = true;
+					initialSelectedSubMenus[item.menuCateID] = item.subMenuCateID;
+				});
+	
+				setCheckedItems(initialCheckedItems);
+				setSelectedSubMenus(initialSelectedSubMenus);
+			}
+		} catch (error) {
+			console.error('Error fetching meal detail:', error);
+		}
+	};
+	
 
 	const fetchMenuItems = async () => {
 		try {
@@ -36,6 +64,13 @@ const MealItemsModal = ({ mealShiftID, onCancel, onSelect, modalPosition }: any)
 			console.error('Error fetching sub-menu items:', error);
 		}
 	};
+	
+	useEffect(() => {
+		if (mealShiftID) {
+		  fetchMealDetail();
+		}
+	  }, [mealShiftID]);
+	  
 
 	useEffect(() => {
 		fetchMenuItems();
@@ -133,6 +168,7 @@ const MealItemsModal = ({ mealShiftID, onCancel, onSelect, modalPosition }: any)
 									<Select
 										placeholder={`Chọn suất ăn ${item.menuCateName}`}
 										style={{ width: '100%' }}
+										value={selectedSubMenus[item.menuCateID] || undefined}
 										onClick={() =>
 											setParams((prev) => ({
 												...prev,
@@ -141,7 +177,10 @@ const MealItemsModal = ({ mealShiftID, onCancel, onSelect, modalPosition }: any)
 										}
 										onChange={(value) => handleSelect(item.menuCateID, value)}
 										filterOption={(input, option) => (option?.label ?? '').toLowerCase().includes(input.toLowerCase())}
-										options={mealTypes.map((type: any) => ({ value: type.subMenuCateID, label: type.subMenuCateName }))}
+										options={mealTypes.map((type: any) => ({ 
+											value: type.subMenuCateID, 
+											label: type.subMenuCateName 
+										}))}
 									/>
 								</td>
 							</tr>
