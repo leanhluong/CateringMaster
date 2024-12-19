@@ -112,7 +112,7 @@ const Menu = () => {
                                 icon={<PlusOutlined />}
                                 onClick={() => {
                                     setIdContractMeal(record.eatId);
-                                    // setIdCustomerEdit(record.customerId);
+                                    setIdCustomerEdit(record.customerID);
                                     setModal(true);
                                 }}
                             />
@@ -168,7 +168,7 @@ const Menu = () => {
                         setModal(false);
                     }}
                     open={modal}
-                    // idCustomerEdit={idCustomerEdit}
+                    idCustomerEdit={idCustomerEdit}
                     id={idContractMeal}
                     onFinish={() => {
                         fetchData();

@@ -21,6 +21,7 @@ import ChangePasswordModal from './Authentication/ChangePassword/ChangePasswordM
 import EditProfileModal from './User/EditProfile/EditProfileModel';
 import ConfirmMeal from './Customer/ConfirmMeal/ConfirmMeal';
 import { parseResponseBody } from '@/api/util';
+import NotificationDropdown from './Notification';
 
 const getRole = getCookie('roleType')?.toString();
 const Header = ({ toggleCollapsed, collapsed }: any) => {
@@ -111,12 +112,7 @@ const Header = ({ toggleCollapsed, collapsed }: any) => {
 
 			<div className='flex items-center space-x-6'>
 				<div className='relative flex h-10 w-10 items-center justify-center rounded-full bg-gray-200'>
-					<Badge
-						count={2}
-						offset={[-5, 5]}
-					>
-						<BellOutlined className='cursor-pointer text-2xl' />
-					</Badge>
+					<NotificationDropdown/>
 				</div>
 
 				<Dropdown

@@ -1,0 +1,156 @@
+import React, { useEffect, useState } from 'react';
+import { Modal, Select, Checkbox, message } from 'antd';
+import fetcher from '@/api/fetcher';
+
+const MealItemsModal = ({ mealShiftID, onCancel, onSelect, modalPosition }: any) => {
+	const [menuItems, setMenuItems] = useState<any[]>([]);
+	const [mealTypes, setMealTypes] = useState<any[]>([]);
+	const [checkedItems, setCheckedItems] = useState<{ [key: number]: boolean }>({});
+	const [selectedSubMenus, setSelectedSubMenus] = useState<{ [key: number]: number | null }>({});
+	const [isLoading, setLoading] = useState(false);
+	const [params, setParams] = useState({
+		menuCateID: 1,
+	});
+
+	const fetchMenuItems = async () => {
+		try {
+			setLoading(true);
+			const response = await fetcher(`/api/Menu/GetListMenuCate`, { method: 'GET' });
+			const result = await response.json();
+			setMenuItems(result?.object || []);
+		} catch (error) {
+			console.error('Error fetching menu items:', error);
+		} finally {
+			setLoading(false);
+		}
+	};
+
+	const fetchSubMenuItems = async () => {
+		try {
+			const response = await fetcher(`/api/Menu/GetListSubMenuCateByParentID?MenuCateID=${params.menuCateID}`, {
+				method: 'GET',
+			});
+			const result = await response.json();
+			setMealTypes(result?.object || []);
+		} catch (error) {
+			console.error('Error fetching sub-menu items:', error);
+		}
+	};
+
+	useEffect(() => {
+		fetchMenuItems();
+		fetchSubMenuItems();
+	}, [params]);
+
+	const handleSelect = (menuCateID: number, subMenuCateID: number) => {
+		setSelectedSubMenus((prev) => ({
+			...prev,
+			[menuCateID]: subMenuCateID,
+		}));
+	};
+
+	const handleCheckboxChange = (menuCateID: number, checked: boolean) => {
+		setCheckedItems((prev) => ({
+			...prev,
+			[menuCateID]: checked,
+		}));
+
+		if (!checked) {
+			setSelectedSubMenus((prev) => {
+				const newState = { ...prev };
+				delete newState[menuCateID];
+				return newState;
+			});
+		}
+	};
+
+	const handleOk = async () => {
+		const listMenuCateID = Object.keys(checkedItems)
+			.filter((key) => checkedItems[Number(key)] && selectedSubMenus[Number(key)])
+			.map((key) => selectedSubMenus[Number(key)]);
+
+		const payload = {
+			mealShiftID,
+			listMenuCateID,
+		};
+
+		try {
+			const response = await fetcher('/api/MealShift/AddMenuCateForMealShift', {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json',
+				},
+				body: JSON.stringify(payload),
+			});
+
+			if (response.ok) {
+				message.success('Dữ liệu đã được gửi thành công!');
+				onSelect && onSelect();
+			} else {
+				message.error('Có lỗi khi gửi dữ liệu!');
+			}
+		} catch (error) {
+			console.error('Error sending data:', error);
+			message.error('Có lỗi khi gửi dữ liệu!');
+		}
+	};
+
+	return (
+		<Modal
+			title='Chọn loại menu và suất ăn'
+			open={true}
+			onCancel={onCancel}
+			onOk={handleOk}
+			style={{
+				position: 'absolute',
+				top: modalPosition.top,
+				left: modalPosition.left,
+				margin: 0,
+			}}
+			width='30%'
+		>
+			<div className='overflow-x-auto'>
+				<table className='min-w-full table-auto border-collapse'>
+					<thead>
+						<tr>
+							<th className='border-b px-4 py-2 text-left'>Loại Menu</th>
+							<th className='border-b px-4 py-2 text-left'>Suất Ăn</th>
+						</tr>
+					</thead>
+					<tbody>
+						{menuItems.map((item) => (
+							<tr key={item.menuCateID} className='border-b'>
+								<td className='px-4 py-2'>
+									<Checkbox
+										className='text-nowrap'
+										onChange={(e) => handleCheckboxChange(item.menuCateID, e.target.checked)}
+										checked={!!checkedItems[item.menuCateID]}
+									>
+										{item.menuCateName}
+									</Checkbox>
+								</td>
+								<td className='px-4 py-2'>
+									<Select
+										placeholder={`Chọn suất ăn ${item.menuCateName}`}
+										style={{ width: '100%' }}
+										onClick={() =>
+											setParams((prev) => ({
+												...prev,
+												menuCateID: item.menuCateID,
+											}))
+										}
+										onChange={(value) => handleSelect(item.menuCateID, value)}
+										filterOption={(input, option) => (option?.label ?? '').toLowerCase().includes(input.toLowerCase())}
+										options={mealTypes.map((type: any) => ({ value: type.subMenuCateID, label: type.subMenuCateName }))}
+									/>
+								</td>
+							</tr>
+						))}
+					</tbody>
+				</table>
+			</div>
+		</Modal>
+	);
+};
+
+export default MealItemsModal;
