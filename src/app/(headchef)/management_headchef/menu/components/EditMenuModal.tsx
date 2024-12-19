@@ -5,13 +5,12 @@ import fetcher from '@/api/fetcher';
 interface EditMenuModalProps {
 	isVisible: boolean;
 	onClose: () => void;
-	onUpdate: () => void;
 	menuID: string;
 	menuDate: string;
 	menuGroupID: string;
 }
 
-const EditMenuModal = ({ isVisible, onClose, menuGroupID, onUpdate, menuID, menuDate }: EditMenuModalProps) => {
+const EditMenuModal = ({ isVisible, onClose, menuGroupID, menuID, menuDate }: EditMenuModalProps) => {
 	const [isLoading, setIsLoading] = useState(false);
 	const [data, setData] = useState<any[]>([]);
 	const [menuDetails, setMenuDetails] = useState<any>([]);
@@ -122,7 +121,6 @@ const EditMenuModal = ({ isVisible, onClose, menuGroupID, onUpdate, menuID, menu
 				rice: null,
 				dessert: null,
 			});
-			onUpdate();
 			onClose();
 		} catch (error) {
 			console.error('Error submitting menu:', error);

@@ -1,4 +1,3 @@
-// components/NotificationDropdown.jsx
 "use client";
 
 import { Dropdown, Menu, Badge, Card } from "antd";

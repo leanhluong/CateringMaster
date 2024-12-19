@@ -376,7 +376,6 @@ const FoodModal = ({ DishID, open, handleModalCancel, isEdit }: any) => {
 							className='w-[100px]'
 							htmlType='submit'
 							type='primary'
-							onClick={toggleEditable}
 						>
 							{isEdit ? 'Cập nhật' : 'Tạo'}
 						</Button>

@@ -166,6 +166,7 @@ const MealItemsModal = ({ mealShiftID, onCancel, onSelect, modalPosition }: any)
 								</td>
 								<td className='px-4 py-2'>
 									<Select
+										showSearch
 										placeholder={`Chọn suất ăn ${item.menuCateName}`}
 										style={{ width: '100%' }}
 										value={selectedSubMenus[item.menuCateID] || undefined}
