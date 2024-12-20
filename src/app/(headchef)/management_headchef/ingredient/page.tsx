@@ -3,6 +3,7 @@ import fetcher from '@/api/fetcher';
 import { Table, Button, Input, DatePicker, Space, Typography, Pagination } from 'antd';
 import { useEffect, useState } from 'react';
 import dayjs from 'dayjs';
+import DishIngredientModal from './components/DishIngredientModal';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
@@ -10,7 +11,10 @@ const { TextArea } = Input;
 const IngredientSummary = () => {
   const [data, setData] = useState<any>({ ListIngredientGenerate: [], total: 0 });
   const [loading, setLoading] = useState(false);
-
+  const [modalVisible, setModalVisible] = useState(false);
+  const [selectedIngredientId, setSelectedIngredientId] = useState<string | null>(null);
+  const [selectedIngredientName, setSelectedIngredientName] = useState<string | null>(null);
+  const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [params, setParams] = useState({
     PageSize: 5,
     CurrentPage: 1,
@@ -37,6 +41,21 @@ const IngredientSummary = () => {
     fetchListIngredientGenerate();
   }, [params]);
 
+  const openModal = (ingredientId: string,ingredientName: string ) => {
+    setSelectedIngredientId(ingredientId);
+    setSelectedIngredientName(ingredientName);
+    setSelectedDate(params.Date);
+    setModalVisible(true);
+  };
+
+  const closeModal = () => {
+    setModalVisible(false);
+    setSelectedIngredientId(null);
+    setSelectedDate(null);
+    setSelectedIngredientName(null);
+
+  };
+
   const columns = [
     {
       title: 'STT',
@@ -47,6 +66,15 @@ const IngredientSummary = () => {
     { title: 'Đơn Vị', dataIndex: 'unit', key: 'unit' },
     { title: 'Tổng Số Lượng', dataIndex: 'quantity', key: 'quantity' },
     { title: 'Món Ăn Liên Quan', dataIndex: 'dishes', key: 'dishes' },
+    {
+      title: 'Detail',
+      key: 'detail',
+      render: (_: any, record: any) => (
+        <Button type="link" onClick={() => openModal(record.ingredientID, record.ingredientName)}>
+          Chi Tiết
+        </Button>
+      ),
+    },
   ];
 
   const handleDateChange = (date: dayjs.Dayjs | null, dateString: string | string[]) => {
@@ -117,6 +145,16 @@ const IngredientSummary = () => {
           </Button>
         </div>
       </div>
+
+      {modalVisible && (
+        <DishIngredientModal
+          isVisible={modalVisible}
+          onClose={closeModal}
+          IngredientId={selectedIngredientId}
+          IngredientDate={selectedDate}
+          IngredientName={selectedIngredientName}
+        />
+      )}
     </div>
   );
 };
