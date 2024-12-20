@@ -1,59 +1,93 @@
-"use client";
+// "use client";
 
-import { Dropdown, Menu, Badge, Card } from "antd";
-import { BellOutlined } from "@ant-design/icons";
-import { useState } from "react";
+// import { Dropdown, Menu, Badge, Card, Spin } from "antd";
+// import { BellOutlined } from "@ant-design/icons";
+// import { useState, useEffect } from "react";
+// import * as signalR from "@microsoft/signalr";
+// import fetcher from "@/api/fetcher";
 
-const notifications = [
-  {
-    id: 1,
-    title: "Edit your information in a swipe",
-    description: "Sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim.",
-    date: "12 May, 2025",
-  },
-  {
-    id: 2,
-    title: "It is a long established fact",
-    description: "That a reader will be distracted by the readable.",
-    date: "24 Feb, 2025",
-  },
-  {
-    id: 3,
-    title: "There are many variations",
-    description: "Of passages of Lorem Ipsum available, but the majority have suffered.",
-    date: "04 Jan, 2025",
-  },
-];
+// const NotificationDropdown = () => {
+//   const [notifications, setNotifications] = useState([]);
+//   const [count, setCount] = useState(0);
+//   const [loading, setLoading] = useState(true);
 
-const NotificationDropdown = () => {
-  const [count, setCount] = useState(notifications.length);
+//   const fetchNotifications = async () => {
+//     try {
+//       const response = await fetcher(`/api/Common/GetNotification?PageSize=5`,
+// 				{ method: 'GET' },
+// 				false,
+// 			);
+//       const data = await response.json();
+//       if (data.isOk) {
+//         setNotifications(data.object.Notifications);
+//         setCount(data.object.TotalUnRead);
+//       }
+//     } catch (error) {
+//       console.error("Error fetching notifications:", error);
+//     } finally {
+//       setLoading(false);
+//     }
+//   };
 
-  const menu = (
-    <Menu className="w-72">
-      <Menu.Item key="header" disabled>
-        <span className="font-semibold text-gray-700">Notification</span>
-      </Menu.Item>
-      <div className="max-h-60 overflow-y-auto">
-        {notifications.map((item) => (
-          <Menu.Item key={item.id}>
-            <Card bordered={false} className="bg-gray-50 hover:bg-gray-100">
-              <h4 className="font-semibold text-gray-700">{item.title}</h4>
-              <p className="text-gray-500 text-sm">{item.description}</p>
-              <span className="text-xs text-gray-400">{item.date}</span>
-            </Card>
-          </Menu.Item>
-        ))}
-      </div>
-    </Menu>
-  );
+//   useEffect(() => {
+//     fetchNotifications();
 
-  return (
-    <Dropdown overlay={menu} trigger={["click"]} placement="bottomRight">
-      <Badge count={count}>
-        <BellOutlined className="text-xl cursor-pointer" />
-      </Badge>
-    </Dropdown>
-  );
-};
+//     const connection = new signalR.HubConnectionBuilder()
+//       .withUrl("https://localhost:7157/WebHub") 
+//       .configureLogging(signalR.LogLevel.Information)
+//       .build();
 
-export default NotificationDropdown;
+//     connection
+//       .start()
+//       .then(() => console.log("SignalR connected"))
+//       .catch((err) => console.error("SignalR connection error:", err));
+
+//     connection.on("ReceiveNotification", (newNotification) => {
+//       setNotifications((prev) => [newNotification, ...prev]);
+//       setCount((prev) => prev + 1);
+//     });
+
+//     return () => {
+//       connection.stop();
+//     };
+//   }, []);
+
+//   const menu = (
+//     <Menu className="w-72">
+//       <Menu.Item key="header" disabled>
+//         <span className="font-semibold text-gray-700">Notification</span>
+//       </Menu.Item>
+//       <div className="max-h-60 overflow-y-auto">
+//         {loading ? (
+//           <Spin className="flex justify-center my-4" />
+//         ) : notifications.length > 0 ? (
+//           notifications.map((item) => (
+//             <Menu.Item key={item.notificationID}>
+//               <Card bordered={false} className="bg-gray-50 hover:bg-gray-100">
+//                 <p className="font-semibold text-gray-700">{item.content}</p>
+//                 <span className="text-xs text-gray-400">
+//                   {new Date(item.createdDate).toLocaleString()}
+//                 </span>
+//               </Card>
+//             </Menu.Item>
+//           ))
+//         ) : (
+//           <Menu.Item disabled>
+//             <p className="text-gray-500 text-center">No notifications</p>
+//           </Menu.Item>
+//         )}
+//       </div>
+//     </Menu>
+//   );
+
+//   return (
+//     <Dropdown overlay={menu} trigger={["click"]} placement="bottomRight">
+//       <Badge count={count}>
+//         <BellOutlined className="text-xl cursor-pointer" />
+//       </Badge>
+//     </Dropdown>
+//   );
+// };
+
+// export default NotificationDropdown;
+

@@ -20,13 +20,7 @@ const EditMenuModal = ({ isVisible, onClose, menuGroupID, menuID, menuDate }: Ed
 	});
 
 	const [selectedItems, setSelectedItems] = useState({
-		soupDish: null,
-		mainDish: null,
-		sideDish: null,
-		vegetables: null,
-		soup: null,
-		rice: null,
-		dessert: null,
+
 	});
 
 	const getMenuItems = async () => {
@@ -113,13 +107,7 @@ const EditMenuModal = ({ isVisible, onClose, menuGroupID, menuID, menuDate }: Ed
 			});
 			message.success('Cập nhật thực đơn thành công!');
 			setSelectedItems({
-				soupDish: null,
-				mainDish: null,
-				sideDish: null,
-				vegetables: null,
-				soup: null,
-				rice: null,
-				dessert: null,
+
 			});
 			onClose();
 		} catch (error) {
