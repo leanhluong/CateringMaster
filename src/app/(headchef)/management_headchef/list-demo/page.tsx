@@ -1,61 +1,206 @@
-'use client'
-import { Table, Button, Collapse, Checkbox, Input } from 'antd';
-const { Panel } = Collapse;
+'use client';
+import fetcher from '@/api/fetcher';
+import { Table, Button, Input, DatePicker, Space, Typography, Select, message } from 'antd';
+import { useEffect, useState } from 'react';
+import dayjs from 'dayjs';
+import { useRouter } from 'next/navigation';
 
-const ingredientsData = [
-  { key: '1', ingredient: 'Gạo', unit: 'kg', total: 20, dishes: 'Cơm gà xối mỡ, Cơm chiên dương châu' },
-  { key: '2', ingredient: 'Gà', unit: 'kg', total: 15, dishes: 'Cơm gà xối mỡ, Gà kho sả ớt' },
-  { key: '3', ingredient: 'Dầu ăn', unit: 'lít', total: 3, dishes: 'Cơm gà xối mỡ, Cá chiên giòn' },
-];
+const { Title } = Typography;
 
-const bomDetails = [
-  {
-    dish: 'Cơm gà xối mỡ',
-    ingredients: [
-      { key: '1', name: 'Gạo', quantity: '200', unit: 'g' },
-      { key: '2', name: 'Gà', quantity: '150', unit: 'g' },
-      { key: '3', name: 'Dầu ăn', quantity: '20', unit: 'ml' },
-    ],
-  },
-];
+const IngredientOfCustomer = () => {
+	const [data, setData] = useState<any>({ ListDish: [], ListIngredientSynthetic: [] });
+	const [loading, setLoading] = useState(false);
+	const [customers, setCustomers] = useState<any[]>([]);
+	const [ingredients, setIngredients] = useState<any[]>([]);
+	const router = useRouter();
 
-export default function IngredientSummary() {
-  return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold mb-4">Tổng Hợp và Kiểm Tra Nguyên Liệu</h1>
-      <Table
-        dataSource={ingredientsData}
-        columns={[
-          { title: 'Nguyên Liệu', dataIndex: 'ingredient', key: 'ingredient' },
-          { title: 'Đơn Vị', dataIndex: 'unit', key: 'unit' },
-          { title: 'Tổng Số Lượng', dataIndex: 'total', key: 'total' },
-          { title: 'Món Ăn Liên Quan', dataIndex: 'dishes', key: 'dishes' },
-        ]}
-        pagination={false}
-      />
+	const [params, setParams] = useState({
+		CustomerID: '',
+		IngredientID: '',
+		Date: dayjs().format('YYYY-MM-DD'),
+	});
 
-      <h2 className="text-xl font-semibold mt-6 mb-2">Chi Tiết BOM</h2>
-      <Collapse>
-        {bomDetails.map((bom) => (
-          <Panel header={bom.dish} key={bom.dish}>
-            <Table
-              dataSource={bom.ingredients}
-              columns={[
-                { title: 'Nguyên Liệu', dataIndex: 'name', key: 'name' },
-                { title: 'Số Lượng', dataIndex: 'quantity', key: 'quantity' },
-                { title: 'Đơn Vị', dataIndex: 'unit', key: 'unit' },
-                { title: 'Đã Kiểm Tra', dataIndex: 'checked', key: 'checked', render: () => <Checkbox /> },
-              ]}
-              pagination={false}
-            />
-          </Panel>
-        ))}
-      </Collapse>
+	const fetchCustomerList = async () => {
+		try {
+			const response = await fetcher('/api/Ingredient/GetListCusForFilter_ByHC');
+			const result = await response.json();
+			if (result.status === 0) {
+				setCustomers(result.object);
+			}
+		} catch (error) {
+			console.error('Error fetching customers:', error);
+		}
+	};
 
-      <div className="mt-4">
-        <Input.TextArea placeholder="Ghi chú thêm..." rows={3} className="mb-2" />
-        <Button type="primary">Xác Nhận Tổng Hợp</Button>
-      </div>
-    </div>
-  );
-}
+	const fetchIngredientList = async () => {
+		try {
+			const response = await fetcher(`/api/Ingredient/GetListIngreByHC_date?Date=${params.Date}`);
+			const result = await response.json();
+			if (result.status === 0) {
+				setIngredients(result.object);
+			}
+		} catch (error) {
+			console.error('Error fetching ingredients:', error);
+		}
+	};
+
+	const fetchListIngredientOfCustomer = async () => {
+		setLoading(true);
+		try {
+			const response = await fetcher(
+				`/api/Ingredient/GetListIngredient_OfEachCustomer?CustomerID=${params.CustomerID}&IngredientID=${params.IngredientID}&Date=${params.Date}`,
+				{ method: 'GET' },
+			);
+			const result = await response.json();
+			if (result.status === 0) {
+				setData(result.object);
+			}
+		} catch (error) {
+			console.error('Error fetching ingredient data:', error);
+			message.error('Vui lòng chọn khách hàng');
+		} finally {
+			setLoading(false);
+		}
+	};
+
+	useEffect(() => {
+		fetchCustomerList();
+		fetchIngredientList();
+		fetchListIngredientOfCustomer();
+	}, [params]);
+
+	const handleDateChange = (date: dayjs.Dayjs | null, dateString: string | string[]) => {
+		if (!Array.isArray(dateString)) {
+			setParams({ ...params, Date: dateString });
+		}
+	};
+
+	const columnsDishes = [
+		{
+			title: 'STT',
+			dataIndex: 'index',
+			key: 'index',
+			render: (_: any, __: any, index: number) => <span>{index + 1}</span>,
+		},
+		{ title: 'Món ăn', dataIndex: 'dishName', key: 'dishName' },
+		{
+			title: 'Nguyên Liệu',
+			dataIndex: 'ingredients',
+			key: 'ingredients',
+			render: (ingredients: any[]) => (
+				<ul className='pl-4'>
+					{ingredients?.map((ingredient) => <li key={ingredient.ingredientID}>{ingredient.ingredientName}</li>)}
+				</ul>
+			),
+		},
+		{
+			title: 'Số Lượng',
+			dataIndex: 'ingredients',
+			key: 'ingredients',
+			render: (ingredients: any[]) => (
+				<ul className='pl-4'>
+					{ingredients?.map((ingredient) => <li key={ingredient.ingredientID}>{ingredient.quantity}</li>)}
+				</ul>
+			),
+		},
+		{ title: 'Ghi chú', dataIndex: 'notes', key: 'notes', render: (notes: string[]) => notes?.join(', ') },
+	];
+
+	const columnsIngredients = [
+		{
+			title: 'STT',
+			dataIndex: 'index',
+			key: 'index',
+			render: (_: any, __: any, index: number) => <span>{index + 1}</span>,
+		},
+		{ title: 'Nguyên Liệu', dataIndex: 'ingredientName', key: 'ingredientName' },
+		{ title: 'Số lượng', dataIndex: 'quantity', key: 'quantity' },
+	];
+
+	return (
+		<div className='rounded-lg bg-white p-6 shadow-lg'>
+			<div className='mb-4 flex'>
+				<Button
+					onClick={() => router.back()}
+				>
+					Trở về
+				</Button>
+			</div>
+
+			<div className='mb-6 flex flex-col md:flex-row md:items-center md:justify-between'>
+				<Title
+					level={2}
+					className='!m-0 mb-4 text-blue-700 md:mb-0'
+				>
+					Quản lý Nguyên Liệu Khách Hàng
+				</Title>
+				<Space className='flex-wrap'>
+					<Select
+						placeholder='Chọn Khách Hàng'
+						className='w-64'
+						options={customers.map((customer) => ({ label: customer.companyName, value: customer.customerID }))}
+						onChange={(value) => setParams({ ...params, CustomerID: value })}
+					/>
+					<Select
+						placeholder='Chọn Nguyên Liệu'
+						className='w-64'
+						options={ingredients.map((ingredient) => ({
+							label: ingredient.ingredientName,
+							value: ingredient.ingredientID,
+						}))}
+						onChange={(value) => setParams({ ...params, IngredientID: value })}
+					/>
+					<DatePicker
+						onChange={handleDateChange}
+						placeholder='Chọn ngày'
+						value={params.Date ? dayjs(params.Date) : null}
+						className='rounded-md'
+					/>
+					<Button
+						onClick={() => setParams({ CustomerID: '', IngredientID: '', Date: dayjs().format('YYYY-MM-DD') })}
+						type='default'
+					>
+						Đặt lại
+					</Button>
+				</Space>
+			</div>
+
+			<div className='flex flex-col gap-8 md:flex-row'>
+				<div className='md:w-2/3'>
+					<h3 className='mb-2 text-center text-lg font-semibold text-gray-700'>Danh sách món ăn</h3>
+					<Table
+						dataSource={data?.ListDish || []}
+						columns={columnsDishes}
+						rowKey='dishID'
+						loading={loading}
+						pagination={false}
+						className='rounded-md border'
+					/>
+				</div>
+
+				<div className='md:w-1/3'>
+					<h3 className='mb-2 text-center text-lg font-semibold text-gray-700'>Tổng hợp nguyên liệu</h3>
+					<Table
+						dataSource={data?.ListIngredientSynthetic || []}
+						columns={columnsIngredients}
+						rowKey='ingredientID'
+						loading={loading}
+						pagination={false}
+						className='rounded-md border'
+					/>
+				</div>
+			</div>
+
+			<div className='mt-6 flex justify-end'>
+				<Button
+					type='primary'
+					className='rounded-md px-6 py-2'
+				>
+					Xác Nhận Tổng Hợp
+				</Button>
+			</div>
+		</div>
+	);
+};
+
+export default IngredientOfCustomer;

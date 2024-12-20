@@ -108,22 +108,22 @@ const ContractMealModal = ({ open, handleModalCancel, idCustomerEdit, onFinish }
 			render: (menuCateList: string[]) => <ul>{menuCateList?.map((item, index) => <li key={index}>{item}</li>)}</ul>,
 		},
 		{
-  title: 'Chọn Menu',
-  dataIndex: 'mealShiftID',
-  key: 'selectMenu',
-  render: (mealShiftID: number, record: any) => {
-    const isEdit = record.menuCateList && record.menuCateList.length > 0;
+			title: 'Chọn Menu',
+			dataIndex: 'mealShiftID',
+			key: 'selectMenu',
+			render: (mealShiftID: number, record: any) => {
+				const isEdit = record.menuCateList && record.menuCateList.length > 0;
 
-    return (
-      <Tooltip title={isEdit ? 'Sửa loại menu' : 'Thêm loại menu'}>
-        <Button
-          icon={isEdit ? <EditOutlined /> : <PlusOutlined />}
-		  onClick={(event) => openMealItemsModal(mealShiftID, event)}
-		  />
-      </Tooltip>
-    );
-  },
-}
+				return (
+					<Tooltip title={isEdit ? 'Sửa loại menu' : 'Thêm loại menu'}>
+						<Button
+							icon={isEdit ? <EditOutlined /> : <PlusOutlined />}
+							onClick={(event) => openMealItemsModal(mealShiftID, event)}
+						/>
+					</Tooltip>
+				);
+			},
+		},
 	];
 
 	return (

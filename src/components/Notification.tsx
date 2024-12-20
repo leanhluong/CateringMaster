@@ -86,7 +86,7 @@ const NotificationDropdown = () => {
         setTimeout(startConnection, 5000); 
       }
     };
-    connection.on('ReceiveNotification', () => {
+    connection.on('HaveNewNotification', () => {
       fetchNotifications();
     });
     startConnection();
