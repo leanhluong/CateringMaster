@@ -109,28 +109,6 @@ const CustomerHome = () => {
                         <Input.TextArea placeholder="Nhập lý do hủy" />
                     </Form.Item>
                 )}
-
-                <div className="flex gap-6 justify-end" style={{ marginTop: 16 }}>
-                    <Button
-                        type="primary"
-                        danger
-                        onClick={() => {
-                            setIsCancel(true);
-                            form.submit();
-                        }}
-                    >
-                        Từ chối
-                    </Button>
-                    <Button
-                        type="primary"
-                        onClick={() => {
-                            setIsCancel(false);
-                            form.submit();
-                        }}
-                    >
-                        Xác nhận
-                    </Button>
-                </div>
             </Form>
         </div>
     );

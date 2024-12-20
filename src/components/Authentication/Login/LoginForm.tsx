@@ -130,7 +130,7 @@ export const LoginForm = () => {
 			</Form>
 
 			<div className='mt-8 text-center'>
-				<p>
+				{/* <p>
 					Don’t have any account ?
 					<Link
 						href={'/register'}
@@ -143,7 +143,7 @@ export const LoginForm = () => {
 							Register
 						</Button>
 					</Link>
-				</p>
+				</p> */}
 				<div className='mt-2'>
 					<p>or sign in with:</p>
 					<Button

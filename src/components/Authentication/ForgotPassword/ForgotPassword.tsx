@@ -88,13 +88,13 @@ export const ForgotPassword = () => {
 				</Button>
 			</Form>
 			<div className='mt-8 text-center'>
-				<p>
+				{/* <p>
 					Not a member ?{' '}
 					<Link href={'/register'} className='ml-5'>
                     <Button icon={<LoginOutlined />} className="my-2" >Register</Button>
 					</Link>
 				</p>
-				<p> OR </p>
+				<p> OR </p> */}
 				<p>
 					Already a member ?{' '}
 					<Link href={'/login'} className='ml-5'>

@@ -80,7 +80,7 @@ const ListOrder = () => {
 	};
 
 	const columns = [
-		//{ title: 'STT', dataIndex: 'index', key: 'index' },
+		{ title: 'STT', dataIndex: 'index', key: 'index' },
 		{
 			title: ' Ngày',
 			dataIndex: 'orderDate',
