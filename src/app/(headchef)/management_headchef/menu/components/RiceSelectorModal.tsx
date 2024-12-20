@@ -23,7 +23,6 @@ const RiceSelectorModal = ({
 	const [isLoading, setIsLoading] = useState(false);
 	const [data, setData] = useState<any[]>([]);
 	const [listCate, setListCate] = useState<any[]>([]);
-
 	const [params, setParams] = useState({
 		Name: '',
 		CategoryID: 1,
@@ -64,15 +63,18 @@ const RiceSelectorModal = ({
 			message.error('Vui lòng chọn tất cả các mục trước khi lưu.');
 			return;
 		}
-
 		try {
 			setIsLoading(true);
-			const menuItems = Object.values(selectedItems)
-				.filter(Boolean)
-				.map((dishID) => ({ dishID }));
+			const menuItems = Object.entries(selectedItems)
+			.filter(([_, dishID]) => dishID !== null)
+			.map(([dishCategoryID, dishID]) => ({
+				dishID,
+				dishCategoryID: Number(dishCategoryID),
+			}));
 
 			const payload = {
 				customerID,
+				menuCateID,
 				menuGroupID,
 				menuDate,
 				menuItems,
