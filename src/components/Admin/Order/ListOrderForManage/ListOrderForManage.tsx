@@ -20,6 +20,7 @@ import dayjs from 'dayjs';
 import OrderDetailModal from '../OrderDetail/OrderDetailManageModal';
 import 'dayjs/locale/vi';
 import axiosInstance from '@/api/axiosInstance';
+import { Span } from 'next/dist/trace';
 dayjs.locale('vi');
 
 export interface ListOrderForManage {
@@ -107,7 +108,7 @@ const ListOrderForManager = () => {
 				{
 					method: 'POST',
 					headers: { 'Content-Type': 'application/json' },
-					body: JSON.stringify({ OrdertID: orderId, status }),
+					body: JSON.stringify({ orderID: orderId, status }),
 				},
 				false,
 			);
@@ -121,14 +122,12 @@ const ListOrderForManager = () => {
 		} catch (error) {}
 	};
 
-	const statusChange = async (orderId: string) => {
+	const statusChange = async (orderID: string) => {
 		try {
 			const response = await fetcher(
-				`/api/Order/ConfirmCooking`,
+				`/api/Order/ConfirmCooking?orderID=${orderID}`,
 				{
 					method: 'POST',
-					headers: { 'Content-Type': 'application/json' },
-					body: JSON.stringify({ ordertID: orderId }),
 				},
 				false,
 			);
@@ -321,39 +320,20 @@ const ListOrderForManager = () => {
 			dataIndex: 'status',
 			key: 'status',
 			render: (status: number, record: ListOrderForManage) => {
-				if (status === 1)
+				
 					return (
 						<Button
 							type='primary'
 							onClick={() => statusChange(record.orderID)}
 						>
-							Admin
+						{status === 1 && 'Xác Nhận'}
+						{status === 2 && 'Bắt Đầu Nấu'}
+						{status === 3 && 'Đang giao'}
+						{status === 4 && 'Đã giao'}
+						{status === 5 && 'Chờ xác nhận'}
+
 						</Button>
 					);
-			},
-		},
-		{
-			title: '',
-			dataIndex: 'status',
-			key: 'status',
-			render: (status: number) => {
-				if (status === 2) return <Button type='primary'>Headchef</Button>;
-			},
-		},
-		{
-			title: '',
-			dataIndex: 'status',
-			key: 'status',
-			render: (status: number) => {
-				if (status === 3) return <Button type='primary'>Drive</Button>;
-			},
-		},
-		{
-			title: '',
-			dataIndex: 'status',
-			key: 'status',
-			render: (status: number) => {
-				if (status === 4) return <Button type='primary'>Customer</Button>;
 			},
 		},
 	];
