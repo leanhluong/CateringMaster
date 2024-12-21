@@ -1,14 +1,6 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import {
-	Table,
-	Button,
-	Space,
-	Tag,
-	Pagination,
-	DatePicker,
-	Card,
-} from 'antd';
+import { Table, Button, Space, Tag, Pagination, DatePicker, Card } from 'antd';
 import { CUSTOMER_ENDPOINTS } from '@/api/constants';
 import fetcher from '@/api/fetcher';
 import dayjs from 'dayjs';
@@ -17,30 +9,30 @@ import OrderDetailsModal from '@/app/(customer)/customer/order/components/OrderD
 dayjs.locale('vi');
 
 export interface OrderListForUser {
-	orderID: string
-	orderDate: string
-	totalPrice: number
-	status: number
-	mealCateName: string
-	timeBegin: string
-	timeEnd: string
-	isCancel: boolean
-	hcName: string
-	hcPhone: string
-	hcMail: string
-	orderDetail: OrderDetail[]
-  }
+	orderID: string;
+	orderDate: string;
+	totalPrice: number;
+	status: number;
+	mealCateName: string;
+	timeBegin: string;
+	timeEnd: string;
+	isCancel: boolean;
+	hcName: string;
+	hcPhone: string;
+	hcMail: string;
+	orderDetail: OrderDetail[];
+}
 
-  export interface OrderDetail {
-	orderID: string
-	menuOrderID: string
-	estimatedQuantity: number
-	price: number
-  }
-  
+export interface OrderDetail {
+	orderID: string;
+	menuOrderID: string;
+	estimatedQuantity: number;
+	price: number;
+}
+
 const ListOrder = () => {
 	const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
-	const [orderDetail, setOrderDetail] = useState<OrderListForUser | undefined>(); 
+	const [orderDetail, setOrderDetail] = useState<OrderListForUser | undefined>();
 	const [data, setData] = useState<any>();
 	const [loading, setLoading] = useState(false);
 	const [params, setParams] = useState({
@@ -96,12 +88,8 @@ const ListOrder = () => {
 			key: 'orderID',
 			render: (orderID: string) => {
 				const maxLength = 10;
-				return (
-				  <span>
-					{orderID.length > maxLength ? `${orderID.slice(0, maxLength)}...` : orderID}
-				  </span>
-				);
-			  },
+				return <span>{orderID.length > maxLength ? `${orderID.slice(0, maxLength)}...` : orderID}</span>;
+			},
 		},
 		{
 			title: 'Ca ăn',
@@ -114,7 +102,7 @@ const ListOrder = () => {
 				</>
 			),
 		},
-		
+
 		{
 			title: 'Số lượng suất ăn',
 			dataIndex: 'orderDetail',
@@ -196,7 +184,7 @@ const ListOrder = () => {
 				<Card className='shadow-lg'>
 					<div className='flex items-center gap-4'>
 						<div className='flex h-12 w-12 items-center justify-center rounded-full bg-yellow-100'>
-							<i className='text-2xl text-yellow-500'>&#x1F6CD;</i> 
+							<i className='text-2xl text-yellow-500'>&#x1F6CD;</i>
 						</div>
 						<div>
 							<p className='text-xl font-semibold'>{data?.object?.Total}</p>
@@ -207,7 +195,7 @@ const ListOrder = () => {
 				<Card className='shadow-lg'>
 					<div className='flex items-center gap-4'>
 						<div className='flex h-12 w-12 items-center justify-center rounded-full bg-blue-100'>
-							<i className='text-2xl text-blue-500'>&#x1F4E6;</i> 
+							<i className='text-2xl text-blue-500'>&#x1F4E6;</i>
 						</div>
 						<div>
 							<p className='text-xl font-semibold'>56</p>
@@ -218,7 +206,7 @@ const ListOrder = () => {
 				<Card className='shadow-lg'>
 					<div className='flex items-center gap-4'>
 						<div className='flex h-12 w-12 items-center justify-center rounded-full bg-green-100'>
-							<i className='text-2xl text-green-500'>&#x1F69A;</i> 
+							<i className='text-2xl text-green-500'>&#x1F69A;</i>
 						</div>
 						<div>
 							<p className='text-xl font-semibold'>26</p>
@@ -228,7 +216,7 @@ const ListOrder = () => {
 				</Card>
 			</div>
 			<div className='mb-6 flex flex-col gap-4 border-b-2 pb-4'>
-				<div className='flex pr-20 justify-between items-center gap-4'>
+				<div className='flex items-center justify-between gap-4 pr-20'>
 					<Space>
 						{[
 							{ label: 'Tất cả', value: '0' },
@@ -304,10 +292,10 @@ const ListOrder = () => {
 				style={{ marginTop: '16px' }}
 			/>
 			<OrderDetailsModal
-					isVisible={isDetailModalOpen}
-					onClose={() => setIsDetailModalOpen(false)}
-					orderDetailss={orderDetail}
-				/>
+				isVisible={isDetailModalOpen}
+				onClose={() => setIsDetailModalOpen(false)}
+				orderDetailss={orderDetail}
+			/>
 		</div>
 	);
 };

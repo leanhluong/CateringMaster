@@ -1,25 +1,14 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import {
-	Table,
-	Input,
-	Button,
-	Space,
-	Select,
-	Tag,
-	Modal,
-	Pagination,
-	DatePicker,
-	Popconfirm,
-	message,
-	Card,
-} from 'antd';
+import {Table,Input,Button,Space,Select,Tag,Pagination,DatePicker,Card} from 'antd';
 import { CUSTOMER_ENDPOINTS } from '@/api/constants';
 import fetcher from '@/api/fetcher';
 import dayjs from 'dayjs';
 import 'dayjs/locale/vi';
 import axiosInstance from '@/api/axiosInstance';
 import { Span } from 'next/dist/trace';
+import OrderDetailsModal from '@/app/(customer)/customer/order/components/OrderDetailsModal';
+import { getCookie } from 'cookies-next';
 dayjs.locale('vi');
 
 export interface ListOrderForManage {
@@ -66,13 +55,12 @@ const ListOrderForHeadchef = () => {
 	const [data, setData] = useState<any>();
 	const [loading, setLoading] = useState(false);
 	const { RangePicker } = DatePicker;
-	const [headChefs, setListHeadChefs] = useState<any>([]);
 	const [listCustomers, setListCustomers] = useState<any>([]);
 	const [listDrivers, setListDrivers] = useState<any>([]);
+	const headchefID = getCookie('customerID')?.toString() ?? '';
 
 	const [params, setParams] = useState({
 		CustomerID: '',
-		HeadChefID: '',
 		DriverID: '',
 		TextSearch: '',
 		PageSize: 5,
@@ -86,7 +74,7 @@ const ListOrderForHeadchef = () => {
 		setLoading(true);
 		try {
 			const response = await fetcher(
-				`${CUSTOMER_ENDPOINTS.LIST_ORDER_FOR_MANAGER}?CustomerID=${params.CustomerID}&HeadChefID=${params.HeadChefID}
+				`${CUSTOMER_ENDPOINTS.LIST_ORDER_FOR_MANAGER}?CustomerID=${params.CustomerID}&HeadChefID=${headchefID}
 				&DriverID=${params.DriverID}&TextSearch=${params.TextSearch}&PageSize=${params.PageSize}&CurrentPage=${params.CurrentPage}
 				&StartDate=${params.StartDate}&EndDate=${params.EndDate}&status=${params.status}`,
 				{ method: 'GET' },
@@ -99,26 +87,6 @@ const ListOrderForHeadchef = () => {
 		} finally {
 			setLoading(false);
 		}
-	};
-	const handleChageStatus = async (orderId: string, status: number) => {
-		try {
-			const response = await fetcher(
-				`/api/Order/ChangeStatus`,
-				{
-					method: 'POST',
-					headers: { 'Content-Type': 'application/json' },
-					body: JSON.stringify({ orderID: orderId, status }),
-				},
-				false,
-			);
-			if (response.ok) {
-				const result = await response.json();
-				fetchData();
-				message.success('Cập nhật trạng thái thành công');
-			} else {
-				message.error('Cập nhật trạng thái thất bại');
-			}
-		} catch (error) {}
 	};
 
 	const statusChange = async (orderID: string) => {
@@ -136,17 +104,6 @@ const ListOrderForHeadchef = () => {
 			} else {
 			}
 		} catch (error) {}
-	};
-
-	const fetchListHeadChef = async () => {
-		try {
-			setLoading(true);
-			const res = await axiosInstance.get<any, any>('User/GetListHeadChef', {});
-			if (!!res?.isError) return;
-			setListHeadChefs(res?.data?.object);
-		} finally {
-			setLoading(false);
-		}
 	};
 
 	const fetchListCustomer = async () => {
@@ -175,27 +132,8 @@ const ListOrderForHeadchef = () => {
 		}
 	};
 
-	const handleDriverSelection = async (orderID: string, driverID: string) => {
-		try {
-			const response = await fetcher('/api/Order/AssignDriver', {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ orderID, driverID }),
-			});
-			if (response.ok) {
-				message.success('Driver assigned successfully');
-				fetchData();
-			} else {
-				message.error('Failed to assign driver');
-			}
-		} catch (error) {
-			console.error('Error assigning driver:', error);
-		}
-	};
-
 	useEffect(() => {
 		fetchData();
-		fetchListHeadChef();
 		fetchListCustomer();
 		fetchListDrive();
 	}, [params]);
@@ -209,7 +147,6 @@ const ListOrderForHeadchef = () => {
 		setParams({
 			...params,
 			CustomerID: '',
-			HeadChefID: '',
 			DriverID: '',
 			TextSearch: '',
 			PageSize: 5,
@@ -223,9 +160,6 @@ const ListOrderForHeadchef = () => {
 	const columns = [
 		{ title: 'STT', dataIndex: 'index', key: 'index' },
 		{ title: 'Tên Công Ty', dataIndex: 'companyName', key: 'companyName' },
-		// { title: 'Represent', dataIndex: 'nameRepresent', key: 'nameRepresent' },
-		// { title: 'HeadChef', dataIndex: 'nameHeadChef', key: 'nameHeadChef' },
-		// { title: 'Driver', dataIndex: 'nameDriver', key: 'nameDriver' },
 		{
 			title: 'Ca ăn',
 			dataIndex: 'mealCateName',
@@ -258,54 +192,50 @@ const ListOrderForHeadchef = () => {
 					</div>
 				)),
 		},
-		// {
-		// 	title: 'Tổng giá tiền',
-		// 	dataIndex: 'totalPrice',
-		// 	key: 'totalPrice',
-		// 	render: (totalPrice: any) => `${totalPrice} đ`,
-		// },
 		{
 			title: 'Trạng Thái',
 			dataIndex: 'status',
 			key: 'status',
-			render: (status: number, record: any) => (
-				<Select
-					value={status}
-					onChange={(value: number) => handleChageStatus(record.orderID, value)}
-					style={{ width: '100%' }}
-					options={statusOptions.map((option) => ({
-						value: option.value,
-						label: (
-							<div
-								key={option.value}
-								style={{ color: option.color }}
-							>
-								{option.label}
-							</div>
-						),
-					}))}
-				/>
-			),
+			render: (status: number) => {
+				let color = '';
+				let text = '';
+				switch (status) {
+					case 1:
+						color = 'blue';
+						text = 'Chờ xác nhận';
+						break;
+					case 2:
+						color = 'green';
+						text = 'Đã xác nhận';
+						break;
+					case 3:
+						color = 'orange';
+						text = 'Đang giao';
+						break;
+					case 4:
+						color = 'blue';
+						text = 'Đã giao';
+						break;
+					case 5:
+						color = 'blue';
+						text = 'Đã nhận hàng';
+						break;
+					default:
+						color = 'gray';
+						text = 'Không xác định';
+				}
+				return <Tag color={color}>{text}</Tag>;
+			},
 		},
 		{
 			title: 'Lái xe',
 			dataIndex: 'driverName',
 			key: 'driverName',
-			render: (driverName: any, record: any) => (
-				<Select
-					allowClear
-					placeholder='Chọn lái xe'
-					className='w-full'
-					value={driverName}
-					options={listDrivers.map((listDrive: any) => ({ label: listDrive.fullName, value: listDrive.userID }))}
-					onChange={(driverID) => handleDriverSelection(record.orderID, driverID)}
-				/>
-			),
 		},
 		{
 			title: 'Detail',
 			key: 'detail',
-			render: (text: string, record: ListOrderForManage) => (
+			render: (text: string, record: any) => (
 				<Button
 					type='link'
 					onClick={() => handleShowDetails(record)}
@@ -319,17 +249,13 @@ const ListOrderForHeadchef = () => {
 			dataIndex: 'status',
 			key: 'status',
 			render: (status: number, record: ListOrderForManage) => {
-				
+				if (status === 2)
 					return (
 						<Button
 							type='primary'
 							onClick={() => statusChange(record.orderID)}
 						>
-						{status === 1 && 'Xác Nhận'}
-						{status === 2 && 'Bắt Đầu Nấu'}
-						{status === 3 && 'Đang giao'}
-						{status === 4 && 'Đã giao'}
-						{status === 5 && 'Chờ xác nhận'}
+							{status === 2 && 'Bắt Đầu Nấu'}
 						</Button>
 					);
 			},
@@ -438,14 +364,6 @@ const ListOrderForHeadchef = () => {
 					<Select
 						showSearch
 						allowClear
-						placeholder='Lọc Theo Đầu Bếp'
-						className='w-64'
-						options={headChefs.map((headChefs: any) => ({ label: headChefs.fullName, value: headChefs.userID }))}
-						onChange={(value) => setParams({ ...params, HeadChefID: value })}
-					/>
-					<Select
-						showSearch
-						allowClear
 						placeholder='Lọc Theo Lái Xe'
 						className='w-64'
 						options={listDrivers.map((listDrive: any) => ({ label: listDrive.fullName, value: listDrive.userID }))}
@@ -504,8 +422,12 @@ const ListOrderForHeadchef = () => {
 						style={{ marginTop: '16px', alignSelf: 'center' }}
 					/>
 				</div>
+				<OrderDetailsModal
+					isVisible={isDetailModalOpen}
+					onClose={() => setIsDetailModalOpen(false)}
+					orderDetailss={orderDetail}
+				/>
 			</div>
-
 		</>
 	);
 };
