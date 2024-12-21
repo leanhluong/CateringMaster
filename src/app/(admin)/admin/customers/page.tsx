@@ -1,7 +1,7 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import { Table, Input, Button, Space, Pagination, Popconfirm, message, Select, Modal, Tooltip } from 'antd';
-import { EditOutlined, DeleteOutlined, PlusOutlined } from '@ant-design/icons';
+import { EditOutlined, DeleteOutlined, PlusOutlined, EllipsisOutlined } from '@ant-design/icons';
 import CustomerModal from './components/CustomerModal';
 import axiosInstance from '@/api/axiosInstance';
 import EatModal from './components/EatModal';
@@ -69,6 +69,7 @@ const Customers = () => {
 			console.error('Error fetching data:', error);
 		}
 	};
+
 	const deleteCustomer = async (id: any) => {
 		try {
 			const response = await axiosInstance.delete('/Customer/DeleteCustomer', {
@@ -138,9 +139,6 @@ const Customers = () => {
 	const columns = [
 		{ title: 'STT', dataIndex: 'index', key: 'index' },
 		{ title: 'Tên công ty', dataIndex: 'companyName', key: 'companyName' },
-		// { title: 'Email', dataIndex: 'email', key: 'email' },
-		// { title: 'Người đại diện', dataIndex: 'representFullName', key: 'representFullName' },
-		// { title: 'Số điện thoại', dataIndex: 'phoneNumber', key: 'phoneNumber' },
 		{
 			title: 'Bếp trưởng',
 			dataIndex: 'headChefFullName',
@@ -151,7 +149,7 @@ const Customers = () => {
 						<Select
 							value={record?.headChefFullName}
 							onChange={(value) => handleHeadChefChange(record, value)}
-							style={{ width: '90%' }} // Đảm bảo Select chiếm toàn bộ chiều rộng cột
+							style={{ width: '90%' }}
 							placeholder='Vui lòng chọn bếp trưởng'
 						>
 							{headChefs.map((hed, idx) => (
@@ -199,7 +197,7 @@ const Customers = () => {
 					<Space size='middle'>
 						<Tooltip title='Chỉnh sửa thông tin khách hàng'>
 							<Button
-								icon={<EditOutlined />}
+								icon={<EllipsisOutlined />}
 								onClick={() => {
 									setIdCustomerEdit(record.customerId);
 									setModalVisible(true);

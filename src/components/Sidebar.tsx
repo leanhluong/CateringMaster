@@ -16,6 +16,7 @@ import {
 	LogoutOutlined,
 	ProfileOutlined,
 	HomeOutlined,
+	SolutionOutlined,
 } from '@ant-design/icons';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -39,6 +40,13 @@ const Sidebar = ({ collapsed }: { collapsed: boolean }) => {
 					key: 'customers',
 					icon: <TeamOutlined />,
 					url: '/admin/customers',
+					label: 'Quản lí khách hàng',
+					roles: ['1'],
+				},
+				{
+					key: 'suppliers',
+					icon: <SolutionOutlined />,
+					url: '/admin/suppliers',
 					label: 'Quản lí khách hàng',
 					roles: ['1'],
 				},
@@ -206,7 +214,7 @@ const Sidebar = ({ collapsed }: { collapsed: boolean }) => {
 				{filteredMenu.map((group, index) => (
 					<div
 						key={index}
-						className='menu-group mb-4'
+						className='menu-group'
 					>
 						<div className='menu-title border-b border-gray-700 px-4 py-2 text-sm font-semibold uppercase tracking-wide text-gray-400'>
 							{group.title}
