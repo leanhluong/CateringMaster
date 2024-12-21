@@ -43,7 +43,6 @@ const ListOrder = () => {
 		status: '0',
 	});
 	const { RangePicker } = DatePicker;
-
 	const fetchData = async () => {
 		setLoading(true);
 		try {

@@ -5,8 +5,6 @@ import { CUSTOMER_ENDPOINTS } from '@/api/constants';
 import fetcher from '@/api/fetcher';
 import dayjs from 'dayjs';
 import 'dayjs/locale/vi';
-import axiosInstance from '@/api/axiosInstance';
-import { Span } from 'next/dist/trace';
 import OrderDetailsModal from '@/app/(customer)/customer/order/components/OrderDetailsModal';
 import { getCookie } from 'cookies-next';
 dayjs.locale('vi');
@@ -92,7 +90,7 @@ const ListOrderForHeadchef = () => {
 	const statusChange = async (orderID: string) => {
 		try {
 			const response = await fetcher(
-				`/api/Order/ConfirmCooking?orderID=${orderID}`,
+				`/api/Order/ConfirmDelivered?orderID=${orderID}`,
 				{
 					method: 'POST',
 				},

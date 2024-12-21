@@ -125,7 +125,7 @@ const ListOrderForManager = () => {
 	const statusChange = async (orderID: string) => {
 		try {
 			const response = await fetcher(
-				`/api/Order/ConfirmCooking?orderID=${orderID}`,
+				`/api/Order/ConfirmDelivered?orderID=${orderID}`,
 				{
 					method: 'POST',
 				},
