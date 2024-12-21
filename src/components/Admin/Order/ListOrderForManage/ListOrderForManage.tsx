@@ -1,11 +1,26 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { Table, Input, Button, Space, Select, Tag, Modal, Pagination, DatePicker, Popconfirm, message } from 'antd';
+import {
+	Table,
+	Input,
+	Button,
+	Space,
+	Select,
+	Tag,
+	Modal,
+	Pagination,
+	DatePicker,
+	Popconfirm,
+	message,
+	Card,
+} from 'antd';
 import { CUSTOMER_ENDPOINTS } from '@/api/constants';
 import fetcher from '@/api/fetcher';
 import dayjs from 'dayjs';
 import OrderDetailModal from '../OrderDetail/OrderDetailManageModal';
 import 'dayjs/locale/vi';
+import axiosInstance from '@/api/axiosInstance';
+import { Span } from 'next/dist/trace';
 dayjs.locale('vi');
 
 export interface ListOrderForManage {
@@ -52,7 +67,14 @@ const ListOrderForManager = () => {
 	const [data, setData] = useState<any>();
 	const [loading, setLoading] = useState(false);
 	const { RangePicker } = DatePicker;
+	const [headChefs, setListHeadChefs] = useState<any>([]);
+	const [listCustomers, setListCustomers] = useState<any>([]);
+	const [listDrivers, setListDrivers] = useState<any>([]);
+
 	const [params, setParams] = useState({
+		CustomerID: '',
+		HeadChefID: '',
+		DriverID: '',
 		TextSearch: '',
 		PageSize: 5,
 		CurrentPage: 1,
@@ -65,7 +87,8 @@ const ListOrderForManager = () => {
 		setLoading(true);
 		try {
 			const response = await fetcher(
-				`${CUSTOMER_ENDPOINTS.LIST_ORDER_FOR_MANAGER}?TextSearch=${params.TextSearch}&PageSize=${params.PageSize}&CurrentPage=${params.CurrentPage}
+				`${CUSTOMER_ENDPOINTS.LIST_ORDER_FOR_MANAGER}?CustomerID=${params.CustomerID}&HeadChefID=${params.HeadChefID}
+				&DriverID=${params.DriverID}&TextSearch=${params.TextSearch}&PageSize=${params.PageSize}&CurrentPage=${params.CurrentPage}
 				&StartDate=${params.StartDate}&EndDate=${params.EndDate}&status=${params.status}`,
 				{ method: 'GET' },
 				false,
@@ -85,7 +108,7 @@ const ListOrderForManager = () => {
 				{
 					method: 'POST',
 					headers: { 'Content-Type': 'application/json' },
-					body: JSON.stringify({ OrdertID: orderId  , status }),
+					body: JSON.stringify({ orderID: orderId, status }),
 				},
 				false,
 			);
@@ -98,34 +121,104 @@ const ListOrderForManager = () => {
 			}
 		} catch (error) {}
 	};
-	const statusChange = async (orderId: string) => {
+
+	const statusChange = async (orderID: string) => {
 		try {
-		  const response = await fetcher(
-			`/api/Order/ConfirmCooking`, 
-			{
-			  method: 'POST',
-			  headers: { 'Content-Type': 'application/json' },
-			  body: JSON.stringify({ ordertID: orderId }), 
-			},
-			false
-		  );
-		  if (response.ok) {
-			const result = await response.json();
-			fetchData();
-		  } else {
-		  }
-		} catch (error) {
+			const response = await fetcher(
+				`/api/Order/ConfirmCooking?orderID=${orderID}`,
+				{
+					method: 'POST',
+				},
+				false,
+			);
+			if (response.ok) {
+				const result = await response.json();
+				fetchData();
+			} else {
+			}
+		} catch (error) {}
+	};
+
+	const fetchListHeadChef = async () => {
+		try {
+			setLoading(true);
+			const res = await axiosInstance.get<any, any>('User/GetListHeadChef', {});
+			if (!!res?.isError) return;
+			setListHeadChefs(res?.data?.object);
+		} finally {
+			setLoading(false);
 		}
-	  };
-	  
+	};
+
+	const fetchListCustomer = async () => {
+		try {
+			const response = await fetcher(`/api/Customer/ListCustomer?IsActive=true&CurrentPage=1&PageSize=30`, {
+				method: 'GET',
+			});
+			const result = await response.json();
+			if (result.status === 0) {
+				setListCustomers(result?.object?.customers);
+			}
+		} catch (error) {
+			console.error('Error fetching customers:', error);
+		}
+	};
+
+	const fetchListDrive = async () => {
+		try {
+			const response = await fetcher('/api/Order/GetListDriver', { method: 'GET' });
+			const result = await response.json();
+			if (result.status === 0) {
+				setListDrivers(result?.object);
+			}
+		} catch (error) {
+			console.error('Error fetching customers:', error);
+		}
+	};
+
+	const handleDriverSelection = async (orderID: string, driverID: string) => {
+		try {
+			const response = await fetcher('/api/Order/AssignDriver', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ orderID, driverID }),
+			});
+			if (response.ok) {
+				message.success('Driver assigned successfully');
+				fetchData();
+			} else {
+				message.error('Failed to assign driver');
+			}
+		} catch (error) {
+			console.error('Error assigning driver:', error);
+		}
+	};
 
 	useEffect(() => {
 		fetchData();
+		fetchListHeadChef();
+		fetchListCustomer();
+		fetchListDrive();
 	}, [params]);
 
 	const handleShowDetails = (order: any) => {
 		setOrderDetail(order);
 		setIsDetailModalOpen(true);
+	};
+
+	const resetFilters = () => {
+		setParams({
+			...params,
+			CustomerID: '',
+			HeadChefID: '',
+			DriverID: '',
+			TextSearch: '',
+			PageSize: 5,
+			CurrentPage: 1,
+			StartDate: '',
+			EndDate: '',
+			status: '0',
+		});
 	};
 
 	const columns = [
@@ -179,7 +272,7 @@ const ListOrderForManager = () => {
 			render: (status: number, record: any) => (
 				<Select
 					value={status}
-					onChange={(value: number) => handleChageStatus(record.orderID, value)} 
+					onChange={(value: number) => handleChageStatus(record.orderID, value)}
 					style={{ width: '100%' }}
 					options={statusOptions.map((option) => ({
 						value: option.value,
@@ -192,6 +285,21 @@ const ListOrderForManager = () => {
 							</div>
 						),
 					}))}
+				/>
+			),
+		},
+		{
+			title: 'Lái xe',
+			dataIndex: 'driverName',
+			key: 'driverName',
+			render: (driverName: any, record: any) => (
+				<Select
+					allowClear
+					placeholder='Chọn lái xe'
+					className='w-full'
+					value={driverName}
+					options={listDrivers.map((listDrive: any) => ({ label: listDrive.fullName, value: listDrive.userID }))}
+					onChange={(driverID) => handleDriverSelection(record.orderID, driverID)}
 				/>
 			),
 		},
@@ -212,39 +320,19 @@ const ListOrderForManager = () => {
 			dataIndex: 'status',
 			key: 'status',
 			render: (status: number, record: ListOrderForManage) => {
-				if (status === 1)
+				
 					return (
 						<Button
 							type='primary'
 							onClick={() => statusChange(record.orderID)}
 						>
-							Admin
+						{status === 1 && 'Xác Nhận'}
+						{status === 2 && 'Bắt Đầu Nấu'}
+						{status === 3 && 'Đang giao'}
+						{status === 4 && 'Đã giao'}
+						{status === 5 && 'Chờ xác nhận'}
 						</Button>
 					);
-			},
-		},
-		{
-			title: '',
-			dataIndex: 'status',
-			key: 'status',
-			render: (status: number) => {
-				if (status === 2) return <Button type='primary'>Headchef</Button>;
-			},
-		},
-		{
-			title: '',
-			dataIndex: 'status',
-			key: 'status',
-			render: (status: number) => {
-				if (status === 3) return <Button type='primary'>Drive</Button>;
-			},
-		},
-		{
-			title: '',
-			dataIndex: 'status',
-			key: 'status',
-			render: (status: number) => {
-				if (status === 4) return <Button type='primary'>Customer</Button>;
 			},
 		},
 	];
@@ -252,10 +340,67 @@ const ListOrderForManager = () => {
 	return (
 		<>
 			<div className='z-0 flex min-h-screen flex-col p-4'>
-				<h2 className='my-5 text-center text-3xl font-semibold text-primary'>Order List</h2>
-				<div className='mb-6 flex flex-wrap items-center gap-4 border-b-2 p-4'>
-					<div className='flex items-center gap-2'>
-						<label className='font-medium text-gray-600'>Từ ngày:</label>
+				<h2 className='my-5 text-center text-2xl font-semibold text-primary'>Danh sách đơn hàng</h2>
+				<div className='mb-6 grid grid-cols-1 gap-4 md:grid-cols-3'>
+					<Card className='shadow-lg'>
+						<div className='flex items-center gap-4'>
+							<div className='flex h-12 w-12 items-center justify-center rounded-full bg-yellow-100'>
+								<i className='text-2xl text-yellow-500'>&#x1F6CD;</i>
+							</div>
+							<div>
+								<p className='text-xl font-semibold'>{data?.object?.Total}</p>
+								<p className='text-gray-500'>Orders</p>
+							</div>
+						</div>
+					</Card>
+					<Card className='shadow-lg'>
+						<div className='flex items-center gap-4'>
+							<div className='flex h-12 w-12 items-center justify-center rounded-full bg-blue-100'>
+								<i className='text-2xl text-blue-500'>&#x1F4E6;</i>
+							</div>
+							<div>
+								<p className='text-xl font-semibold'>56</p>
+								<p className='text-gray-500'>Total Pending</p>
+							</div>
+						</div>
+					</Card>
+					<Card className='shadow-lg'>
+						<div className='flex items-center gap-4'>
+							<div className='flex h-12 w-12 items-center justify-center rounded-full bg-green-100'>
+								<i className='text-2xl text-green-500'>&#x1F69A;</i>
+							</div>
+							<div>
+								<p className='text-xl font-semibold'>26</p>
+								<p className='text-gray-500'>Total Dispatch</p>
+							</div>
+						</div>
+					</Card>
+				</div>
+				<div className='mb-2 flex flex-col gap-4 border-b-2 pb-4'>
+					<div className='flex items-center justify-between gap-4 pr-20'>
+						<Space>
+							{[
+								{ label: 'Tất cả', value: '0' },
+								{ label: 'Chờ xác nhận', value: '1' },
+								{ label: 'Đã xác nhận', value: '2' },
+								{ label: 'Đang giao', value: '3' },
+								{ label: 'Đã giao', value: '4' },
+								{ label: 'Đã nhận hàng', value: '5' },
+							].map((status) => (
+								<Button
+									key={status.value}
+									type={params.status === status.value ? 'primary' : 'default'}
+									onClick={() =>
+										setParams((prev) => ({
+											...prev,
+											status: status.value,
+										}))
+									}
+								>
+									{status.label}
+								</Button>
+							))}
+						</Space>
 						<RangePicker
 							onChange={(dates) => {
 								if (dates) {
@@ -275,9 +420,45 @@ const ListOrderForManager = () => {
 							}}
 							value={[params.StartDate ? dayjs(params.StartDate) : null, params.EndDate ? dayjs(params.EndDate) : null]}
 							format='DD/MM/YYYY'
-							className='w-80' 
+							className='w-72'
 						/>
 					</div>
+				</div>
+				<div className='mb-6 flex flex-wrap items-center gap-4 border-b-2 p-4'>
+					<Select
+						showSearch
+						allowClear
+						placeholder='Lọc Theo Công ty'
+						className='w-64'
+						options={listCustomers.map((listCustomers: any) => ({
+							label: listCustomers.companyName,
+							value: listCustomers.customerId,
+						}))}
+						onChange={(value) => setParams({ ...params, CustomerID: value })}
+					/>
+					<Select
+						showSearch
+						allowClear
+						placeholder='Lọc Theo Đầu Bếp'
+						className='w-64'
+						options={headChefs.map((headChefs: any) => ({ label: headChefs.fullName, value: headChefs.userID }))}
+						onChange={(value) => setParams({ ...params, HeadChefID: value })}
+					/>
+					<Select
+						showSearch
+						allowClear
+						placeholder='Lọc Theo Lái Xe'
+						className='w-64'
+						options={listDrivers.map((listDrive: any) => ({ label: listDrive.fullName, value: listDrive.userID }))}
+						onChange={(value) => setParams({ ...params, DriverID: value })}
+					/>
+					<Button
+						onClick={resetFilters}
+						type='default'
+						className='rounded-md'
+					>
+						Đặt lại
+					</Button>
 					<div className='ml-auto flex items-center gap-2'>
 						<Input.Search
 							placeholder='Tìm kiếm đơn hàng'
@@ -289,28 +470,6 @@ const ListOrderForManager = () => {
 								}))
 							}
 							className='w-72'
-						/>
-					</div>
-					<div className='flex items-center gap-2'>
-						<label className='font-medium text-gray-600'>Trạng thái:</label>
-						<Select
-							style={{ width: 150 }}
-							value={params.status}
-							onChange={(value) =>
-								setParams((prev) => ({
-									...prev,
-									status: value,
-								}))
-							}
-							options={[
-								{ value: '0', label: 'Tất cả' },
-								{ value: '1', label: 'Chờ xác nhận' },
-								{ value: '2', label: 'Đã xác nhận' },
-								{ value: '3', label: 'Đang giao' },
-								{ value: '4', label: 'Đã giao' },
-								{ value: '5', label: 'Đã nhận hàng' },
-							]}
-							className='w-40'
 						/>
 					</div>
 				</div>

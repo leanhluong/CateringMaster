@@ -153,8 +153,8 @@ const Ingredient = () => {
 					disabled={!!record?.supplierID ? true : false}
 				>
 					{suppliers.map((supplier, idx) => (
-						<Option key={idx} value={supplier.supplierID}>
-							{supplier.supplierName}
+						<Option key={idx} value={supplier?.supplierID}>
+							{supplier?.supplierName}
 						</Option>
 					))}
 				</Select>
@@ -165,7 +165,7 @@ const Ingredient = () => {
 			dataIndex: 'requireDate',
 			key: 'requireDate',
 			render: (value: any) => (
-				<div>{dayjs(value).format("YYYY/MM/DD")}</div>
+				<div>{dayjs(value).format("DD/MM/YYYY")}</div>
 			),
 		},
 	];
@@ -177,8 +177,8 @@ const Ingredient = () => {
 					<div className="flex items-center justify-between mb-4">
 						<h1 className="mb-4 uppercase font-semibold">Quản lý nguyên liệu</h1>
 						<DatePicker
-							value={date}
-							onChange={(newDate) => setDate(newDate)}
+							value={date}    
+							onChange={(newDate) => setDate(dayjs(newDate, 'DD/MM').add(12, 'hour'))}
 							className="w-48"
 						/>
 					</div>
@@ -193,10 +193,15 @@ const Ingredient = () => {
 						current={params.CurrentPage}
 						pageSize={params.PageSize}
 						total={total}
-						onChange={(page) => setParams(pre => ({
-							...pre,
-							CurrentPage: page,
-						}))}
+						pageSizeOptions={['5', '10', '15', '20']}
+						showSizeChanger
+						onChange={(page, pageSize) =>
+							setParams((prev) => ({
+								...prev,
+								CurrentPage: page,
+								PageSize: pageSize,
+							}))
+						}
 						style={{ marginTop: '16px' }}
 					/>
 				</div>

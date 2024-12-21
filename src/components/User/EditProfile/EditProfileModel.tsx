@@ -23,12 +23,7 @@ const EditProfileModal = ({ isVisible, onClose, setData }: EditProfileModalProps
 			const profileData = response.data.object;
 			form.setFieldsValue({
 				...profileData,
-				sex:
-					profileData.sex === 1
-						? 'Nam'
-						: profileData.sex === 0
-						? 'Nữ'
-						: 'Không xác định', 
+				sex: profileData.sex === 1 ? 'Nam' : profileData.sex === 0 ? 'Nữ' : 'Không xác định',
 			});
 			setAvatar(profileData.avatar || '/images/user.jpg');
 		} catch (error) {
@@ -129,6 +124,9 @@ const EditProfileModal = ({ isVisible, onClose, setData }: EditProfileModalProps
 			<Form
 				form={form}
 				layout='vertical'
+				initialValues={{
+					sex: 'Không xác định', 
+				}}
 			>
 				<Form.Item
 					name='avatar'
@@ -152,7 +150,10 @@ const EditProfileModal = ({ isVisible, onClose, setData }: EditProfileModalProps
 					label='email'
 					rules={[{ required: true, message: 'Vui lòng nhập Email!' }]}
 				>
-					<Input readOnly disabled={!isEditing} />
+					<Input
+						readOnly
+						disabled={!isEditing}
+					/>
 				</Form.Item>
 				<Form.Item
 					name='fullName'
@@ -168,16 +169,13 @@ const EditProfileModal = ({ isVisible, onClose, setData }: EditProfileModalProps
 					<Input disabled={!isEditing} />
 				</Form.Item>
 				<Form.Item
-					name='sex' 
+					name='sex'
 					label='Giới tính'
 				>
-					<Select
-						defaultValue={form.getFieldValue('sex')}
-						disabled={!isEditing}
-					>
-						<Select.Option value="1">Nam</Select.Option>
-						<Select.Option value="2">Nữ</Select.Option>
-						<Select.Option value="0">Không xác định</Select.Option>
+					<Select disabled={!isEditing}>
+						<Select.Option value='1'>Nam</Select.Option>
+						<Select.Option value='2'>Nữ</Select.Option>
+						<Select.Option value='0'>Không xác định</Select.Option>
 					</Select>
 				</Form.Item>
 				<Form.Item

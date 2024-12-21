@@ -6,7 +6,7 @@ import dayjs from 'dayjs';
 interface OrderDetailsModalProps {
 	isVisible: boolean;
 	onClose: () => void;
-	orderDetailss: OrderListForUser | undefined;
+	orderDetailss:any;
 }
 
 const OrderDetailsModal = ({ isVisible, onClose, orderDetailss }: OrderDetailsModalProps) => {

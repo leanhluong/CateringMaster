@@ -30,22 +30,23 @@ export const LoginForm = () => {
 
 				switch (responseData.object.roleType) {
 					case 1:
-						router.push('/management/dashboard');
+						router.push('/admin/customers');
 						break;
 					case 2:
-						router.push('/manage_customer/home');
+						if(!responseData.object.isFirstLogin) router.push('/customer/profile');
+						else router.push('/customer/home');
 						break;
 					case 3:
-						router.push('/management_headchef/menu');
+						router.push('/headchef/menu');
 						break;
 					case 4:
-						router.push('/management_headchef/menu');
+						router.push('/customer/home');
 						break;
 					case 5:
-						router.push('/management_headchef/menu');
+						router.push('/customer/home');
 						break;
 					default:
-						router.push('/manage_customer/home');
+						router.push('/customer/home');
 						break;
 				}
 			} else {
@@ -71,9 +72,10 @@ export const LoginForm = () => {
 						src={'/images/logo.png'}
 						alt=''
 						fill
+						priority
 					/>
 				</div>
-				<p className='mt-4 text-center text-4xl font-bold italic'>Login</p>
+				<p className='mt-4 text-center text-4xl font-bold italic'>Đăng nhập</p>
 			</div>
 
 			<Form
@@ -87,8 +89,8 @@ export const LoginForm = () => {
 					name='email'
 					label='Email'
 					rules={[
-						{ required: true, message: 'Please input your Email!' },
-						{ type: 'email', message: 'The input is not valid E-mail!' },
+						{ required: true, message: 'Vui lòng nhập Email của bạn!' },
+						{ type: 'email', message: 'Email đầu vào không hợp lệ!' },
 					]}
 					className='dasdas123 w-full'
 				>
@@ -100,22 +102,24 @@ export const LoginForm = () => {
 
 				<Form.Item<FormValues>
 					name='password'
-					label='Password'
-					rules={[{ required: true, message: 'Please input your password!' }]}
+					label='Mật Khẩu'
+					rules={[{ required: true, message: 'Vui lòng nhập mật khẩu của bạn!' }]}
 				>
-					<Input.Password placeholder='Password' />
+					<Input.Password
+						placeholder='Password'
+						autoComplete='current-password' 
+					/>
 				</Form.Item>
 
 				<div className='flex w-full justify-between px-3'>
 					<Form.Item<FormValues>
 						name='remember'
 						valuePropName='checked'
-						//wrapperCol={{ offset: 8, span: 16 }}
 					>
-						<Checkbox>Remember me</Checkbox>
+						<Checkbox>Nhớ tài khoản</Checkbox>
 					</Form.Item>
 
-					<Link href='/forgot-password'>Forgot Password?</Link>
+					<Link href='/forgot-password'>Quên mật khẩu?</Link>
 				</div>
 
 				<Button
@@ -125,12 +129,12 @@ export const LoginForm = () => {
 					loading={isLoading}
 					shape='round'
 				>
-					Sign in
+					Đăng nhập
 				</Button>
 			</Form>
 
 			<div className='mt-8 text-center'>
-				<p>
+				{/* <p>
 					Don’t have any account ?
 					<Link
 						href={'/register'}
@@ -143,9 +147,9 @@ export const LoginForm = () => {
 							Register
 						</Button>
 					</Link>
-				</p>
+				</p> */}
 				<div className='mt-2'>
-					<p>or sign in with:</p>
+					<p>Đăng nhập với</p>
 					<Button
 						icon={<GoogleOutlined />}
 						className='mt-2'

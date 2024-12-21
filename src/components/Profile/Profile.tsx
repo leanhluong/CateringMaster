@@ -34,7 +34,7 @@ const ProfilePage = () => {
 			if (response.data.statusCode === 200) {
 				message.success('Cập nhật thông tin thành công!');
 				setEditMode(false);
-				setOriginalData(values); // Cập nhật dữ liệu gốc sau khi lưu
+				setOriginalData(values); 
 			} else {
 				message.error('Cập nhật thất bại!');
 			}
@@ -44,7 +44,7 @@ const ProfilePage = () => {
 	};
 
 	const handleCancel = () => {
-		form.setFieldsValue(originalData); // Reset form về dữ liệu gốc
+		form.setFieldsValue(originalData); 
 		setEditMode(false);
 	};
 

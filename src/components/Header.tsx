@@ -2,7 +2,6 @@
 import Image from 'next/image';
 import { Avatar, Dropdown, Form, message, MenuProps, Badge } from 'antd';
 import {
-	BellOutlined,
 	CheckCircleOutlined,
 	LockOutlined,
 	LogoutOutlined,
@@ -30,7 +29,6 @@ const Header = ({ toggleCollapsed, collapsed }: any) => {
 	const [isConfirmMealVisible, setConfirmMealVisible] = useState(false);
 	const [avatar, setAvatar] = useState('/images/user.jpg');
 	const [data, setData] = useState<any>();
-	const [form] = Form.useForm();
 	const router = useRouter();
 
 	const handleMenuClick = ({ key }: any) => {
@@ -75,7 +73,6 @@ const Header = ({ toggleCollapsed, collapsed }: any) => {
 	const viewProfile = async () => {
 		try {
 			const response = await axiosInstance.get('/User/ViewProfile', {});
-			form.setFieldsValue(response.data.object);
 			setAvatar(response.data.object.avatar || '/images/user.jpg');
 			setData(response.data.object);
 		} catch (error) {
@@ -98,6 +95,7 @@ const Header = ({ toggleCollapsed, collapsed }: any) => {
 							width={80}
 							height={80}
 							className='mr-2'
+							priority
 						/>
 					</span>
 					{!collapsed && <h1 className='text-2xl font-semibold text-gray-800'>An Anh Catering</h1>}

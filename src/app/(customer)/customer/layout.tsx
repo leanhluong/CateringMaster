@@ -1,15 +1,24 @@
 'use client';
-import { ReactNode, useState } from 'react';
+import { ReactNode, useState, useEffect } from 'react';
 import Header from '../../../components/Header';
-import Sidebar from '../components/Sidebar';
 import Footer from '../../../components/Footer';
 import clsx from 'clsx';
+import Sidebar from '@/components/Sidebar';
 
-const HeadChefLayout = ({ children }: { children: ReactNode }) => {
+const CustomerLayout = ({ children }: { children: ReactNode }) => {
 	const [collapsed, setCollapsed] = useState(false);
+	const [hydrated, setHydrated] = useState(false);
+
+	useEffect(() => {
+		setHydrated(true);
+	}, []);
+
 	const toggleCollapsed = () => {
 		setCollapsed(!collapsed);
 	};
+
+	if (!hydrated) return null; 
+
 	return (
 		<div className='flex min-h-screen flex-col'>
 			<Header
@@ -27,4 +36,5 @@ const HeadChefLayout = ({ children }: { children: ReactNode }) => {
 	);
 };
 
-export default HeadChefLayout;
+export default CustomerLayout;
+

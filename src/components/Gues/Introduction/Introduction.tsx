@@ -87,6 +87,7 @@ const Introduction = () => {
 						width={200}
 						height={150}
 						className='rounded-lg shadow-md transition hover:scale-105'
+						priority
 					/>
 					<Image
 						src='/images/logo.png'

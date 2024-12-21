@@ -142,13 +142,13 @@ export const Header = () => {
 				</div>
 
 				<div className='flex items-center space-x-4'>
-					<Link
+					{/* <Link
 						className={isActive('/login')}
 						href='/login'
 					>
 						<UserOutlined />
 						<span className='ml-1'>Đăng ký / Đăng nhập</span>
-					</Link>
+					</Link> */}
 					<Dropdown menu={{ items: menuNgonNguItems }}>
 						<Button type='link'>
 							<Image
