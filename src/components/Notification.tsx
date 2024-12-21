@@ -80,9 +80,7 @@ const NotificationDropdown = () => {
     const startConnection = async () => {
       try {
         await connection.start();
-        console.log('SignalR connected');
       } catch (err) {
-        console.error('SignalR connection error:', err);
         setTimeout(startConnection, 5000); 
       }
     };
@@ -93,8 +91,8 @@ const NotificationDropdown = () => {
     return () => {
       connection
         .stop()
-        .then(() => console.log('SignalR disconnected'))
-        .catch((err) => console.error('Error disconnecting SignalR:', err));
+        .then()
+        .catch();
     };
   }, []);
 

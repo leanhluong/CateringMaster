@@ -13,7 +13,7 @@ import { CUSTOMER_ENDPOINTS } from '@/api/constants';
 import fetcher from '@/api/fetcher';
 import dayjs from 'dayjs';
 import 'dayjs/locale/vi';
-import OrderDetailsModal from '@/app/(customer)/manage_customer/order/components/OrderDetailsModal';
+import OrderDetailsModal from '@/app/(customer)/customer/order/components/OrderDetailsModal';
 dayjs.locale('vi');
 
 export interface OrderListForUser {

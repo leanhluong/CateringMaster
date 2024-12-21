@@ -101,7 +101,7 @@ const Menu = () => {
                         <Button
                             icon={record.weeklyMenuStatus === -1 ? <PlusOutlined /> : record.weeklyMenuStatus === 2 ? <EyeOutlined /> : <EditOutlined />}
                             onClick={() => {
-                                router.push(`/management_headchef/menu/${record.customerID}`);
+                                router.push(`/headchef/menu/${record.customerID}`);
                             }}
                             type="primary"
                         >

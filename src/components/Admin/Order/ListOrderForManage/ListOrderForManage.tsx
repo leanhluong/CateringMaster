@@ -331,7 +331,6 @@ const ListOrderForManager = () => {
 						{status === 3 && 'Đang giao'}
 						{status === 4 && 'Đã giao'}
 						{status === 5 && 'Chờ xác nhận'}
-
 						</Button>
 					);
 			},

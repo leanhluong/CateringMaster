@@ -126,7 +126,7 @@ const FoodSelectorTable = () => {
 			if (response?.ok) {
 				getMenuDetail();
 				message.success('Thêm thực đơn thành công!');
-				router.push('/management_headchef/menu');
+				router.push('/headchef/menu');
 			} else {
 				message.error('Menu đã được tạo');
 			}

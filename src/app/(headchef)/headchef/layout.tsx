@@ -5,11 +5,10 @@ import Footer from '../../../components/Footer';
 import clsx from 'clsx';
 import Sidebar from '@/components/Sidebar';
 
-const AdminLayout = ({ children }: { children: ReactNode }) => {
+const HeadChefLayout = ({ children }: { children: ReactNode }) => {
 	const [collapsed, setCollapsed] = useState(false);
 	const [hydrated, setHydrated] = useState(false);
 
-	// Đảm bảo hydration hoàn tất trước khi hiển thị giao diện phụ thuộc trạng thái
 	useEffect(() => {
 		setHydrated(true);
 	}, []);
@@ -18,7 +17,7 @@ const AdminLayout = ({ children }: { children: ReactNode }) => {
 		setCollapsed(!collapsed);
 	};
 
-	if (!hydrated) return null; // Tránh render cho đến khi hydration hoàn tất
+	if (!hydrated) return null; 
 
 	return (
 		<div className='flex min-h-screen flex-col'>
@@ -37,4 +36,4 @@ const AdminLayout = ({ children }: { children: ReactNode }) => {
 	);
 };
 
-export default AdminLayout;
+export default HeadChefLayout;

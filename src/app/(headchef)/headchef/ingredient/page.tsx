@@ -168,7 +168,7 @@ const IngredientSummary = () => {
 			</div>
 			<div className='mb-4 flex'>
 				<Button
-					onClick={() => router.push('/management_headchef/list-demo')}
+					onClick={() => router.push('/headchef/list-demo')}
 					className='w-full'
 				>
 					Tổng hợp nguyên liệu theo từng khách hàng

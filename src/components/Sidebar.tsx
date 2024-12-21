@@ -1,4 +1,4 @@
-import { Menu } from 'antd';
+import { Menu, message } from 'antd';
 import {
 	DashboardOutlined,
 	UserOutlined,
@@ -18,233 +18,210 @@ import {
 	HomeOutlined,
 } from '@ant-design/icons';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { getCookie } from 'cookies-next';
+import { usePathname, useRouter } from 'next/navigation';
+import { deleteCookie, getCookie } from 'cookies-next';
+import { ENDPOINTS } from '@/api/constants';
+import fetcher from '@/api/fetcher';
+import { parseResponseBody } from '@/api/util';
+import { useEffect, useState } from 'react';
 
-const getRole = getCookie('roleType')?.toString();
-
-const listMenu = [
-	{
-		title: 'Tổng quát',
-		items: [
-			{
-				key: '1',
-				icon: <DashboardOutlined />,
-				url: '/management/dashboard',
-				label: <Link href='/management/dashboard'>Thống kê</Link>,
-				roles: ['1'], 
-			},
-			{
-				key: '2',
-				icon: <UserOutlined />,
-				url: '/management/users',
-				label: <Link href='/management/users'>Quản lí người dùng</Link>,
-				roles: ['1'], 
-			},
-			{
-				key: '3',
-				icon: <TeamOutlined />,
-				url: '/management/customers',
-				label: <Link href='/management/customers'>Quản lí khách hàng</Link>,
-				roles: ['1'], 
-			},
-			{
-				key: '4',
-				icon: <FileTextOutlined />,
-				url: '/management/blogs',
-				label: <Link href='/management/blogs'>Quản lí bài viết</Link>,
-				roles: ['1'], 
-			},
-			{
-				key: '1',
-				icon: <HomeOutlined />,
-				url: '/manage_customer/home',
-				label: <Link href='/manage_customer/home'>Trang chủ</Link>,
-				roles: ['2'], 
-			},
-			{
-				key: '1',
-				icon: <ShoppingCartOutlined />,
-				url: "/management_headchef/ingredient",
-				label: <Link href="/management_headchef/ingredient">Nguyên liệu</Link>,
-				roles: ['3'], 
-			},
-			{
-				key: '2',
-				icon: <MenuOutlined />,
-				url: "/management_headchef/menu",
-				label: <Link href="/management_headchef/menu">Danh Sách Khách hàng</Link>,
-				roles: ['3'], 
-			},
-			{
-				key: '2',
-				icon: <ShoppingCartOutlined />,
-				url: "/management_headchef/menuConfiguration",
-				label: <Link href="/management_headchef/menuConfiguration">Cấu hình menu</Link>,
-				roles: ['3'], 
-			},
-		],
-	},
-	{
-		title: 'Thực đơn và đơn hàng',
-		items: [
-			{
-				key: '5',
-				icon: <InboxOutlined />,
-				url: '/management/foods',
-				label: <Link href='/management/foods'>Quản lí món ăn</Link>,
-				roles: ['1'], 
-			},
-			{
-				key: '6',
-				icon: <ReadOutlined />,
-				url: '/management/menu',
-				label: <Link href='/management/menus'>Quản lý thực đơn</Link>,
-				roles: ['1'],
-			},
-			{
-				key: '7',
-				icon: <ShoppingOutlined />,
-				url: '/management/order',
-				label: <Link href='/management/orders'>Quản lý đơn hàng</Link>,
-				roles: ['1'],
-			},
-			{
-				key: '8',
-				icon: <ShoppingCartOutlined />,
-				url: '/management/ingredients',
-				label: <Link href='/management/ingredients'>Quản lý nguyên liệu</Link>,
-				roles: ['1'],
-			},
-			{
-				key: '9',
-				icon: <InboxOutlined />,
-				url: '/management/confirms',
-				label: <Link href='/management/confirms'>Xác nhận nguyên liệu</Link>,
-				roles: ['1'],
-			},
-			{
-				key: '2',
-				icon: <ShoppingCartOutlined />,
-				url: '/manage_customer/order',
-				label: <Link href='/manage_customer/order'>Đặt hàng Thêm</Link>,
-				roles: ['2'],
-			},
-			{
-				key: '3',
-				icon: <ShoppingOutlined />,
-				url: '/manage_customer/list-order',
-				label: <Link href='/manage_customer/list-order'>Đơn hàng</Link>,
-				roles: ['2'],
-			},
-			{
-				key: '4',
-				icon: <ProfileOutlined />,
-				url: '/manage_customer/menu',
-				label: <Link href='/manage_customer/menu'>Thực đơn hàng tuần</Link>,
-				roles: ['2'],
-			},
-			{
-				key: '7',
-				icon: <ShoppingOutlined />,
-				url: "/management_headchef/list-order",
-				label: <Link href='/management_headchef/list-order'>Quản lý đơn hàng</Link>,
-				roles: ['3'],
-			},
-		],
-	},
-	{
-		title: 'Hỗ trợ',
-		items: [
-			{
-				key: '10',
-				icon: <MessageOutlined />,
-				url: '/management/messages',
-				label: <Link href='/management/messages'>Tin nhắn</Link>,
-				roles: ['1'],
-			},
-			{
-				key: '11',
-				icon: <CommentOutlined />,
-				url: '/management/feedbacks',
-				label: <Link href='/management/feedbacks'>Quản lí phản hồi</Link>,
-				roles: ['1'],
-			},
-			{
-				key: '12',
-				icon: <ContactsOutlined />,
-				url: '/management/contacts',
-				label: <Link href='/management/contacts'>Quản lí liên hệ</Link>,
-				roles: ['1'],
-			},
-			{
-				key: '6',
-				icon: <MessageOutlined />,
-				url: '/manage_customer/messenger',
-				label: <Link href='/manage_customer/messenger'>Tin nhắn</Link>,
-				roles: ['2'],
-			},
-			{
-				key: '7',
-				icon: <CommentOutlined />,
-				url: '/manage_customer/feedback',
-				label: <Link href='/manage_customer/feedback'>Phản hồi</Link>,
-				roles: ['2'],
-			},
-		],
-	},
-	{
-		title: 'Tài Khoản',
-		items: [
-			{
-				key: '8',
-				icon: <UserOutlined />,
-				url: '/manage_customer/profile',
-				label: <Link href='/manage_customer/profile'>Thông tin cá nhân</Link>,
-				roles: ['1', '2','3','4','5','6'],
-			},
-			{
-				key: '13',
-				icon: <SettingOutlined />,
-				url: '#',
-				label: <Link href='#'>Cài đặt</Link>,
-				roles: ['1', '2', '3'],
-			},
-			{
-				key: '14',
-				icon: <LogoutOutlined />,
-				url: '#',
-				label: <Link href='#'>Đăng xuất</Link>,
-				roles: ['1', '2', '3'],
-			},
-		],
-	},
-];
-
-const Sidebar = ({ collapsed }: any) => {
+const Sidebar = ({ collapsed }: { collapsed: boolean }) => {
 	const pathName = usePathname();
+	const router = useRouter();
+	const [getRole, setGetRole] = useState(getCookie('roleType')?.toString());
 
-	const filteredMenu = listMenu.map((group) => ({
-		...group,
-		items: group.items.filter((item) => item.roles.includes(getRole || '')),
-	})).filter((group) => group.items.length > 0);
+	const listMenu = [
+		{
+			title: 'Tổng quát',
+			items: [
+				{ key: 'users', icon: <UserOutlined />, url: '/admin/users', label: 'Quản lí người dùng', roles: ['1'] },
+				{
+					key: 'customers',
+					icon: <TeamOutlined />,
+					url: '/admin/customers',
+					label: 'Quản lí khách hàng',
+					roles: ['1'],
+				},
+				{ key: 'blogs', icon: <FileTextOutlined />, url: '/admin/blogs', label: 'Quản lí bài viết', roles: ['1'] },
+				{ key: 'home', icon: <HomeOutlined />, url: '/customer/home', label: 'Trang chủ', roles: ['2'] },
+				{
+					key: 'ingredients',
+					icon: <ShoppingCartOutlined />,
+					url: '/headchef/ingredient',
+					label: 'Nguyên liệu',
+					roles: ['3'],
+				},
+				{
+					key: 'menu',
+					icon: <MenuOutlined />,
+					url: '/headchef/menu',
+					label: 'Danh Sách Khách hàng',
+					roles: ['3'],
+				},
+				{
+					key: 'menuConfig',
+					icon: <ShoppingCartOutlined />,
+					url: '/headchef/menuConfiguration',
+					label: 'Cấu hình menu',
+					roles: ['3'],
+				},
+			],
+		},
+		{
+			title: 'Thực đơn và đơn hàng',
+			items: [
+				{ key: 'foods', icon: <InboxOutlined />, url: '/admin/foods', label: 'Quản lí món ăn', roles: ['1'] },
+				{ key: 'menus', icon: <ReadOutlined />, url: '/admin/menus', label: 'Quản lý thực đơn', roles: ['1'] },
+				{ key: 'orders', icon: <ShoppingOutlined />, url: '/admin/orders', label: 'Quản lý đơn hàng', roles: ['1'] },
+				{
+					key: 'ingredients',
+					icon: <ShoppingCartOutlined />,
+					url: '/admin/ingredients',
+					label: 'Quản lý nguyên liệu',
+					roles: ['1'],
+				},
+				{
+					key: 'confirms',
+					icon: <InboxOutlined />,
+					url: '/admin/confirms',
+					label: 'Xác nhận nguyên liệu',
+					roles: ['1'],
+				},
+				// {
+				// 	key: 'customerOrder',
+				// 	icon: <ShoppingCartOutlined />,
+				// 	url: '/customer/order',
+				// 	label: 'Đặt hàng Thêm',
+				// 	roles: ['2'],
+				// },
+				{
+					key: 'listOrder',
+					icon: <ShoppingOutlined />,
+					url: '/customer/list-order',
+					label: 'Đơn hàng',
+					roles: ['2'],
+				},
+				{
+					key: 'weeklyMenu',
+					icon: <ProfileOutlined />,
+					url: '/customer/menu',
+					label: 'Thực đơn hàng tuần',
+					roles: ['2'],
+				},
+				{
+					key: 'chefOrder',
+					icon: <ShoppingOutlined />,
+					url: '/headchef/list-order',
+					label: 'Quản lý đơn hàng',
+					roles: ['3'],
+				},
+			],
+		},
+		{
+			title: 'Hỗ trợ',
+			items: [
+				{ key: 'messages', icon: <MessageOutlined />, url: '/admin/messages', label: 'Tin nhắn', roles: ['1'] },
+				{
+					key: 'feedbacks',
+					icon: <CommentOutlined />,
+					url: '/admin/feedbacks',
+					label: 'Quản lí phản hồi',
+					roles: ['1'],
+				},
+				{
+					key: 'contacts',
+					icon: <ContactsOutlined />,
+					url: '/admin/contacts',
+					label: 'Quản lí liên hệ',
+					roles: ['1'],
+				},
+				{
+					key: 'customerMessages',
+					icon: <MessageOutlined />,
+					url: '/customer/messenger',
+					label: 'Tin nhắn',
+					roles: ['2'],
+				},
+				{
+					key: 'customerFeedback',
+					icon: <CommentOutlined />,
+					url: '/customer/feedback',
+					label: 'Phản hồi',
+					roles: ['2'],
+				},
+			],
+		},
+		{
+			title: 'Tài Khoản',
+			items: [
+				{
+					key: 'profile',
+					icon: <UserOutlined />,
+					url: '/customer/profile',
+					label: 'Thông tin cá nhân',
+					roles: ['1', '2', '3', '4', '5', '6'],
+				},
+				{ key: 'settings', icon: <SettingOutlined />, url: '/settings', label: 'Cài đặt', roles: ['1', '2', '3'] },
+				{ key: 'logout', icon: <LogoutOutlined />, url: '/login', label: (
+					<span onClick={()=>handleLogout()}>
+						Đăng xuất
+					</span>
+				), roles: ['1', '2', '3'] },
+			],
+		},
+	];
+
+	const handleLogout = async () => {
+		try {
+			const response = await fetcher(ENDPOINTS.LOGOUT, { method: 'GET' }).then((resp) => parseResponseBody<any>(resp));
+			if (response?.isOk) {
+				await fetch('/api/logout', {
+					method: 'GET',
+				});
+				setGetRole(undefined);
+				message.success('Đăng xuất thành công ... ');
+				router.push('/login');
+			} else {
+				message.error(response?.data?.object);
+			}
+		} catch (error) {
+			message.error('An error occurred while logging out');
+		}
+	};
+
+	useEffect(() => {
+		setGetRole(getCookie('roleType')?.toString());
+	}, []);
+
+	const filteredMenu = listMenu
+		.map((group) => ({
+			...group,
+			items: group.items.filter((item) => item.roles.includes(getRole || '')),
+		}))
+		.filter((group) => group.items.length > 0);
 
 	return (
 		<aside className='fixed flex h-full w-64 flex-col text-white shadow-lg'>
 			<div className='menu-container overflow-y-auto'>
 				{filteredMenu.map((group, index) => (
-					<div key={index} className='menu-group mb-4'>
+					<div
+						key={index}
+						className='menu-group mb-4'
+					>
 						<div className='menu-title border-b border-gray-700 px-4 py-2 text-sm font-semibold uppercase tracking-wide text-gray-400'>
 							{group.title}
 						</div>
 						<Menu
 							theme='light'
 							mode='inline'
-							defaultSelectedKeys={['1']}
-							selectedKeys={group.items
-								?.filter((item) => pathName.startsWith(item.url))
-								.map((item) => item.key)}
-							items={group.items}
+							defaultSelectedKeys={['dashboard']}
+							selectedKeys={group.items.filter((item) => pathName.startsWith(item.url)).map((item) => item.key)}
+							items={group.items.map((item) => ({
+								key: item.key,
+								icon: item.icon,
+								label: <Link href={item.url}>{item.label}</Link>,
+								onClick: item.key === '14' ? handleLogout : undefined,
+							}))}
 							inlineCollapsed={collapsed}
 						/>
 					</div>
