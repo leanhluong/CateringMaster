@@ -18,6 +18,7 @@ interface ListHeadChef {
 interface ListKey {
 	codeValue: string;
 	description: string;
+	color: string;
 }
 
 const Customers = () => {
