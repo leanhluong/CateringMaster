@@ -47,7 +47,7 @@ const Sidebar = ({ collapsed }: { collapsed: boolean }) => {
 					key: 'suppliers',
 					icon: <SolutionOutlined />,
 					url: '/admin/suppliers',
-					label: 'Quản lí khách hàng',
+					label: 'Quản lí nhà cung cấp',
 					roles: ['1'],
 				},
 				{ key: 'blogs', icon: <FileTextOutlined />, url: '/admin/blogs', label: 'Quản lí bài viết', roles: ['1'] },

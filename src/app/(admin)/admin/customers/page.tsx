@@ -6,6 +6,7 @@ import CustomerModal from './components/CustomerModal';
 import axiosInstance from '@/api/axiosInstance';
 import EatModal from './components/EatModal';
 import EditCustomerModal from './components/EditCustomerModal';
+import * as signalR from '@microsoft/signalr';
 
 const { Option } = Select;
 
@@ -114,6 +115,28 @@ const Customers = () => {
 	useEffect(() => {
 		getListHeadChef();
 		getSystemKey();
+		const connection = new signalR.HubConnectionBuilder()
+			  .withUrl(`${process.env.NEXT_PUBLIC_API_URL}/WebHub`)
+			  .configureLogging(signalR.LogLevel.Information)
+			  .build();
+		
+			const startConnection = async () => {
+			  try {
+				await connection.start();
+			  } catch (err) {
+				setTimeout(startConnection, 5000); 
+			  }
+			};
+			connection.on('UpdateCustomer', () => {
+				getListCustomer();
+			});
+			startConnection();
+			return () => {
+			  connection
+				.stop()
+				.then()
+				.catch();
+			};
 	}, []);
 
 	const assignHeadChef = async (record: any, headChefID: string) => {

@@ -26,14 +26,14 @@ export const LoginForm = () => {
 			const responseData = await login(payload);
 			if (responseData?.isOk) {
 				await fetch('/api/login', { method: 'post', body: JSON.stringify(responseData) });
-				messageApi.success('Đăng nhập thành công .......');
+				messageApi.success('Đăng nhập thành công');
 
 				switch (responseData.object.roleType) {
 					case 1:
 						router.push('/admin/customers');
 						break;
 					case 2:
-						if(!responseData.object.isFirstLogin) router.push('/customer/profile');
+						if(responseData.object.isFirstLogin) router.push('/customer/profile');
 						else router.push('/customer/home');
 						break;
 					case 3:
