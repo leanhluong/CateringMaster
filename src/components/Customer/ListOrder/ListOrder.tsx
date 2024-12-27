@@ -124,7 +124,7 @@ const ListOrder = () => {
 				return <span>
 					<span>{companyName.length > maxLength ? `${companyName.slice(0, maxLength)}...` : companyName}</span>
 					<br></br>
-					<span style={{ color: '#888' }}>{record?.address.length > maxLength ? `${record?.address.slice(0, maxLength)}...` : record?.address}</span>
+					<span style={{ color: '#888' }}>{record?.address?.length > maxLength ? `${record?.address.slice(0, maxLength)}...` : record?.address}</span>
 				</span>
 			},
 		},
@@ -156,7 +156,7 @@ const ListOrder = () => {
 			render: (driverName: string, record: any) => {
 				const maxLength = 13;
 				return <span>
-					<span>{driverName.length > maxLength ? `${driverName.slice(0, maxLength)}...` : driverName}</span>
+					<span>{driverName?.length > maxLength ? `${driverName.slice(0, maxLength)}...` : driverName}</span>
 					<br></br>
 					<span style={{ color: '#888' }}>{record?.driverPhone}</span>
 				</span>
@@ -169,7 +169,7 @@ const ListOrder = () => {
 			render: (hcName: string, record: any) => {
 				const maxLength = 13;
 				return <span>
-					<span>{hcName.length > maxLength ? `${hcName.slice(0, maxLength)}...` : hcName}</span>
+					<span>{hcName?.length > maxLength ? `${hcName.slice(0, maxLength)}...` : hcName}</span>
 					<br></br>
 					<span style={{ color: '#888' }}>{record?.hcPhone}</span>
 				</span>

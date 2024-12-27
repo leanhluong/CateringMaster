@@ -144,21 +144,21 @@ const Users = () => {
                 </Select>
             ),
         },
-        {
-            title: "Trạng thái",
-            dataIndex: "isActive",
-            key: "isActive",
-            render: (isActive: boolean) => (
-                <span
-                    className={`px-2 py-1 text-sm font-medium rounded border ${isActive
-                        ? "bg-green-100 text-green-700 border-green-500"
-                        : "bg-red-100 text-red-700 border-red-500"
-                        }`}
-                >
-                    {isActive ? "Đang hoạt động" : "Đã chặn"}
-                </span>
-            ),
-        },
+        // {
+        //     title: "Trạng thái",
+        //     dataIndex: "isActive",
+        //     key: "isActive",
+        //     render: (isActive: boolean) => (
+        //         <span
+        //             className={`px-2 py-1 text-sm font-medium rounded border ${isActive
+        //                 ? "bg-green-100 text-green-700 border-green-500"
+        //                 : "bg-red-100 text-red-700 border-red-500"
+        //                 }`}
+        //         >
+        //             {isActive ? "Đang hoạt động" : "Đã chặn"}
+        //         </span>
+        //     ),
+        // },
         {
             title: 'Hành động',
             key: 'action',
