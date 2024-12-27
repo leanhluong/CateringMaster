@@ -120,7 +120,7 @@ const MealItemsModal = ({ mealShiftID, price, onCancel, onSelect, modalPosition 
 
 			if (response.ok) {
 				message.success('Dữ liệu đã được gửi thành công!');
-				onSelect && onSelect();
+				onSelect();
 			} else {
 				message.error('Có lỗi khi gửi dữ liệu!');
 			}

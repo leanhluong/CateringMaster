@@ -356,9 +356,8 @@ const FoodSelectorTable = () => {
 				</div>
 				<RiceSelectorModal
 					isVisible={isRiceSelectModal}
-					onClose={() => {
-						setIsRiceSelectModal(false), getMenuDetail();
-					}}
+					onClose={() => {setIsRiceSelectModal(false)}}
+					onSucces={() => {getMenuDetail()}}
 					customerID={customerID}
 					menuGroupID={selectedMenuDetails.menuGroupID}
 					menuDate={selectedMenuDetails.menuDate}
@@ -366,9 +365,8 @@ const FoodSelectorTable = () => {
 				/>
 				<EditMenuModal
 					isVisible={isEditMenuModal}
-					onClose={() => {
-						setIsEditMenuModal(false), getMenuDetail();
-					}}
+					onClose={() => {setIsRiceSelectModal(false)}}
+					onSucces={() => {getMenuDetail()}}
 					menuGroupID={selectedMenuDetails.menuGroupID}
 					menuID={menuIDs}
 					menuDate={selectedMenuDetails.menuDate}
