@@ -17,7 +17,10 @@ const ProfilePage = () => {
 			const response = await axiosInstance.get('/User/ViewProfile');
 			const profileData = response.data.object;
 			setOriginalData(profileData);
-			form.setFieldsValue(profileData);
+			form.setFieldsValue({
+				...profileData,
+				sex: profileData.sex === 1 ? 'Nam' : profileData.sex === 0 ? 'Nữ' : 'Không xác định',
+			});
 			setAvatar(profileData.avatar || '/images/user.jpg');
 		} catch (error) {
 			message.error('Không thể tải thông tin người dùng.');
@@ -34,7 +37,7 @@ const ProfilePage = () => {
 			if (response.data.statusCode === 200) {
 				message.success('Cập nhật thông tin thành công!');
 				setEditMode(false);
-				setOriginalData(values); 
+				setOriginalData(values);
 			} else {
 				message.error('Cập nhật thất bại!');
 			}
@@ -44,7 +47,7 @@ const ProfilePage = () => {
 	};
 
 	const handleCancel = () => {
-		form.setFieldsValue(originalData); 
+		form.setFieldsValue(originalData);
 		setEditMode(false);
 	};
 
@@ -95,7 +98,7 @@ const ProfilePage = () => {
 								icon={<UploadOutlined />}
 								className='mt-4'
 							>
-								Change Photo
+								Thay đổi Ảnh
 							</Button>
 						</Upload>
 					)}
@@ -104,7 +107,7 @@ const ProfilePage = () => {
 						className='mt-4'
 						onClick={() => setPasswordModalVisible(true)}
 					>
-						Change Password
+						Đổi mật khẩu
 					</Button>
 				</div>
 
@@ -118,28 +121,29 @@ const ProfilePage = () => {
 						<Form.Item
 							name='userID'
 							label='User ID'
-							rules={[{ required: true, message: 'Please enter your user ID!' }]}
-						>
-							<Input />
-						</Form.Item>
-						<Form.Item
-							name='fullName'
-							label='Full Name'
-							rules={[{ required: true, message: 'Please enter your full name!' }]}
+							rules={[{ required: true, message: 'Vui lòng nhập ID!' }]}
 						>
 							<Input />
 						</Form.Item>
 						<Form.Item
 							name='email'
 							label='Email'
-							rules={[{ required: true, message: 'Please enter your email!' }]}
+							rules={[{ required: true, message: 'Vui lòng nhập email!' }]}
 						>
 							<Input disabled />
 						</Form.Item>
+
 						<Form.Item
-							name='sex'
-							label='Giới tính'
-							rules={[{ required: true, message: 'Please enter your username!' }]}
+							name='fullName'
+							label='Full Name'
+							rules={[{ required: true, message: 'Vui lòng nhập tên đầy đủ!' }]}
+						>
+							<Input />
+						</Form.Item>
+						<Form.Item
+							name='birthday'
+							label='Ngày sinh'
+							rules={[{ required: true, message: 'Vui lòng nhập ngày sinh!' }]}
 						>
 							<Input />
 						</Form.Item>
@@ -147,44 +151,35 @@ const ProfilePage = () => {
 						<Form.Item
 							name='phoneNumber'
 							label='Phone Number'
-							rules={[{ required: true, message: 'Please enter your phone number!' }]}
+							rules={[{ required: true, message: 'Vui lòng nhập số điện thoại!' }]}
 						>
 							<Input />
 						</Form.Item>
 						<Form.Item
-							name='country'
-							label='Country'
+							name='sex'
+							label='Giới tính'
 						>
 							<Select>
-								<Select.Option value='vietnam'>Vietnam</Select.Option>
-								<Select.Option value='usa'>USA</Select.Option>
+								<Select.Option value='1'>Nam</Select.Option>
+								<Select.Option value='2'>Nữ</Select.Option>
+								<Select.Option value='0'>Không xác định</Select.Option>
 							</Select>
 						</Form.Item>
 						<Form.Item
-							name='state'
-							label='State/Province'
-						>
-							<Select>
-								<Select.Option value='hn'>Hanoi</Select.Option>
-								<Select.Option value='hcm'>Ho Chi Minh</Select.Option>
-							</Select>
-						</Form.Item>
-						<Form.Item
-							name='zipCode'
-							label='ZIP/Postal Code'
+							name='address'
+							label='Địa chỉ'
 						>
 							<Input />
 						</Form.Item>
 					</Form>
 
-					{/* Action Buttons */}
 					{!editMode ? (
 						<Button
 							type='primary'
 							icon={<EditOutlined />}
 							onClick={() => setEditMode(true)}
 						>
-							Edit Profile
+							Sửa thông tin cá nhân
 						</Button>
 					) : (
 						<div className='flex gap-4'>
@@ -193,14 +188,14 @@ const ProfilePage = () => {
 								icon={<SaveOutlined />}
 								onClick={handleSave}
 							>
-								Save Changes
+								Lưu
 							</Button>
 							<Button
 								type='default'
 								icon={<CloseOutlined />}
 								onClick={handleCancel}
 							>
-								Cancel
+								Huỷ
 							</Button>
 						</div>
 					)}

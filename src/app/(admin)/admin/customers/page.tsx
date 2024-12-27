@@ -26,7 +26,6 @@ const Customers = () => {
 	const [idCustomerEdit, setIdCustomerEdit] = useState();
 	const [idEat, setIEat] = useState();
 	const [isLoading, setLoading] = useState(true);
-	const [openModalChangeStatus, setOpenModalChangeStatus] = useState(false);
 	const [modal, setModal] = useState(false);
 	const [isModalVisible, setModalVisible] = useState(false);
 	const [headChefs, setListHeadChefs] = useState<ListHeadChef[]>([]);
