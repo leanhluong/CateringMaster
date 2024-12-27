@@ -1,15 +1,25 @@
 'use client';
-import { ReactNode, useState } from 'react';
+import { ReactNode, useState, useEffect } from 'react';
 import Header from '../../../components/Header';
-import Sidebar from '../components/DriveSidebar';
 import Footer from '../../../components/Footer';
 import clsx from 'clsx';
+import Sidebar from '@/components/Sidebar';
+import FloatingContactButtons from '@/components/FloatingContactButtons/FloatingContactButtons';
 
 const DriveLayout = ({ children }: { children: ReactNode }) => {
 	const [collapsed, setCollapsed] = useState(false);
+	const [hydrated, setHydrated] = useState(false);
+
+	useEffect(() => {
+		setHydrated(true);
+	}, []);
+
 	const toggleCollapsed = () => {
 		setCollapsed(!collapsed);
 	};
+
+	if (!hydrated) return null; 
+
 	return (
 		<div className='flex min-h-screen flex-col'>
 			<Header
@@ -23,8 +33,8 @@ const DriveLayout = ({ children }: { children: ReactNode }) => {
 				<div className={clsx('', collapsed ? 'ml-20' : 'ml-64')}>{children}</div>
 			</main>
 			<Footer />
+			<FloatingContactButtons />
 		</div>
 	);
 };
-
 export default DriveLayout;

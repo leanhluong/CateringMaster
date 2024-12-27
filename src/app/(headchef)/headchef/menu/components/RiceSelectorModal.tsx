@@ -6,6 +6,7 @@ import dayjs from 'dayjs';
 interface RiceSelectorModalProps {
 	isVisible: boolean;
 	onClose: () => void;
+	onSucces: () => void;
 	customerID: string | string[];
 	menuGroupID: string;
 	menuDate: string;
@@ -19,6 +20,7 @@ const RiceSelectorModal = ({
 	menuGroupID,
 	menuDate,
 	menuCateID,
+	onSucces
 }: RiceSelectorModalProps) => {
 	const [isLoading, setIsLoading] = useState(false);
 	const [data, setData] = useState<any[]>([]);
@@ -90,6 +92,7 @@ const RiceSelectorModal = ({
 			message.success('Gửi thực đơn thành công!');
 			setSelectedItems({});
 			onClose();
+			onSucces();
 		} catch (error) {
 			console.error('Error submitting menu:', error);
 			message.error('Gửi thực đơn thất bại. Vui lòng thử lại.');

@@ -4,6 +4,7 @@ import Header from '../../../components/Header';
 import Footer from '../../../components/Footer';
 import clsx from 'clsx';
 import Sidebar from '@/components/Sidebar';
+import FloatingContactButtons from '@/components/FloatingContactButtons/FloatingContactButtons';
 
 const HeadChefLayout = ({ children }: { children: ReactNode }) => {
 	const [collapsed, setCollapsed] = useState(false);
@@ -32,6 +33,7 @@ const HeadChefLayout = ({ children }: { children: ReactNode }) => {
 				<div className={clsx('', collapsed ? 'ml-20' : 'ml-64')}>{children}</div>
 			</main>
 			<Footer />
+			<FloatingContactButtons />
 		</div>
 	);
 };

@@ -5,12 +5,13 @@ import fetcher from '@/api/fetcher';
 interface EditMenuModalProps {
 	isVisible: boolean;
 	onClose: () => void;
+	onSucces: () => void;
 	menuID: string;
 	menuDate: string;
 	menuGroupID: string;
 }
 
-const EditMenuModal = ({ isVisible, onClose, menuGroupID, menuID, menuDate }: EditMenuModalProps) => {
+const EditMenuModal = ({ isVisible, onClose, menuGroupID, menuID, menuDate, onSucces }: EditMenuModalProps) => {
 	const [isLoading, setIsLoading] = useState(false);
 	const [data, setData] = useState<any[]>([]);
 	const [menuDetails, setMenuDetails] = useState<any>([]);
@@ -110,6 +111,7 @@ const EditMenuModal = ({ isVisible, onClose, menuGroupID, menuID, menuDate }: Ed
 
 			});
 			onClose();
+			onSucces();
 		} catch (error) {
 			console.error('Error submitting menu:', error);
 			message.error('Cập nhật thực đơn thất bại. Vui lòng thử lại.');
