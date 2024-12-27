@@ -17,7 +17,7 @@ import { useRouter } from 'next/navigation';
 import fetcher from '@/api/fetcher';
 import { getCookie } from 'cookies-next';
 import ChangePasswordModal from './Authentication/ChangePassword/ChangePasswordModel';
-import EditProfileModal from './User/EditProfile/EditProfileModel';
+import EditProfileModal from './Profile/EditProfileModel';
 import ConfirmMeal from './Customer/ConfirmMeal/ConfirmMeal';
 import { parseResponseBody } from '@/api/util';
 import NotificationDropdown from './Notification';
@@ -127,12 +127,6 @@ const Header = ({ toggleCollapsed, collapsed }: any) => {
 						</div>
 						<div className='hidden text-right lg:block'>
 							<p className='block text-xl font-medium'>{data?.fullName}</p>
-							{/* {getRole === '1' && (
-								<p className='block text-sm font-medium text-gray-600 dark:text-white'>Quản trị viên</p>
-							)}
-							{getRole === '2' && <p className='block text-sm font-medium text-gray-600 dark:text-white'>Người dùng</p>}
-							{getRole === '3' && <p className='block text-sm font-medium text-gray-600 dark:text-white'>Đầu bếp</p>}
-							{getRole === '4' && <p className='block text-sm font-medium text-gray-600 dark:text-white'>Lái xe</p>} */}
 						</div>
 					</div>
 				</Dropdown>

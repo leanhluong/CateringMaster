@@ -35,7 +35,7 @@ const FoodModal = ({ DishID, open, handleModalCancel, isEdit }: any) => {
 
 			form.setFieldsValue({
 				dishName: result?.object?.dishName,
-				dishCategoryID: result?.object?.dishCategoryID,
+				dishCategoryID: result?.object?.dishCategoryName,
 				dishPrice: result?.object?.dishPrice,
 				ingredients: result?.object?.ingredients || [],
 			});

@@ -6,13 +6,11 @@ import axiosInstance from '@/api/axiosInstance';
 import dayjs from 'dayjs';
 import FoodModal from './components/FoodModal';
 import ModalChangeStatus from './components/SwitchModal';
-import FoodDetailsModal from './components/FoodDetailsModal';
 
 const FoodManagement = () => {
 	const [isLoading, setLoading] = useState(true);
 	const [modalVisible, setModalVisible] = useState(false);
 	const [openModalChangeStatus, setOpenModalChangeStatus] = useState(false);
-	const [isModalDetailsOpen, setIsModalDetailsOpen] = useState(false);
 	const [isEdit, setIsEdit] = useState(false);
 	const [data, setData] = useState({} as any);
 	const [dishID, setDishID] = useState();
@@ -92,7 +90,7 @@ const FoodManagement = () => {
 			title: 'Ngày tạo',
 			dataIndex: 'createdDate',
 			key: 'createdDate',
-			render: (value: any) => <div>{dayjs(value).format('YYYY/MM/DD')}</div>,
+			render: (value: any) => <div>{dayjs(value).format('DD/MM/YYYY')}</div>,
 		},
 		{
 			title: 'Người tạo',
@@ -247,11 +245,6 @@ const FoodManagement = () => {
 					isEdit={isEdit}
 				/>
 			)}
-			<FoodDetailsModal
-				DishID={dishID}
-				isVisible={isModalDetailsOpen}
-				onClose={()=>setIsModalDetailsOpen(false)}
-			></FoodDetailsModal>
 		</div>
 	);
 };
