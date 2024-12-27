@@ -213,7 +213,7 @@ const ListOrder = () => {
 			dataIndex: 'status',
 			key: 'receivedButton',
 			render: (status: number) => {
-				if (status === 5) return <Button type='primary'>Xác nhận</Button>;
+				if (status === 7) return <Button type='primary'>Xác nhận</Button>;
 			},
 		},
 	];
@@ -262,10 +262,12 @@ const ListOrder = () => {
 						{[
 							{ label: 'Tất cả', value: '0' },
 							{ label: 'Chờ xác nhận', value: '1' },
-							{ label: 'Đã xác nhận', value: '2' },
-							{ label: 'Đang giao', value: '3' },
-							{ label: 'Đã giao', value: '4' },
-							{ label: 'Đã nhận hàng', value: '5' },
+							{ label: 'Đã xác nhận', value: '3' },
+							{ label: 'Đang chuẩn bị', value: '4' },
+							{ label: 'Chờ giao', value: '5' },
+							{ label: 'Đang giao', value: '6' },
+							{ label: 'Đã giao', value: '7' },
+							{ label: 'Đã nhận hàng', value: '8' },
 						].map((status) => (
 							<Button
 								key={status.value}

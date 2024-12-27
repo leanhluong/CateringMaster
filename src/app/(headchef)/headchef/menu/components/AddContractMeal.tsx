@@ -36,6 +36,7 @@ const ContractMealModal = ({ open, handleModalCancel, idCustomerEdit, onFinish }
 	const [modalPosition, setModalPosition] = useState({ top: 0, left: 0 });
 	const [isMealItemsModalVisible, setMealItemsModalVisible] = useState(false);
 	const [smealShiftID, setSmealShiftID] = useState<number | null>(null);
+	const [price, setPrice] = useState<number | null>(null);
 
 	const GetMealShiftForHeadChef = async () => {
 		try {
@@ -58,13 +59,14 @@ const ContractMealModal = ({ open, handleModalCancel, idCustomerEdit, onFinish }
 		if (open) GetMealShiftForHeadChef();
 	}, [open]);
 
-	const openMealItemsModal = (mealCateID: number, event: React.MouseEvent) => {
+	const openMealItemsModal = (mealCateID: number, price: number, event: React.MouseEvent) => {
 		const rect = (event.target as HTMLElement).getBoundingClientRect();
 		setModalPosition({
 			top: rect.top + window.scrollY - 50,
 			left: rect.left + window.scrollX,
 		});
 		setSmealShiftID(mealCateID);
+		setPrice(price);
 		setMealItemsModalVisible(true);
 	};
 
@@ -118,7 +120,7 @@ const ContractMealModal = ({ open, handleModalCancel, idCustomerEdit, onFinish }
 					<Tooltip title={isEdit ? 'Sửa loại menu' : 'Thêm loại menu'}>
 						<Button
 							icon={isEdit ? <EditOutlined /> : <PlusOutlined />}
-							onClick={(event) => openMealItemsModal(mealShiftID, event)}
+							onClick={(event) => openMealItemsModal(mealShiftID, record.price, event)}
 						/>
 					</Tooltip>
 				);
@@ -128,7 +130,7 @@ const ContractMealModal = ({ open, handleModalCancel, idCustomerEdit, onFinish }
 
 	return (
 		<Modal
-			title='Tạo ca ăn theo hợp đồng'
+			title='Thông tin ca ăn của khách hàng'
 			open={open}
 			onCancel={handleModalCancel}
 			width={800}
@@ -172,6 +174,7 @@ const ContractMealModal = ({ open, handleModalCancel, idCustomerEdit, onFinish }
 			{isMealItemsModalVisible && smealShiftID && (
 				<MealItemsModal
 					mealShiftID={smealShiftID}
+					price = {price}
 					onCancel={handleMealItemsModalCancel}
 					onSelect={handleMealItemSelection}
 					modalPosition={modalPosition}

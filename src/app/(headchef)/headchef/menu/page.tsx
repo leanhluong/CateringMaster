@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import axiosInstance from '@/api/axiosInstance';
 import dayjs from 'dayjs';
 import ContractMealModal from './components/AddContractMeal';
+import { render } from 'sass';
 
 const Menu = () => {
     const [data, setData] = useState({} as any)
@@ -45,10 +46,15 @@ const Menu = () => {
         { title: 'Email', dataIndex: 'email', key: 'email' },
         { title: 'Số điện thoại', dataIndex: 'phoneNumber', key: 'phoneNumber' },
         {
-            title: `Thực đơn tuần (${startOfWeek} - ${endOfWeek})`,
+            title: 'Tuần', dataIndex: 'fromDate', key: 'fromDate', render: (fromDate: string, data: any) => {
+                return <span>{dayjs(fromDate).format('DD/MM')} - {dayjs(data.toDate).format('DD/MM/YYYY')}</span>
+            },
+        },
+        {
+            title: `Trạng thái thực đơn`,
             dataIndex: 'weeklyMenuStatus',
             key: 'weeklyMenuStatus',
-            render: (status: number) => {
+            render: (status: number, data: any) => {
                 let color = '';
                 let text = '';
                 switch (status) {
@@ -57,8 +63,13 @@ const Menu = () => {
                         text = 'Chưa tạo menu';
                         break;
                     case 1:
-                        color = 'blue';
-                        text = 'Chờ xác nhận';
+                        if (data.isDraft) {
+                            color = 'green';
+                            text = 'Chưa hoàn thành';
+                        } else {
+                            color = 'blue';
+                            text = 'Chờ xác nhận';
+                        }
                         break;
                     case 2:
                         color = 'green';
@@ -85,6 +96,11 @@ const Menu = () => {
                         buttonText = 'Tạo thực đơn';
                         break;
                     case 1:
+                        if (data.isDraft) {
+                            buttonText = 'Sửa thực đơn';
+                        } else {
+                            buttonText = 'Xem thực đơn';
+                        }
                         buttonText = 'Sửa thực đơn';
                         break;
                     case 2:
@@ -101,7 +117,10 @@ const Menu = () => {
                         <Button
                             icon={record.weeklyMenuStatus === -1 ? <PlusOutlined /> : record.weeklyMenuStatus === 2 ? <EyeOutlined /> : <EditOutlined />}
                             onClick={() => {
-                                router.push(`/headchef/menu/${record.customerID}`);
+                                router.push(`/headchef/menu/${btoa(JSON.stringify({
+                                    customerID: record.customerID,
+                                    date: record.fromDate,
+                                }))}`);
                             }}
                             type="primary"
                         >

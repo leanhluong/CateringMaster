@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Modal, Select, Checkbox, message } from 'antd';
 import fetcher from '@/api/fetcher';
 
-const MealItemsModal = ({ mealShiftID, onCancel, onSelect, modalPosition }: any) => {
+const MealItemsModal = ({ mealShiftID, price, onCancel, onSelect, modalPosition }: any) => {
 	const [menuItems, setMenuItems] = useState<any[]>([]);
 	const [mealTypes, setMealTypes] = useState<any[]>([]);
 	const [checkedItems, setCheckedItems] = useState<{ [key: number]: boolean }>({});
@@ -55,7 +55,7 @@ const MealItemsModal = ({ mealShiftID, onCancel, onSelect, modalPosition }: any)
 
 	const fetchSubMenuItems = async () => {
 		try {
-			const response = await fetcher(`/api/Menu/GetListSubMenuCateByParentID?MenuCateID=${params.menuCateID}`, {
+			const response = await fetcher(`/api/Menu/GetListSubMenuCateByParentID?MenuCateID=${params.menuCateID}&Price=${price}`, {
 				method: 'GET',
 			});
 			const result = await response.json();

@@ -146,7 +146,7 @@ const IngredientSummary = () => {
 				<Space>
 					<Select
 						allowClear
-						placeholder='Chọn Ca Ăn'
+						placeholder='Chọn Suất Ăn'
 						className='w-64'
 						options={groupMenu.map((groupMenu) => ({ label: groupMenu.mealCateName, value: groupMenu.mealCateID }))}
 						onChange={(value) => setParams({ ...params, mealCateID: value })}
