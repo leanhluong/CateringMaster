@@ -10,6 +10,7 @@ import axiosInstance from '@/api/axiosInstance';
 import RiceSelectorModal from '../components/RiceSelectorModal';
 import EditMenuModal from '../components/EditMenuModal';
 import fetcher from '@/api/fetcher';
+import { TextSize } from 'iconoir-react';
 dayjs.extend(isoWeek);
 
 export interface FoodItem {
@@ -60,11 +61,24 @@ const FoodSelectorTable = () => {
 	const router = useRouter();
 
 	const { id } = useParams();
+
+	let decodedData = null;
+	if (id) {
+		try {
+
+			decodedData = JSON.parse(atob(Array.isArray(id) ? id[0] : id));
+		} catch (error) {
+			console.error('Invalid data:', error);
+		}
+	}
+
+	const customerID = decodedData?.customerID;
+	const date = decodedData?.date;
 	const [selectedMenu, setSelectedMenu] = useState<any>({});
 	const [selectedMenuID, setSelectedMenuID] = useState<any>({});
 	const [isRiceSelectModal, setIsRiceSelectModal] = useState(false);
 	const [isEditMenuModal, setIsEditMenuModal] = useState(false);
-	const [weekStart, setWeekStart] = useState(dayjs().startOf('isoWeek'));
+	const [weekStart, setWeekStart] = useState(dayjs(date).startOf('isoWeek'));
 	const [groupMenu, setGroupMenu] = useState<GroupMenu[]>();
 	const [data, setData] = useState<any>();
 
@@ -85,11 +99,11 @@ const FoodSelectorTable = () => {
 		try {
 			const response = await axiosInstance.get<GroupMenuResponse>('/Menu/GetListMenuGroup', {
 				params: {
-					CustomerID: id,
+					CustomerID: customerID,
 				},
 			});
 			setGroupMenu(response?.data?.object);
-		} catch (error) {}
+		} catch (error) { }
 	};
 
 	const getMenuDetail = async () => {
@@ -97,7 +111,7 @@ const FoodSelectorTable = () => {
 			const startDate = weekStart.format('YYYY-MM-DD');
 			const response = await axiosInstance.get('/Menu/GetMenuWeekDetail', {
 				params: {
-					CustomerID: id,
+					CustomerID: customerID,
 					StartDate: startDate,
 				},
 			});
@@ -113,7 +127,7 @@ const FoodSelectorTable = () => {
 	const createMenu = async () => {
 		try {
 			const payload = {
-				customerID: id,
+				customerID: customerID,
 				date: weekStart.format('YYYY-MM-DD'),
 			};
 			const response = await fetcher('/api/Menu/SaveWeeklyMenu', {
@@ -159,7 +173,7 @@ const FoodSelectorTable = () => {
 	const GetListMenuCateByCustomer = async (MenuGroupID: string) => {
 		try {
 			const response = await fetcher(
-				`/api/Menu/GetListMenuCateByCustomer?CustomerID=${id}&MenuGroupID=${MenuGroupID}`,
+				`/api/Menu/GetListMenuCateByCustomer?CustomerID=${customerID}&MenuGroupID=${MenuGroupID}`,
 				{
 					method: 'GET',
 				},
@@ -195,12 +209,18 @@ const FoodSelectorTable = () => {
 		}
 	};
 
-	const dayNames = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6'];
+	const dayNames = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
 	const columns = [
 		{
 			title: 'Ca ăn',
 			dataIndex: 'menuGroupName',
 			key: 'menuGroupName',
+			render: (menuGroupName: string, record: any) => {
+				return <span>
+					{menuGroupName}<br></br>
+					<span style={{ fontSize: '12px', marginLeft: '16px' }}>{`${record.price}VND`}</span>
+				</span>
+			},
 			width: 200,
 		},
 		...days.map((day, index) => ({
@@ -211,8 +231,8 @@ const FoodSelectorTable = () => {
 				const foods = selectedMenu[cellKey] || [];
 				const menuID = Array.isArray(selectedMenuID)
 					? selectedMenuID.find(
-							(m: any) => m.menuGroupID === record.menuGroupID && dayjs(m.menuDate).format('DD/MM') === day,
-						)?.menuID
+						(m: any) => m.menuGroupID === record.menuGroupID && dayjs(m.menuDate).format('DD/MM') === day,
+					)?.menuID
 					: null;
 				return (
 					<div>
@@ -241,7 +261,7 @@ const FoodSelectorTable = () => {
 									</div>
 
 									<div className='ml-12'>
-										{data?.status !== 2 && (
+										{(data?.status !== 2 && !(data?.status === 1 && data?.isDraft === false)) && (
 											<Button
 												icon={<EditOutlined />}
 												onClick={(menu) => {
@@ -293,7 +313,8 @@ const FoodSelectorTable = () => {
 						<span>Trạng thái: </span>
 						{data ? (
 							<>
-								{data.status === 1 && <span className='text-blue-500'>Đang chờ xác nhận</span>}
+								{data.status === 1 && data.isDraft === true && <span className='text-blue-500'>Đang tạo</span>}
+								{data.status === 1 && data.isDraft === false && <span className='text-blue-500'>Đang chờ xác nhận</span>}
 								{data.status === 2 && <span className='text-green-500'>Đã xác nhận</span>}
 								{data.status === 3 && <span className='text-red-500'>Từ chối</span>}
 							</>
@@ -302,7 +323,7 @@ const FoodSelectorTable = () => {
 						)}
 					</p>
 					<DatePicker
-						defaultValue={dayjs()}
+						defaultValue={dayjs(date)}
 						format={customWeekStartEndFormat}
 						picker='week'
 						onChange={handleWeekChange}
@@ -337,8 +358,8 @@ const FoodSelectorTable = () => {
 					isVisible={isRiceSelectModal}
 					onClose={() => {
 						setIsRiceSelectModal(false), getMenuDetail();
-					}}					
-					customerID={id}
+					}}
+					customerID={customerID}
 					menuGroupID={selectedMenuDetails.menuGroupID}
 					menuDate={selectedMenuDetails.menuDate}
 					menuCateID={selectedMenuDetails.menuCateID}
