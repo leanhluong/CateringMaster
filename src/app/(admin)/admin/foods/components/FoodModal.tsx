@@ -283,6 +283,8 @@ const FoodModal = ({ DishID, open, handleModalCancel, isEdit }: any) => {
 												showSearch
 												placeholder='Chọn nguyên liệu'
 												disabled={!editable}
+												onSearch={(value) => getListIngredient(value)}
+												filterOption={false}
 											>
 												{ingredient?.map((option: any) => (
 													<Option

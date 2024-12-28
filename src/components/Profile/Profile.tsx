@@ -4,6 +4,7 @@ import { Avatar, Button, Form, Input, Select, Upload, message } from 'antd';
 import { UploadOutlined, EditOutlined, SaveOutlined, CloseOutlined } from '@ant-design/icons';
 import axiosInstance from '@/api/axiosInstance';
 import ChangePasswordModal from '../Authentication/ChangePassword/ChangePasswordModel';
+import dayjs from 'dayjs';
 
 const ProfilePage = () => {
 	const [avatar, setAvatar] = useState('/images/user.jpg');
@@ -17,8 +18,10 @@ const ProfilePage = () => {
 			const response = await axiosInstance.get('/User/ViewProfile');
 			const profileData = response.data.object;
 			setOriginalData(profileData);
+			const formattedBirthday = profileData.birthday ? dayjs(profileData.birthday).format('DD/MM/YYYY') : '';
 			form.setFieldsValue({
 				...profileData,
+				birthday: formattedBirthday,
 				sex: profileData.sex === 1 ? 'Nam' : profileData.sex === 0 ? 'Nữ' : 'Không xác định',
 			});
 			setAvatar(profileData.avatar || '/images/user.jpg');

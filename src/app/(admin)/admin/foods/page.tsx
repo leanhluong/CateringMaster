@@ -218,6 +218,7 @@ const FoodManagement = () => {
 				current={params.CurrentPage}
 				pageSize={params.PageSize}
 				total={data?.Total}
+				showSizeChanger
 				pageSizeOptions={['5', '10', '15', '20']}
 				onChange={(page, pageSize) =>
 					setParams((prev) => ({

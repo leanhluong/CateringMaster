@@ -159,14 +159,18 @@ const ContactManagement = () => {
 				rowKey='id'
 				pagination={false}
 			/>
+
 			<Pagination
 				current={params.CurrentPage}
 				pageSize={params.PageSize}
 				total={data?.Total}
-				onChange={(page) =>
-					setParams((pre) => ({
-						...pre,
+				showSizeChanger
+				pageSizeOptions={['5', '10', '15', '20']}
+				onChange={(page, pageSize) =>
+					setParams((prev) => ({
+						...prev,
 						CurrentPage: page,
+						PageSize: pageSize,
 					}))
 				}
 				style={{ marginTop: '16px' }}

@@ -116,27 +116,24 @@ const Customers = () => {
 		getListHeadChef();
 		getSystemKey();
 		const connection = new signalR.HubConnectionBuilder()
-			  .withUrl(`${process.env.NEXT_PUBLIC_API_URL}/WebHub`)
-			  .configureLogging(signalR.LogLevel.Information)
-			  .build();
-		
-			const startConnection = async () => {
-			  try {
+			.withUrl(`${process.env.NEXT_PUBLIC_API_URL}/WebHub`)
+			.configureLogging(signalR.LogLevel.Information)
+			.build();
+
+		const startConnection = async () => {
+			try {
 				await connection.start();
-			  } catch (err) {
-				setTimeout(startConnection, 5000); 
-			  }
-			};
-			connection.on('UpdateCustomer', () => {
-				getListCustomer();
-			});
-			startConnection();
-			return () => {
-			  connection
-				.stop()
-				.then()
-				.catch();
-			};
+			} catch (err) {
+				setTimeout(startConnection, 5000);
+			}
+		};
+		connection.on('UpdateCustomer', () => {
+			getListCustomer();
+		});
+		startConnection();
+		return () => {
+			connection.stop().then().catch();
+		};
 	}, []);
 
 	const assignHeadChef = async (record: any, headChefID: string) => {
@@ -319,10 +316,13 @@ const Customers = () => {
 				current={params.CurrentPage}
 				pageSize={params.PageSize}
 				total={data?.Total}
-				onChange={(page) =>
-					setParams((pre) => ({
-						...pre,
+				showSizeChanger
+				pageSizeOptions={['5', '10', '15', '20']}
+				onChange={(page, pageSize) =>
+					setParams((prev) => ({
+						...prev,
 						CurrentPage: page,
+						PageSize: pageSize,
 					}))
 				}
 				style={{ marginTop: '16px' }}
