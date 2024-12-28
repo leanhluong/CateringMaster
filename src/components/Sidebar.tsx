@@ -78,7 +78,7 @@ const Sidebar = ({ collapsed }: { collapsed: boolean }) => {
 		{
 			title: 'Thực đơn và đơn hàng',
 			items: [
-				{ key: 'foods', icon: <InboxOutlined />, url: '/admin/foods', label: 'Quản lí món ăn', roles: ['1','3'] },
+				{ key: 'foods', icon: <InboxOutlined />, url: '/admin/foods', label: 'Quản lí món ăn', roles: ['1', '3'] },
 				// { key: 'menus', icon: <ReadOutlined />, url: '/admin/menus', label: 'Quản lý thực đơn', roles: ['1'] },
 				{ key: 'orders', icon: <ShoppingOutlined />, url: '/admin/orders', label: 'Quản lý đơn hàng', roles: ['1'] },
 				{
@@ -121,6 +121,13 @@ const Sidebar = ({ collapsed }: { collapsed: boolean }) => {
 					icon: <ProfileOutlined />,
 					url: '/customer/menu',
 					label: 'Thực đơn hàng tuần',
+					roles: ['2'],
+				},
+				{
+					key: 'addMenu',
+					icon: <ProfileOutlined />,
+					url: '/customer/add-menu',
+					label: 'Thêm thực đơn',
 					roles: ['2'],
 				},
 				{
@@ -177,11 +184,13 @@ const Sidebar = ({ collapsed }: { collapsed: boolean }) => {
 					roles: ['1', '2', '3', '4', '5', '6'],
 				},
 				{ key: 'settings', icon: <SettingOutlined />, url: '/settings', label: 'Cài đặt', roles: ['1', '2', '3'] },
-				{ key: 'logout', icon: <LogoutOutlined />, url: '/login', label: (
-					<span onClick={()=>handleLogout()}>
-						Đăng xuất
-					</span>
-				), roles: ['1', '2', '3'] },
+				{
+					key: 'logout', icon: <LogoutOutlined />, url: '/login', label: (
+						<span onClick={() => handleLogout()}>
+							Đăng xuất
+						</span>
+					), roles: ['1', '2', '3']
+				},
 			],
 		},
 	];
