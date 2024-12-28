@@ -1,7 +1,28 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { Table, Input, Button, Space, Pagination, Popconfirm, message, Select, Modal, Tooltip } from 'antd';
-import { EditOutlined, DeleteOutlined, PlusOutlined, EllipsisOutlined } from '@ant-design/icons';
+import {
+	Table,
+	Input,
+	Button,
+	Space,
+	Pagination,
+	Popconfirm,
+	message,
+	Select,
+	Modal,
+	Tooltip,
+	MenuProps,
+	Dropdown,
+} from 'antd';
+import {
+	EditOutlined,
+	DeleteOutlined,
+	PlusOutlined,
+	EllipsisOutlined,
+	SettingOutlined,
+	UserOutlined,
+	LockOutlined,
+} from '@ant-design/icons';
 import CustomerModal from './components/CustomerModal';
 import axiosInstance from '@/api/axiosInstance';
 import EatModal from './components/EatModal';
@@ -192,7 +213,6 @@ const Customers = () => {
 			render: (status: string) => {
 				const statusDescription = key.find((k) => k.codeValue === status)?.description || 'Không xác định';
 				return (
-					<Tooltip title='Chỉnh sửa ca ăn'>
 						<span
 							style={{
 								display: 'inline-block',
@@ -204,7 +224,6 @@ const Customers = () => {
 						>
 							{statusDescription}
 						</span>
-					</Tooltip>
 				);
 			},
 		},
@@ -214,6 +233,17 @@ const Customers = () => {
 			key: 'action',
 			render: (status: string, record: any) => {
 				return (
+					// <Dropdown
+					// 	menu={{ 
+					// 		items: items,
+					// 		onClick: handleMenuClick 
+					// 	}}
+					// 	trigger={['click']}						
+					// >
+					// 	<Button icon={<EllipsisOutlined />} />
+					// </Dropdown>
+
+
 					<Space size='middle'>
 						<Tooltip title='Chỉnh sửa thông tin khách hàng'>
 							<Button
@@ -223,9 +253,10 @@ const Customers = () => {
 									setModalVisible(true);
 								}}
 							/>
+
 						</Tooltip>
 
-						{record.contractStatus === 1 && (
+						{record.contractStatus === 3 && (
 							<Tooltip title='Chỉnh sửa ca ăn'>
 								<Button
 									icon={<EditOutlined />}
@@ -238,7 +269,7 @@ const Customers = () => {
 							</Tooltip>
 						)}
 
-						{record.contractStatus === -1 && (
+						{record.contractStatus === 7 && (
 							<Tooltip title='Thêm ca ăn mới'>
 								<Button
 									icon={<PlusOutlined />}
@@ -255,6 +286,27 @@ const Customers = () => {
 			},
 		},
 	];
+
+	// const handleMenuClick = ({ key }: any, record:any) => {
+    //     if (key === '1') {
+    //         setIdCustomerEdit(record.customerId);
+    //         setModalVisible(true);
+    //     } else if (key === '2') {
+    //         setIdCustomerEdit(record.customerId);
+    //         setIEat(record.eatId);
+    //         setIsEditModal(true);
+    //     } else if (key === '3') {
+    //         setIdCustomerEdit(record.customerId);
+    //         setIEat(record.eatId);
+    //         setModal(true);
+    //     }
+    // };
+
+	// const items: MenuProps['items'] = [
+	// 	{ key: '1', label: 'Sửa thông tin khách hàng', icon: <SettingOutlined /> },
+	// 	{ key: '2', label: 'Sửa ca ăn', icon: <EditOutlined /> },
+	// 	{ key: '3', label: 'Thêm mới ca ăn', icon: <PlusOutlined /> },
+	// ];
 
 	return (
 		<div className='mt-4 p-4'>

@@ -67,13 +67,12 @@ const EditCustomerModal = ({ isVisible, onClose, idCustomerEdit, onUpdate }: any
 			setData(response?.data?.object);
 			setMealShifts(mealData?.mealShift || []);
 
-			// Set selected shifts based on the meal shifts received
 			const selectedMealShiftIDs = mealData?.mealShift?.map((shift: MealShift) => shift.mealCateID);
 			const updatedSelectedShifts: { [key: number]: boolean } = {};
 			selectedMealShiftIDs?.forEach((mealCateID: number) => {
 				updatedSelectedShifts[mealCateID] = true;
 			});
-			setSelectedShifts(updatedSelectedShifts); // Update selectedShifts state
+			setSelectedShifts(updatedSelectedShifts); 
 		} catch (error) {
 			console.error('Error fetching data:', error);
 		} finally {
@@ -180,7 +179,6 @@ const EditCustomerModal = ({ isVisible, onClose, idCustomerEdit, onUpdate }: any
 			dataIndex: 'price',
 			key: 'price',
 			render: (_: any, record: MealCate) => {
-				// Find the corresponding meal shift for pre-filling
 				const mealShift = mealShifts.find((shift) => shift.mealCateName === record.mealCateName);
 				return (
 					<div>
