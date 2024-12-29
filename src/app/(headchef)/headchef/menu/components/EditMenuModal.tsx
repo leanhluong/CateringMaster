@@ -21,7 +21,6 @@ const EditMenuModal = ({ isVisible, onClose, menuGroupID, menuID, menuDate, onSu
 	});
 
 	const [selectedItems, setSelectedItems] = useState({
-
 	});
 
 	const getMenuItems = async () => {

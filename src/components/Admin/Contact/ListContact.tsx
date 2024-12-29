@@ -89,7 +89,7 @@ const ListGuestContact = () => {
 						description='Bạn có chắc là đã liên hệ với khách hàng này'
 						onConfirm={() => {
 							//deleteCustomer(record.customerId);
-                            confirmContact(record.guestContactID)
+							confirmContact(record.guestContactID);
 						}}
 						okText='Yes'
 						cancelText='No'
@@ -104,14 +104,16 @@ const ListGuestContact = () => {
 				);
 			},
 		},
-		{ title: 'note', dataIndex: 'title', key: 'title', 
-            render: (title: string, record: ContactInfor) => {
-                if(record.isConfirm === true) {
-                    return title;
-                }
-            }
-
-         },
+		{
+			title: 'note',
+			dataIndex: 'title',
+			key: 'title',
+			render: (title: string, record: ContactInfor) => {
+				if (record.isConfirm === true) {
+					return title;
+				}
+			},
+		},
 	];
 
 	return (
@@ -168,10 +170,13 @@ const ListGuestContact = () => {
 					current={params.CurrentPage}
 					pageSize={params.PageSize}
 					total={data?.object?.Total}
-					onChange={(page) =>
-						setParams((pre) => ({
-							...pre,
+					pageSizeOptions={['5', '10', '15', '20']}
+					showSizeChanger
+					onChange={(page, pageSize) =>
+						setParams((prev) => ({
+							...prev,
 							CurrentPage: page,
+							PageSize: pageSize,
 						}))
 					}
 					style={{ marginTop: '16px' }}

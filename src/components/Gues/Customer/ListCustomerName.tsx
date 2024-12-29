@@ -50,7 +50,7 @@ const ListCustomerName = () => {
 			setLoading(false);
 		}
 	};
-	
+
 	useEffect(() => {
 		fetchCustomers();
 	}, [params]);
@@ -61,8 +61,8 @@ const ListCustomerName = () => {
 				<h1 className='mb-10 text-center text-4xl font-bold'>Khách hàng của chúng tôi</h1>
 				{loading ? (
 					<div className='flex h-72 items-center justify-center'>
-					<Spin size='large' />
-				</div>
+						<Spin size='large' />
+					</div>
 				) : (
 					<div className='grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-3'>
 						{data?.object?.customers?.map((item) => (
@@ -72,15 +72,17 @@ const ListCustomerName = () => {
 							>
 								<div className='flex-shrink-0 overflow-hidden'>
 									<img
-										src={'/images/logo.png'} 
+										src={'/images/logo.png'}
 										alt={item.companyName || 'Logo'}
 										className='mx-auto mb-4 h-24 w-24 object-contain transition-transform duration-300 group-hover:scale-110'
 									/>
 								</div>
-								<h2 className='w-full line-clamp-1 text-center text-lg font-bold'>
+								<h2 className='line-clamp-1 w-full text-center text-lg font-bold'>
 									{item.companyName || 'Tên công ty chưa được cung cấp'}
 								</h2>
-								<p className='mt-4 w-full truncate text-center text-gray-600'>{item.address || 'Địa chỉ không khả dụng'}</p>
+								<p className='mt-4 w-full truncate text-center text-gray-600'>
+									{item.address || 'Địa chỉ không khả dụng'}
+								</p>
 								<div className='mt-4 text-center'>
 									<span
 										className={`inline-block rounded-full px-3 py-1 text-sm font-medium ${
@@ -99,13 +101,16 @@ const ListCustomerName = () => {
 						current={params.CurrentPage}
 						pageSize={params.PageSize}
 						total={data?.object?.Total || 0}
-						onChange={(page) =>
-							setParams((pre) => ({
-								...pre,
+						showSizeChanger
+						pageSizeOptions={['5', '10', '15', '20']}
+						onChange={(page, pageSize) =>
+							setParams((prev) => ({
+								...prev,
 								CurrentPage: page,
+								PageSize: pageSize,
 							}))
 						}
-						className='flex justify-center'
+						style={{ marginTop: '16px' }}
 					/>
 				</div>
 			</div>

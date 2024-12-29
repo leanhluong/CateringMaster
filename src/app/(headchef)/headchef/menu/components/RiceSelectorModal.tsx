@@ -31,6 +31,14 @@ const RiceSelectorModal = ({
 	});
 
 	const [selectedItems, setSelectedItems] = useState<Record<string, string | null>>({});
+	const resetModal = () => {
+		setSelectedItems({});
+		setParams({
+            Name: '',
+            CategoryID: 1,
+        });
+        setData([]);
+	  };
 
 	const getMenuItems = async () => {
 		try {
@@ -90,7 +98,7 @@ const RiceSelectorModal = ({
 				body: JSON.stringify(payload),
 			});
 			message.success('Gửi thực đơn thành công!');
-			setSelectedItems({});
+			resetModal();
 			onClose();
 			onSucces();
 		} catch (error) {
@@ -103,9 +111,12 @@ const RiceSelectorModal = ({
 
 	useEffect(() => {
 		if (isVisible) {
-			getDishCateByMenuType();
+		  getDishCateByMenuType();
+		  getMenuItems();
+		} else {
+		  resetModal();
 		}
-	}, [isVisible]);
+	  }, [isVisible]);
 
 	useEffect(() => {
 		if (isVisible) {
@@ -116,10 +127,13 @@ const RiceSelectorModal = ({
 	return (
 		<Modal
 			title={
-				<div className='text-center text-lg font-bold'>Thực đơn cơm xuất {dayjs(menuDate).format('DD/MM/YYYY')}</div>
+				<div className='text-center text-lg font-bold'>Thực đơn ngày {dayjs(menuDate).format('DD/MM/YYYY')}</div>
 			}
 			open={isVisible}
-			onCancel={onClose}
+			onCancel={()=>{
+				resetModal();
+				onClose();
+			}}
 			footer={null}
 			centered
 		>
@@ -147,7 +161,7 @@ const RiceSelectorModal = ({
 										[dishCategoryID]: value,
 									}))
 								}
-								filterOption={(input, option) => (option?.label ?? '').toLowerCase().includes(input.toLowerCase())}
+								 filterOption={(input, option) => (option?.label ?? '').toLowerCase().includes(input.toLowerCase())}
 								options={data.map((item) => ({ value: item.dishID, label: item.name }))}
 							/>
 						</div>

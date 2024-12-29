@@ -1,17 +1,17 @@
 'use client';
+
 import React, { Suspense, useEffect, useState } from 'react';
 import { Input, Button, Space, Pagination, Select, Switch } from 'antd';
 import { EditOutlined, EyeOutlined, PlusOutlined } from '@ant-design/icons';
 import axiosInstance from '@/api/axiosInstance';
 import dayjs from 'dayjs';
 import dynamic from 'next/dynamic';
-const Image = dynamic(() => import('antd').then(mod => mod.Image), { ssr: false });
+import fetcher from '@/api/fetcher';
+const Image = dynamic(() => import('antd').then((mod) => mod.Image), { ssr: false });
 const BlogModal = dynamic(() => import('./components/BlogModal'), { ssr: false });
 const ViewBlogModal = dynamic(() => import('./components/ViewBlogModal'), { ssr: false });
 const ModalChangeStatus = dynamic(() => import('./components/SwitchModal'), { ssr: false });
-const Table = dynamic(() => import('antd').then(mod => mod.Table), { ssr: false });
-
-
+const Table = dynamic(() => import('antd').then((mod) => mod.Table), { ssr: false });
 
 const BlogManagement = () => {
 	const [isLoading, setLoading] = useState(true);
@@ -24,16 +24,18 @@ const BlogManagement = () => {
 		TextSearch: '',
 		PageSize: 10,
 		CurrentPage: 1,
-		IsPublic: undefined,
+		IsPublic: '',
 	});
 
 	const getListPostForManage = async () => {
 		try {
 			setLoading(true);
-			const response = await axiosInstance.get('/Post/GetListPostForManage', {
-				params: params,
-			});
-			setData(response.data.object);
+			const response = await fetcher(
+				`/api/Post/GetListPostForManage?TextSearch=${params.TextSearch}&IsPublic=${params.IsPublic}&PageSize=${params.PageSize}&CurrentPage=${params.CurrentPage}`,
+				{ method: 'GET' },
+			);
+			const result = await response.json();
+			setData(result?.object);
 		} catch (error) {
 			console.error('Error fetching data:', error);
 		} finally {
@@ -63,9 +65,11 @@ const BlogManagement = () => {
 				return (
 					<div className='flex items-center gap-2'>
 						<Image
-							src={record.coverImageUrl || '/placeholder-image.png'}
+							src={record.coverImageUrl}
 							alt={text || 'No title'}
-							className='h-10 w-10 rounded-md object-cover'
+							width={50}
+							height={50}
+							style={{ objectFit: 'cover', borderRadius: '4px' }}
 						/>
 
 						<span
@@ -204,10 +208,13 @@ const BlogManagement = () => {
 					current={params.CurrentPage}
 					pageSize={params.PageSize}
 					total={data?.Total}
-					onChange={(page) =>
-						setParams((pre) => ({
-							...pre,
+					pageSizeOptions={['5', '10', '15', '20']}
+					showSizeChanger
+					onChange={(page, pageSize) =>
+						setParams((prev) => ({
+							...prev,
 							CurrentPage: page,
+							PageSize: pageSize,
 						}))
 					}
 					style={{ marginTop: '16px' }}

@@ -90,7 +90,7 @@ const FoodSelectorTable = () => {
 	const [menuIDs, setMenuIDs] = useState<any>({});
 	const [menuItems, setMenuItems] = useState<MenuProps['items']>([]);
 
-	const days = Array.from({ length: 5 }, (_, i) => weekStart.add(i, 'day').format('DD/MM'));
+	const days = Array.from({ length: 6 }, (_, i) => weekStart.add(i, 'day').format('DD/MM'));
 
 	const customWeekStartEndFormat: DatePickerProps['format'] = (value) =>
 		`${dayjs(value).startOf('isoWeek').format('DD-MM-YYYY')} ~ ${dayjs(value).endOf('isoWeek').format('DD-MM-YYYY')}`;
@@ -234,63 +234,65 @@ const FoodSelectorTable = () => {
 						(m: any) => m.menuGroupID === record.menuGroupID && dayjs(m.menuDate).format('DD/MM') === day,
 					)?.menuID
 					: null;
-				return (
-					<div>
-						{foods.length > 0 ? (
-							<ul>
-								<div className='flex items-center justify-center'>
-									<div>
-										{foods.map((food: FoodItem) => (
-											<div
-												key={food.foodId}
-												className='group mb-2 flex flex-col'
-											>
-												<Tooltip title={food.notes}>
-													<div className='group flex items-center space-x-2'>
-														<span className='font-semibold'>{food.name}</span>
-														{food.notes && (
-															<div className='relative flex items-center'>
-																<ExclamationCircleOutlined style={{ color: 'red' }} />
-															</div>
-														)}
-													</div>
-												</Tooltip>
-												<hr className='mt-1 border-t border-gray-300' />
-											</div>
-										))}
+					return (
+						<div>
+							{foods.length > 0 ? (
+								<ul>
+									<div className='flex items-center justify-center'>
+										<div>
+											{foods.map((food: FoodItem) => (
+												<div key={food.foodId} className='group mb-2 flex flex-col'>
+													<Tooltip title={food.notes}>
+														<div className='group flex items-center space-x-2'>
+															<span className='font-semibold'>{food.name}</span>
+															{food.notes && (
+																<div className='relative flex items-center'>
+																	<ExclamationCircleOutlined style={{ color: 'red' }} />
+																</div>
+															)}
+														</div>
+													</Tooltip>
+													<hr className='mt-1 border-t border-gray-300' />
+												</div>
+											))}
+										</div>
+					
+										<div className='ml-12'>
+											{data?.status !== 2 && !(data?.status === 1 && data?.isDraft === false) && (
+												<Button
+													icon={<EditOutlined />}
+													onClick={() => {
+														setIsEditMenuModal(true);
+														setMenuIDs(menuID);
+													}}
+												></Button>
+											)}
+										</div>
 									</div>
+								</ul>
+							) : (
+								data?.status === 1 && data.isDraft === true && (
+									// data?.status === 2 && (
 
-									<div className='ml-12'>
-										{(data?.status !== 2 && !(data?.status === 1 && data?.isDraft === false)) && (
-											<Button
-												icon={<EditOutlined />}
-												onClick={(menu) => {
-													setIsEditMenuModal(true);
-													setMenuIDs(menuID);
-												}}
-											></Button>
-										)}
-									</div>
-								</div>
-							</ul>
-						) : (
-							<Dropdown
-								menu={{
-									items: menuItems,
-									onClick: (menu) => {
-										handleMenuClick(menu, record.menuGroupID, dayjs(day, 'DD/MM').add(12, 'hour').toISOString());
-									},
-								}}
-								trigger={['click']}
-								onOpenChange={() => GetListMenuCateByCustomer(record.menuGroupID)}
-							>
-								<a>
-									<PlusOutlined /> Tạo thực đơn
-								</a>
-							</Dropdown>
-						)}
-					</div>
-				);
+									<Dropdown
+										menu={{
+											items: menuItems,
+											onClick: (menu) => {
+												handleMenuClick(menu, record.menuGroupID, dayjs(day, 'DD/MM').add(12, 'hour').toISOString());
+											},
+										}}
+										trigger={['click']}
+										onOpenChange={() => GetListMenuCateByCustomer(record.menuGroupID)}
+									>
+										<a>
+											<PlusOutlined /> Tạo thực đơn
+										</a>
+									</Dropdown>
+								)
+							)}
+						</div>
+					);
+					
 			},
 			width: 200,
 		})),
