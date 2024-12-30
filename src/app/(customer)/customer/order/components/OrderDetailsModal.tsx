@@ -1,125 +1,231 @@
-import React from 'react';
-import { Modal, Table, Steps } from 'antd';
+import React, { useEffect, useState } from 'react';
+import { Modal, Table, Steps, Tag } from 'antd';
 import { OrderListForUser } from '@/components/Customer/ListOrder';
 import dayjs from 'dayjs';
+import fetcher from '@/api/fetcher';
+
+export interface ListKey {
+	codeValue: number;
+	description: string;
+	color: string;
+}
 
 interface OrderDetailsModalProps {
 	isVisible: boolean;
 	onClose: () => void;
-	orderDetailss:any;
+	orderID: string | undefined;
 }
 
-const OrderDetailsModal = ({ isVisible, onClose, orderDetailss }: OrderDetailsModalProps) => {
-	const orderDetails = {
-		orderId: '#9F36CA',
-		date: '23 tháng 9 năm 2023',
-		products: 3,
-		billing: {
-			name: 'Jaylon Calzoni',
-			address: '2123 Đường Parker, Allentown, New Mexico 123456',
-			email: 'jaylon.calzoni@mail.com',
-			phone: '(123) 456-7890',
-		},
-		shipping: {
-			name: 'Ryan Westervelt',
-			address: '2123 Đường Parker, Allentown, New Mexico 123456',
-			email: 'ryanwestenvelt@mail.com',
-			phone: '(123) 456-7890',
-		},
-		payment: {
-			subtotal: '365,00 đô la',
-			discount: '20%',
-			shipping: 'Miễn phí',
-			total: '84,00 đô la',
-		},
-		progress: 3,
-		items: [
-			// { dish: 'Pizza Ý', price: '79 đô la', quantity: 'x16', subtotal: '1264 đô la' },
-			// { dish: 'Burger chay', price: '488 đô la', quantity: 'x20', subtotal: '9760 đô la' },
-			// { dish: 'Mì Ý', price: '23 đô la', quantity: 'x10', subtotal: '230 đô la' },
-		],
+
+const OrderDetailsModal = ({ isVisible, onClose, orderID }: OrderDetailsModalProps) => {
+	const [data, setData] = useState<any>();
+	const [loading, setLoading] = useState(false);
+	const [orderStatus, setStatus] = useState<ListKey[]>([]);
+	const statusDescription = orderStatus.find((k) => k.codeValue === data?.status)?.description || 'Không xác định';
+	const color = orderStatus.find((k) => k.codeValue === data?.status)?.color || 'gray';
+
+	const fetchData = async () => {
+		try {
+			const response = await fetcher(
+				`/api/Order/GetDetailOrder?OrderID=${orderID}`,
+				{ method: 'GET' },
+				false,
+			);
+			const result = await response.json();
+			setData(result?.object);
+			console.log(result);
+		} catch (error) {
+			console.error('Error', error);
+		} finally {
+			setLoading(false);
+		}
 	};
+	const getSystemKey = async () => {
+		try {
+			const response = await fetcher('/api/Common/GetSystemKey?key=ORDER_STATUS',
+				{ method: 'GET' },
+				false,
+			);
+			const result = await response.json();
+			setStatus(result?.object);
+		} finally {
+			setLoading(false);
+		}
+	};
+	useEffect(() => {
+		getSystemKey();
+		if (isVisible) {
+			fetchData();
+		}
+	}, [orderID]);
 
 	const columns = [
 		{
-			title: 'xuất ăn',
-			dataIndex: 'dish',
-			key: 'dish',
+			title: 'Suất ăn',
+			dataIndex: 'mealCateName',
+			key: 'mealCateName',
+			render: (mealCateName: string, data: any) => {
+				return <div className='mx-5'>
+					<span>{mealCateName}</span>
+					<br></br>
+					<span className='ml-3' style={{ color: '#888' }}>{data?.price?.toLocaleString("vi-VN")} VNĐ</span>
+				</div>;
+			},
 		},
 		{
 			title: 'Menu',
-			dataIndex: 'price',
-			key: 'price',
+			dataIndex: 'menuItems',
+			key: 'menuItems',
+			width: '400px',
+			render: (menuItems: any) => (
+				<ul className='px-4'>
+					{menuItems.map((menuItem: any) => (
+						<li
+							className='border-b-2'
+							key={menuItem.dishName}
+						>
+							<span className='pl-6'>{menuItem.dishName}</span>
+						</li>
+					))}
+				</ul>
+			),
 		},
 		{
 			title: 'Số lượng dự tính',
-			dataIndex: 'quantity',
-			key: 'quantity',
+			dataIndex: 'estimatedQuantity',
+			key: 'estimatedQuantity',
+			width: '150px',
+			render: (estimatedQuantity: string) => (
+				<span className='pl-6'>{estimatedQuantity}</span>
+			),
 		},
 		{
 			title: 'Số lượng thực tế',
-			dataIndex: 'subtotal',
-			key: 'subtotal',
+			dataIndex: 'actualQuantity',
+			key: 'actualQuantity',
+			width: '150px',
+			render: (actualQuantity: string) => (
+				<span className='pl-6'>{actualQuantity}</span>
+			),
 		},
-		{
-			title: 'Tổng tiền',
-			dataIndex: 'subtotal',
-			key: 'subtotal',
-		},
+		// {
+		// 	title: 'Tổng tiền',
+		// 	dataIndex: 'subtotal',
+		// 	key: 'subtotal',
+		// },
 	];
 
 	return (
 		<Modal
-			title={`Đơn hàng:  ${orderDetailss?.orderID} - ${dayjs(orderDetailss?.orderDate).format('dddd, DD/MM/YYYY')}`}
+			title={`Thông tin đơn hàng`}
 			open={isVisible}
 			onCancel={onClose}
 			footer={null}
 			width={1000}
 		>
+
 			<div className='grid grid-cols-1 gap-4 bg-white p-6 lg:grid-cols-3'>
-				<div className='rounded-md border shadow-sm'>
-					<h3 className='mb-3 text-pretty pl-4 pt-4 text-base font-semibold'>Người nhận hàng</h3>
-					<hr className='mb-2 border-t border-gray-300' />
-					<p className='ml-4 text-base font-medium'>Công ty</p>
-					<p className='mb-4 ml-4'>Anh Lương</p>
-					<p className='ml-4 text-base font-medium'>Địa chỉ</p>
-					<p className='mb-4 ml-4'>Hà Nội</p>
-					<p className='ml-4 text-base font-medium'>Số điện thoại</p>
-					<p className='ml-4'>01234</p>
-				</div>
-				<div className='rounded-md border shadow-sm'>
-					<h3 className='mb-3 text-pretty pl-4 pt-4 text-base font-semibold'>Người vận chuyển</h3>
-					<hr className='mb-2 border-t border-gray-300' />
-					<p className='ml-4 text-base font-medium'>Họ và tên</p>
-					<p className='mb-4 ml-4'>{orderDetailss?.hcName}</p>
-					<p className='ml-4 text-base font-medium'>Gmail</p>
-					<p className='mb-4 ml-4'>{orderDetailss?.hcMail}</p>
-					<p className='ml-4 text-base font-medium'>Số điện thoại</p>
-					<p className='ml-4'>{orderDetailss?.hcPhone}</p>
-				</div>
 				<div className='rounded-md border shadow-sm'>
 					<h3 className='mb-3 text-pretty pl-4 pt-4 text-base font-semibold'>Chi tiết đơn hàng :</h3>
 					<hr className='mb-2 border-t border-gray-300' />
-					<p className='my-4'>
-						<span className='m-4 font-semibold'>Order ID :</span>
-						<hr className='mx-4 my-4 border-t border-gray-300' />
+					<p className='ml-4 text-base font-medium'>Mã đơn hàng</p>
+					<p className='mb-2 ml-4'>
+						<span>{data?.orderCode}</span>
+						<hr className='mr-4 mt-2 border-t border-gray-300' />
 					</p>
-					<p className='my-4'>
-						<span className='m-4 font-semibold'>Order Date :</span>
-						<hr className='mx-4 my-4 border-t border-gray-300' />
+					<p className='ml-4 text-base font-medium'>Ngày nhận hàng</p>
+					<p className='mb-2 ml-4'>
+						<span>{dayjs(data?.orderDate).format('DD/MM/YYYY')}</span>
+						<hr className='mr-4 mt-2 border-t border-gray-300' />
 					</p>
-					<p className='my-4'>
-						<span className='m-4 font-semibold'>Ca ăn :</span>
-						<hr className='mx-4 my-4 border-t border-gray-300' />
+					<p className='ml-4 text-base font-medium'>Thời gian</p>
+					<p className='mb-2 ml-4'>
+						<span>
+							{data?.timeOrder ? dayjs(data?.timeOrder, "HH:mm:ss").format('HH[h]mm') :
+								`${dayjs(data?.timeBegin, "HH:mm:ss").format('HH[h]mm')}-${dayjs(data?.timeEnd, "HH:mm:ss").format('HH[h]mm')}`}
+						</span>
+						<hr className='mr-4 mt-2 border-t border-gray-300' />
 					</p>
-					<p className='m-4 mt-3 text-lg font-bold'>
-						<span>Total :</span>
+					<p className='ml-4 text-base font-medium'>Trạng thái đơn hàng</p>
+					<p className='mb-2 ml-4'>
+						<span><Tag color={color}>{statusDescription}</Tag></span>
+						<hr className='mr-4 mt-2 border-t border-gray-300' />
+					</p>
+					<p className='ml-4 text-base font-medium'>Tổng tiền</p>
+					<p className='mb-2 ml-4'>
+						<span>{data?.totalPrice.toLocaleString("vi-VN")} VNĐ</span>
+						<hr className='mr-4 mt-2 border-t border-gray-300' />
 					</p>
 				</div>
+				<div className='rounded-md border shadow-sm'>
+					<h3 className='mb-3 text-pretty pl-4 pt-4 text-base font-semibold'>Người nhận hàng</h3>
+					<hr className='mb-2 border-t border-gray-300' />
+					<p className='ml-4 text-base font-medium'>Khách hàng</p>
+					<p className='mb-2 ml-4'>
+						<span>{data?.companyName}</span>
+						<hr className='mr-4 mt-2 border-t border-gray-300' />
+					</p>
+					<p className='ml-4 text-base font-medium'>Tên người đại diện</p>
+					<p className='mb-2 ml-4'>
+						<span className='pl-1'>{data?.representName} </span>
+						<hr className='mr-4 mt-2 border-t border-gray-300' />
+					</p>
+					<p className='ml-4 text-base font-medium'>Địa chỉ</p>
+					<p className='mb-2 ml-4'>
+						<span className='pl-1'>{data?.address}</span>
+						<hr className='mr-4 mt-2 border-t border-gray-300' />
+					</p>
+					<p className='ml-4 text-base font-medium'>Email</p>
+					<p className='mb-2 ml-4'>
+						<span className='pl-1'>{data?.email}</span>
+						<hr className='mr-4 mt-2 border-t border-gray-300' />
+					</p>
+					<p className='ml-4 text-base font-medium'>Số điện thoại</p>
+					<p className='mb-2 ml-4'>
+						<span className='pl-1'>{data?.phoneNumber}</span>
+						<hr className='mr-4 mt-2 border-t border-gray-300' />
+					</p>
+				</div>
+				<div className='rounded-md'>
+					<div className='rounded-md border shadow-sm mb-4'>
+						<h3 className='mb-3 text-pretty pl-4 pt-3 text-base font-semibold'>Người vận chuyển</h3>
+						<hr className='mb-2 border-t border-gray-300' />
+						<p className='ml-4 text-base font-medium'>Họ và tên</p>
+						<p className='mb-2'>
+							<span className='ml-12'>{data?.driverName}</span>
+							<hr className='mx-4 mt-2 border-t border-gray-300' />
+						</p>
+						<p className='mb-2 ml-4'>
+							<span className='font-medium text-base'>Gmail:</span>   {data?.driverMail}
+							<hr className='mr-4 mt-2 border-t border-gray-300' />
+						</p>
+						<p className='mb-2 ml-4'>
+							<span className='font-medium text-base'>Số điện thoại:</span>   {data?.driverPhone}
+							<hr className='mr-4 mt-2 border-t border-gray-300' />
+						</p>
+					</div>
+					<div className='rounded-md border shadow-sm'>
+						<h3 className='mb-3 text-pretty pl-4 pt-3 text-base font-semibold'>Đầu bếp phụ trách</h3>
+						<hr className='mb-2 border-t border-gray-300' />
+						<p className='ml-4 text-base font-medium'>Họ và tên</p>
+						<p className='mb-2'>
+							<span className='ml-12'>{data?.hcName}</span>
+							<hr className='mx-4 mt-2 border-t border-gray-300' />
+						</p>
+						<p className='mb-2 ml-4'>
+							<span className='font-medium text-base'>Gmail:</span>   {data?.hcMail}
+							<hr className='mr-4 mt-2 border-t border-gray-300' />
+						</p>
+						<p className='mb-2 ml-4'>
+							<span className='font-medium text-base'>Số điện thoại:</span>   {data?.hcPhone}
+							<hr className='mr-4 mt-2 border-t border-gray-300' />
+						</p>
+					</div>
+				</div>
 			</div>
-			<div className='mb-6'>
+			{/* <div className='mb-6'>
 				<Steps
-					current={orderDetailss?.status}
+					current={2}
 					className='custom-steps'
 				>
 					<Steps.Step title='Order received' />
@@ -127,12 +233,16 @@ const OrderDetailsModal = ({ isVisible, onClose, orderDetailss }: OrderDetailsMo
 					<Steps.Step title='On the way' />
 					<Steps.Step title='Delivered' />
 				</Steps>
-			</div>
+			</div> */}
 			<Table
-				dataSource={orderDetails.items}
 				columns={columns}
+				dataSource={data?.menuOrders}
+				loading={loading}
+				rowKey={(record: any) => record.menuOrderID}
 				pagination={false}
-				//rowKey={(record) => record.dish}
+				bordered
+				size='middle'
+				className='rounded-lg shadow-sm'
 			/>
 		</Modal>
 	);

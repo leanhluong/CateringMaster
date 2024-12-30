@@ -6,7 +6,7 @@ import dayjs from 'dayjs';
 
 const { Title } = Typography;
 
-const DishIngredientModal = ({ isVisible, onClose, IngredientId, IngredientDate,IngredientName  }: any) => {
+const DishIngredientModal = ({ isVisible, onClose, IngredientId, IngredientDate, IngredientName }: any) => {
 	const [data, setData] = useState<any>();
 	const [loading, setLoading] = useState(false);
 
@@ -59,7 +59,7 @@ const DishIngredientModal = ({ isVisible, onClose, IngredientId, IngredientDate,
 		{
 			title: 'Suất ăn',
 			dataIndex: 'customers',
-			width : '200px',
+			width: '200px',
 			key: 'mealShif',
 			render: (customers: any) => (
 				<ul className='pl-4'>

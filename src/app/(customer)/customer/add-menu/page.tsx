@@ -4,14 +4,14 @@ import { CustomerInforInterface, DataMenuInterface, MenuItemInterface } from "./
 import axiosInstance from "@/api/axiosInstance";
 import { Button, Col, DatePicker, Form, Input, message, Row, Select, Spin } from "antd";
 import { AddMenuItemStyled, TitleStyled } from "./styled";
-import dayjs from "dayjs"
+import dayjs, { Dayjs } from "dayjs"
 
-export const disabledBeforeDate = (current: any) => {
-    return current && current <= dayjs().startOf("day")
-}
+// export const disabledBeforeDate = (current: Dayjs | null): boolean => {
+//     return !!current && current <= dayjs().startOf("day");
+// };
 
 const AddMenu = () => {
-
+    const [date, setDate] = useState(dayjs());
     const [loading, setLoading] = useState<boolean>(false)
     const [customerInfor, setCustomerInfor] = useState<CustomerInforInterface>()
     const [form] = Form.useForm()
@@ -33,24 +33,24 @@ const AddMenu = () => {
 
     const getMenuItem = async () => {
         try {
-            setLoading(true)
-            let listDish = [] as any[]
-            const resMenu = await axiosInstance.get("/Menu/GetDishCateByMenuType?MenuCateID=18")
-            if (!!resMenu?.data?.isError) return
+            setLoading(true);
+            const listDish = [] as any[]; // Changed to const
+            const resMenu = await axiosInstance.get("/Menu/GetDishCateByMenuType?MenuCateID=18");
+            if (!!resMenu?.data?.isError) return;
             resMenu?.data?.object?.forEach((i: any) => {
-                listDish.push(axiosInstance.get(`/Menu/GetListMenuItem?CategoryID=${i?.dishCategoryID}`))
-            })
-            const result = await Promise.all(listDish)
+                listDish.push(axiosInstance.get(`/Menu/GetListMenuItem?CategoryID=${i?.dishCategoryID}`));
+            });
+            const result = await Promise.all(listDish);
             setMenuItems(
                 resMenu?.data?.object?.map((i: any, idx: number) => ({
                     ...i,
-                    listDish: result[idx]?.data?.object
+                    listDish: result[idx]?.data?.object,
                 }))
-            )
+            );
         } finally {
-            setLoading(false)
+            setLoading(false);
         }
-    }
+    };
 
     const handleChangeDataMenu = (dishCategoryID: string, dishID: string) => {
         const copyDataMenu = [...dataMenu]
@@ -145,7 +145,7 @@ const AddMenu = () => {
                                             showTime={{ format: 'HH:mm' }}
                                             format="DD/MM/YYYY HH:mm"
                                             placeholder="Chọn ngày giờ"
-                                            disabledDate={current => disabledBeforeDate(current)}
+                                            onChange={(newDate) => setDate(dayjs(newDate).add(7, 'hour'))}
                                             style={{
                                                 width: "100%"
                                             }}

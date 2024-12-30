@@ -1,12 +1,15 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { Table, Button, Space, Tag, Pagination, DatePicker, Card } from 'antd';
+import { Table, Button, Space, Tag, Pagination, DatePicker, Card, Tooltip } from 'antd';
 import { CUSTOMER_ENDPOINTS } from '@/api/constants';
 import fetcher from '@/api/fetcher';
 import axiosInstance from '@/api/axiosInstance';
 import dayjs from 'dayjs';
 import 'dayjs/locale/vi';
+import '@/styles/globals.css';
 import OrderDetailsModal from '@/app/(customer)/customer/order/components/OrderDetailsModal';
+import OrderConfirmComplete from '@/app/(customer)/customer/order/components/OrderConfirmComplete';
+import { CheckCircleFilled, EyeFilled, InfoCircleFilled } from '@ant-design/icons';
 dayjs.locale('vi');
 
 export interface OrderListForUser {
@@ -44,8 +47,11 @@ export interface ListKey {
 }
 
 const ListOrder = () => {
+	const [hoveredRow, setHoveredRow] = useState<string | null>(null);
 	const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
-	const [orderDetail, setOrderDetail] = useState<OrderListForUser | undefined>();
+	const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
+	const [orderID, setOrderDetail] = useState<string>();
+	const [order, setOrder] = useState<any>();
 	const [data, setData] = useState<any>();
 	const [loading, setLoading] = useState(false);
 	const [orderStatus, setStatus] = useState<ListKey[]>([]);
@@ -82,7 +88,6 @@ const ListOrder = () => {
 			);
 			const result = await response.json();
 			setData(result);
-			console.log(result);
 		} catch (error) {
 			console.error('Error', error);
 		} finally {
@@ -95,9 +100,13 @@ const ListOrder = () => {
 	}, [params]);
 
 	const handleShowDetails = (order: any) => {
-		setOrderDetail(order);
+		setOrderDetail(order.orderID);
 		setIsDetailModalOpen(true);
 	};
+	const handleSubmit = (order: any) => {
+		setOrder(order);
+		setIsConfirmModalOpen(true);
+	}
 
 	const columns = [
 		{ title: 'STT', dataIndex: 'index', key: 'index' },
@@ -114,7 +123,7 @@ const ListOrder = () => {
 				<span>
 					Tên khách hàng
 					<br />
-					<span style={{ color: '#888' }}>Mã đơn hàng</span>
+					<span style={{ color: '#888' }}>Địa chỉ</span>
 				</span>
 			),
 			dataIndex: 'companyName',
@@ -145,20 +154,10 @@ const ListOrder = () => {
 				return <span>
 					<span>{formattedDate}</span>
 					<br></br>
-					<span style={{ color: '#888' }}>{record?.mealCateName}</span>
-				</span>
-			},
-		},
-		{
-			title: 'Lái xe',
-			dataIndex: 'driverName',
-			key: 'driverName',
-			render: (driverName: string, record: any) => {
-				const maxLength = 13;
-				return <span>
-					<span>{driverName?.length > maxLength ? `${driverName.slice(0, maxLength)}...` : driverName}</span>
-					<br></br>
-					<span style={{ color: '#888' }}>{record?.driverPhone}</span>
+					<span style={{ color: '#888' }}>
+						{record?.timeOrder ? dayjs(record?.timeOrder, "HH:mm:ss").format('HH[h]mm') :
+							`${dayjs(record?.timeBegin, "HH:mm:ss").format('HH[h]mm')}-${dayjs(record?.timeEnd, "HH:mm:ss").format('HH[h]mm')}`}
+					</span>
 				</span>
 			},
 		},
@@ -182,7 +181,14 @@ const ListOrder = () => {
 			render: (orderDetail: any[]) =>
 				orderDetail?.map((item, idx) => (
 					<div key={idx}>
-						Suất ăn: {item.price?.toLocaleString()}đ - Số lượng: {item.estimatedQuantity} {`(suất)`}
+						<span>{item?.mealName ? item?.mealName : 'Suất ăn'} {item.price?.toLocaleString()}VNĐ</span>
+						<br></br>
+						<span>Số lượng: {item.estimatedQuantity} suất</span>
+						<br></br>
+						<span>Số lượng thực tế: {item.actualQuantity ? `${item.actualQuantity} suất` : ''}</span>
+						{orderDetail?.length > 1 && idx !== orderDetail?.length - 1 && (
+							<hr className='mr-4 mt-2 border-t border-gray-300' />
+						)}
 					</div>
 				)),
 		},
@@ -190,30 +196,33 @@ const ListOrder = () => {
 			title: 'Trạng Thái',
 			dataIndex: 'status',
 			key: 'status',
-			render: (status: number) => {
+			render: (status: number, record: any) => {
 				const statusDescription = orderStatus.find((k) => k.codeValue === status)?.description || 'Không xác định';
 				const color = orderStatus.find((k) => k.codeValue === status)?.color || 'gray'
-				return <Tag color={color}>{statusDescription}</Tag>;
-			},
-		},
-		{
-			title: 'Detail',
-			key: 'detail',
-			render: (text: string, record: any) => (
-				<Button
-					type='link'
-					onClick={() => handleShowDetails(record)}
-				>
-					Detail
-				</Button>
-			),
-		},
-		{
-			title: '',
-			dataIndex: 'status',
-			key: 'receivedButton',
-			render: (status: number) => {
-				if (status === 7) return <Button type='primary'>Xác nhận</Button>;
+				return <td>
+					<Tag color={color}>{statusDescription}</Tag>
+					<div className="float-action__wrapper">
+						<div className='float-action__button'>
+							<Tooltip title='Detail' placement="bottomLeft" style={{ height: 100 }}>
+								<Button type='link'
+									onClick={() => handleShowDetails(record)}
+								>
+									<InfoCircleFilled style={{ fontSize: '26px' }} />
+								</Button>
+							</Tooltip>
+						</div>
+						{record.status === 7 && (
+							<div className='float-action__button'>
+								<Tooltip title='Xác nhận' placement="bottomLeft" style={{ height: 100 }}>
+									<Button type='link'
+										onClick={() => handleSubmit(record)}>
+										<CheckCircleFilled style={{ fontSize: '26px', color: 'greenyellow' }} />
+									</Button>
+								</Tooltip>
+							</div>
+						)}
+					</div>
+				</td >;
 			},
 		},
 	];
@@ -221,7 +230,7 @@ const ListOrder = () => {
 	return (
 		<div className='rounded-lg bg-white p-4 shadow-lg'>
 			<h2 className='my-5 text-center text-2xl font-semibold text-primary'>Danh sách đơn hàng</h2>
-			<div className='mb-6 grid grid-cols-1 gap-4 md:grid-cols-3'>
+			{/* <div className='mb-6 grid grid-cols-1 gap-4 md:grid-cols-3'>
 				<Card className='shadow-lg'>
 					<div className='flex items-center gap-4'>
 						<div className='flex h-12 w-12 items-center justify-center rounded-full bg-yellow-100'>
@@ -255,7 +264,7 @@ const ListOrder = () => {
 						</div>
 					</div>
 				</Card>
-			</div>
+			</div> */}
 			<div className='mb-6 flex flex-col gap-4 border-b-2 pb-4'>
 				<div className='flex items-center justify-between gap-4 pr-20'>
 					<Space>
@@ -318,6 +327,10 @@ const ListOrder = () => {
 				bordered
 				size='middle'
 				className='rounded-lg shadow-sm'
+				onRow={(record) => ({
+					onMouseEnter: () => setHoveredRow(record.orderID),
+					onMouseLeave: () => setHoveredRow(null),
+				})}
 			/>
 			<Pagination
 				current={params.CurrentPage}
@@ -334,11 +347,22 @@ const ListOrder = () => {
 				}
 				style={{ marginTop: '16px' }}
 			/>
-			<OrderDetailsModal
-				isVisible={isDetailModalOpen}
-				onClose={() => setIsDetailModalOpen(false)}
-				orderDetailss={orderDetail}
-			/>
+			{
+				!!isDetailModalOpen &&
+				<OrderDetailsModal
+					isVisible={isDetailModalOpen}
+					onClose={() => setIsDetailModalOpen(false)}
+					orderID={orderID}
+				/>
+			}
+			{
+				!!isConfirmModalOpen &&
+				<OrderConfirmComplete
+					open={isConfirmModalOpen}
+					onClose={() => setIsConfirmModalOpen(false)}
+					order={order}
+				/>
+			}
 		</div>
 	);
 };
