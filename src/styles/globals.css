@@ -38,3 +38,53 @@ ul li, ol li {
     font-size: 16px;
     line-height: 1.6;
 }
+
+.float-action__wrapper {
+    position: absolute; 
+    right: 0px; 
+    top: 50%; 
+    height: 100%;
+    transform: translateY(-50%); 
+    display: none; 
+    background: #fafafa;
+    padding: 4px; 
+    border-radius: 4px; 
+    z-index: 2;
+    align-items: center; 
+    justify-content: center;
+    gap: 6px; 
+}
+
+.float-action__wrapper-1 {
+    position: absolute; 
+    right: 0px; 
+    top: 50%; 
+    height: 100%;
+    transform: translateY(-50%); 
+    display: none; 
+    background: #fafafa;
+    padding: 4px; 
+    border-radius: 4px; 
+    z-index: 2;
+    flex-direction: column;
+    align-items: center; 
+    justify-content: center; 
+    gap: 12px;
+}
+
+.float-action__button {
+    height: auto; 
+    display: flex;
+    align-items: center; 
+    justify-content: center;
+}
+
+.ant-table-tbody > tr:hover .float-action__wrapper {
+    min-width: 130px; 
+    display: flex; 
+}
+
+.ant-table-tbody > tr:hover .float-action__wrapper-1 {
+    min-width: 130px; 
+    display: flex; 
+}

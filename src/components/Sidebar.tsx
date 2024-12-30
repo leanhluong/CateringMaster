@@ -81,13 +81,13 @@ const Sidebar = ({ collapsed }: { collapsed: boolean }) => {
 				{ key: 'foods', icon: <InboxOutlined />, url: '/admin/foods', label: 'Quản lí món ăn', roles: ['1', '3'] },
 				// { key: 'menus', icon: <ReadOutlined />, url: '/admin/menus', label: 'Quản lý thực đơn', roles: ['1'] },
 				{ key: 'orders', icon: <ShoppingOutlined />, url: '/admin/orders', label: 'Quản lý đơn hàng', roles: ['1'] },
-				{
-					key: 'ingredient',
-					icon: <InboxOutlined />,
-					url: '/admin/confirms',
-					label: 'Quản lý nguyên liệu',
-					roles: ['1', '3'],
-				},
+				// {
+				// 	key: 'ingredient',
+				// 	icon: <InboxOutlined />,
+				// 	url: '/admin/confirms',
+				// 	label: 'Quản lý nguyên liệu',
+				// 	roles: ['1', '3'],
+				// },
 				{
 					key: 'listIngredients',
 					icon: <ShoppingCartOutlined />,

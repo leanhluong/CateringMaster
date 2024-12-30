@@ -1,47 +1,52 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import {Table,Input,Button,Space,Select,Tag,Pagination,DatePicker,Card} from 'antd';
+import { Table, Input, Button, Space, Select, Tag, Pagination, DatePicker, Card, Flex, Tooltip } from 'antd';
 import { CUSTOMER_ENDPOINTS } from '@/api/constants';
 import fetcher from '@/api/fetcher';
 import dayjs from 'dayjs';
 import 'dayjs/locale/vi';
 import OrderDetailsModal from '@/app/(customer)/customer/order/components/OrderDetailsModal';
 import { getCookie } from 'cookies-next';
+import { ListKey } from '@/components/Customer/ListOrder';
+import axiosInstance from '@/api/axiosInstance';
+import '@/styles/globals.css';
+import { CheckCircleFilled, InfoCircleFilled } from '@ant-design/icons';
 dayjs.locale('vi');
 
-export interface ListOrderForManage {
-	orderID: string;
-	orderDate: string;
-	totalPrice: number;
-	status: number;
-	mealCateName: string;
-	timeBegin: string;
-	timeEnd: string;
-	isCancel: boolean;
-	companyName: string;
-	customerAddress: string;
-	customerEmail: string;
-	customerPhoneNumber: string;
-	hcName: string;
-	hcPhone: string;
-	hcMail: string;
-	orderDetail: OrderDetail[];
-}
+// export interface ListOrderForManage {
+// 	orderID: string;
+// 	orderDate: string;
+// 	totalPrice: number;
+// 	status: number;
+// 	mealCateName: string;
+// 	timeBegin: string;
+// 	timeEnd: string;
+// 	isCancel: boolean;
+// 	companyName: string;
+// 	customerAddress: string;
+// 	customerEmail: string;
+// 	customerPhoneNumber: string;
+// 	hcName: string;
+// 	hcPhone: string;
+// 	hcMail: string;
+// 	orderDetail: OrderDetail[];
+// }
 
 export interface OrderDetail {
-	menuOrderID: string;
+	orderID: string;
+	mealName: string;
+	isDraft: boolean;
 	estimatedQuantity: number;
+	actualQuantity: number;
 	price: number;
+	listDish: string[];
 }
 
-interface StatusOrder {
-	StatusId: string;
-	Status: string;
-}
 
 const ListOrderForHeadchef = () => {
 	const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
-	const [orderDetail, setOrderDetail] = useState<ListOrderForManage | undefined>();
+	const [orderID, setOrderDetail] = useState<string>();
+	const [orderStatus, setStatus] = useState<ListKey[]>([]);
 	const [data, setData] = useState<any>();
 	const [loading, setLoading] = useState(false);
 	const { RangePicker } = DatePicker;
@@ -51,7 +56,6 @@ const ListOrderForHeadchef = () => {
 
 	const [params, setParams] = useState({
 		CustomerID: '',
-		DriverID: '',
 		TextSearch: '',
 		PageSize: 5,
 		CurrentPage: 1,
@@ -60,12 +64,26 @@ const ListOrderForHeadchef = () => {
 		status: '0',
 	});
 
+	const getSystemKey = async () => {
+		try {
+			const res = await axiosInstance.get<any, any>('Common/GetSystemKey', {
+				params: {
+					key: 'ORDER_STATUS',
+				},
+			});
+			if (!!res?.isError) return;
+			setStatus(res?.data?.object);
+		} finally {
+			setLoading(false);
+		}
+	};
+
 	const fetchData = async () => {
 		setLoading(true);
 		try {
 			const response = await fetcher(
-				`${CUSTOMER_ENDPOINTS.LIST_ORDER_FOR_MANAGER}?CustomerID=${params.CustomerID}&HeadChefID=${headchefID}
-				&DriverID=${params.DriverID}&TextSearch=${params.TextSearch}&PageSize=${params.PageSize}&CurrentPage=${params.CurrentPage}
+				`${CUSTOMER_ENDPOINTS.LIST_ORDER_FOR_HEADCHEF}?CustomerID=${params.CustomerID}
+				&PageSize=${params.PageSize}&CurrentPage=${params.CurrentPage}
 				&StartDate=${params.StartDate}&EndDate=${params.EndDate}&status=${params.status}`,
 				{ method: 'GET' },
 				false,
@@ -93,7 +111,7 @@ const ListOrderForHeadchef = () => {
 				fetchData();
 			} else {
 			}
-		} catch (error) {}
+		} catch (error) { }
 	};
 
 	const fetchListCustomer = async () => {
@@ -109,27 +127,14 @@ const ListOrderForHeadchef = () => {
 			console.error('Error fetching customers:', error);
 		}
 	};
-
-	const fetchListDrive = async () => {
-		try {
-			const response = await fetcher('/api/Order/GetListDriver', { method: 'GET' });
-			const result = await response.json();
-			if (result.status === 0) {
-				setListDrivers(result?.object);
-			}
-		} catch (error) {
-			console.error('Error fetching customers:', error);
-		}
-	};
-
 	useEffect(() => {
+		getSystemKey();
 		fetchData();
 		fetchListCustomer();
-		fetchListDrive();
 	}, [params]);
 
 	const handleShowDetails = (order: any) => {
-		setOrderDetail(order);
+		setOrderDetail(order.orderID);
 		setIsDetailModalOpen(true);
 	};
 
@@ -137,7 +142,6 @@ const ListOrderForHeadchef = () => {
 		setParams({
 			...params,
 			CustomerID: '',
-			DriverID: '',
 			TextSearch: '',
 			PageSize: 5,
 			CurrentPage: 1,
@@ -149,112 +153,135 @@ const ListOrderForHeadchef = () => {
 
 	const columns = [
 		{ title: 'STT', dataIndex: 'index', key: 'index' },
-		{ title: 'Tên Công Ty', dataIndex: 'companyName', key: 'companyName' },
 		{
-			title: 'Ca ăn',
-			dataIndex: 'mealCateName',
-			key: 'mealCateName',
-			width: 200,
-			render: (mealCateName: string, record: any) => (
-				<>
-					{mealCateName}
-					<span style={{ fontStyle: 'italic', color: '#888' }}>{` (${record.timeBegin} - ${record.timeEnd})`}</span>
-				</>
-			),
-		},
-		{
-			title: ' Ngày',
-			dataIndex: 'orderDate',
-			key: 'orderDate',
-			render: (orderDate: string) => {
-				const formattedDate = dayjs(orderDate).format('dddd, DD/MM/YYYY');
-				return <span>{formattedDate}</span>;
+			title: 'Mã đơn hàng',
+			// width: '100px',
+			dataIndex: 'orderCode',
+			key: 'orderCode',
+			render: (orderCode: string) => {
+				return <span>{orderCode}</span>;
 			},
 		},
 		{
-			title: 'Số lượng suất ăn',
+			title: (
+				<span>
+					Tên khách hàng
+					<br />
+					<span style={{ color: '#888' }}>Mã đơn hàng</span>
+				</span>
+			),
+			// width: '260px',
+			dataIndex: 'companyName',
+			key: 'companyName',
+			render: (companyName: string, record: any) => {
+				const maxLength = 30;
+				return <span>
+					<span>{companyName.length > maxLength ? `${companyName.slice(0, maxLength)}...` : companyName}</span>
+					<br></br>
+					<span style={{ color: '#888' }}>{record?.address?.length > maxLength ? `${record?.address.slice(0, maxLength)}...` : record?.address}</span>
+				</span>
+			},
+		},
+		{
+			title: (
+				<span>
+					Ngày giao
+					<br />
+					<span style={{ color: '#888' }}>Ca ăn</span>
+				</span>
+			),
+
+			dataIndex: 'orderDate',
+			key: 'orderDate',
+			render: (orderDate: string, record: any) => {
+				const maxLength = 30;
+				const formattedDate = dayjs(orderDate).format('DD/MM/YYYY');
+				return <span>
+					<span>{formattedDate}</span>
+					<br></br>
+					<span style={{ color: '#888' }}>
+						{record?.timeOrder ? dayjs(record?.timeOrder, "HH:mm:ss").format('HH[h]mm') :
+							`${dayjs(record?.timeBegin, "HH:mm:ss").format('HH[h]mm')}-${dayjs(record?.timeEnd, "HH:mm:ss").format('HH[h]mm')}`}
+					</span>
+				</span>
+			},
+		},
+		{
+			title: 'Suất ăn',
 			dataIndex: 'orderDetail',
 			key: 'orderDetail',
-			render: (orderDetail: any[]) =>
-				orderDetail?.map((item, idx) => (
-					<div key={idx}>
-						xuất ăn: {item.price.toLocaleString()}đ - Số lượng: {item.estimatedQuantity} {`(xuất)`}
-					</div>
-				)),
+			render: (orderDetail: any[], record: any) =>
+				<Flex vertical >
+					{orderDetail?.map((item, idx) => (
+						<div key={idx}>
+							<Flex justify={'space-evenly'} align={'center'}>
+								<div>
+									<span>{item?.mealName ? item?.mealName : 'Suất ăn'}</span>
+									<br></br>
+									<span style={{ color: '#888' }}>
+										{item.price.toLocaleString()} VNĐ
+									</span>
+								</div>
+								<div>
+									{item.estimatedQuantity} {` suất`}
+								</div>
+
+							</Flex>
+							<hr className='mr-4 mt-2 border-t border-gray-300' />
+						</div>
+					))}
+				</Flex>
+		},
+		{
+			title: 'Menu',
+			dataIndex: 'orderDetail',
+			key: 'orderDetail',
+			render: (orderDetail: any[], record: any) =>
+				<div>
+					{orderDetail?.map((item: OrderDetail) => (
+						<ul key={item.orderID}>
+							{item.listDish.map((dish, idx) => (
+								<li key={idx}>{dish}</li>
+							))}
+							<hr className='mr-4 mt-2 border-t border-gray-300' />
+						</ul>
+					))}
+				</div>
 		},
 		{
 			title: 'Trạng Thái',
 			dataIndex: 'status',
 			key: 'status',
-			render: (status: number) => {
-				let color = '';
-				let text = '';
-				switch (status) {
-					case 1:
-						color = 'blue';
-						text = 'Mới tạo';
-						break;
-					case 2:
-						color = 'green';
-						text = 'Bị huỷ';
-						break;
-					case 3:
-						color = 'orange';
-						text = 'Đã xác nhận';
-						break;
-					case 4:
-						color = 'blue';
-						text = 'Đang nấu';
-						break;
-					case 5:
-						color = 'blue';
-						text = 'Đang giao';
-						break;
-					case 6:
-						color = 'blue';
-						text = 'Đã giao';
-						break;
-					case 7:
-						color = 'blue';
-						text = 'Hoàn Thành';
-					default:
-						color = 'gray';
-						text = 'Không xác định';
-				}
-				return <Tag color={color}>{text}</Tag>;
-			},
-		},
-		{
-			title: 'Lái xe',
-			dataIndex: 'driverName',
-			key: 'driverName',
-		},
-		{
-			title: 'Detail',
-			key: 'detail',
-			render: (text: string, record: any) => (
-				<Button
-					type='link'
-					onClick={() => handleShowDetails(record)}
-				>
-					Detail
-				</Button>
-			),
-		},
-		{
-			title: '',
-			dataIndex: 'status',
-			key: 'status',
-			render: (status: number, record: ListOrderForManage) => {
-				if (status === 2)
-					return (
-						<Button
-							type='primary'
-							onClick={() => statusChange(record.orderID)}
-						>
-							{status === 2 && 'Bắt Đầu Nấu'}
-						</Button>
-					);
+			render: (status: number, record: any) => {
+				const statusDescription = orderStatus.find((k) => k.codeValue === status)?.description || 'Không xác định';
+				const color = orderStatus.find((k) => k.codeValue === status)?.color || 'gray'
+				return <>
+					<Tag color={color}>{statusDescription}</Tag>
+					<div className="float-action__wrapper-1">
+						<div className='float-action__button'>
+							<Button color='default'
+								onClick={() => handleShowDetails(record)}
+							>
+								Detail
+							</Button>
+						</div>
+						{record.status === 3 && (
+							<div className='float-action__button'>
+								<Button color='default' onClick={() => statusChange(record.orderID)}>
+									Đang chuẩn bị
+								</Button>
+							</div>
+						)}
+						{record.status === 4 && (
+							<div className='float-action__button'>
+								<Button color='default'
+									onClick={() => statusChange(record.orderID)}>
+									Sẵn sàng giao
+								</Button>
+							</div>
+						)}
+					</div>
+				</>;
 			},
 		},
 	];
@@ -360,14 +387,6 @@ const ListOrderForHeadchef = () => {
 						}))}
 						onChange={(value) => setParams({ ...params, CustomerID: value })}
 					/>
-					<Select
-						showSearch
-						allowClear
-						placeholder='Lọc Theo Lái Xe'
-						className='w-64'
-						options={listDrivers.map((listDrive: any) => ({ label: listDrive.fullName, value: listDrive.userID }))}
-						onChange={(value) => setParams({ ...params, DriverID: value })}
-					/>
 					<Button
 						onClick={resetFilters}
 						type='default'
@@ -424,7 +443,7 @@ const ListOrderForHeadchef = () => {
 				<OrderDetailsModal
 					isVisible={isDetailModalOpen}
 					onClose={() => setIsDetailModalOpen(false)}
-					orderDetailss={orderDetail}
+					orderID={orderID}
 				/>
 			</div>
 		</>

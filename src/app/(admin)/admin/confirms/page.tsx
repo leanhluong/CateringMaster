@@ -9,6 +9,7 @@ interface IngredientItem {
 	key: number;
 	name: string;
 	quantity: number;
+	QuantityMissing: number;
 	unit: string;
 	price: number;
 	total: number;
@@ -27,6 +28,23 @@ const ConfirmIngredient = () => {
 	});
 	const [loading, setLoading] = useState<boolean>(false);
 
+	const handleConfirm = async () => {
+		try {
+			setLoading(true);
+			const res = await axiosInstance.get<any, any>('/Ingredient/ConfirmListIngredient', {
+				params: {
+					PageSize: params.PageSize,
+					CurrentPage: params.CurrentPage,
+					RequireDate: date,
+				},
+			});
+			if (!!res?.isError) return;
+			setData(res?.data?.object?.Ingredients);
+			setTotal(res?.data?.object?.Total);
+		} finally {
+			setLoading(false);
+		}
+	}
 	const getAllIngredientList = async () => {
 		try {
 			setLoading(true);
@@ -67,11 +85,14 @@ const ConfirmIngredient = () => {
 			title: 'Số lượng',
 			dataIndex: 'quantity',
 			key: 'quantity',
+			render: (quantity: any, record: IngredientItem) => (
+				<div>{quantity} {record?.unit}</div>
+			),
 		},
 		{
-			title: 'Đơn vị',
-			dataIndex: 'unit',
-			key: 'unit',
+			title: 'Thiếu',
+			dataIndex: 'QuantityMissing',
+			key: 'QuantityMissing',
 		},
 		{
 			title: 'Giá',
@@ -94,9 +115,9 @@ const ConfirmIngredient = () => {
 			key: 'status',
 			render: (status: number) => {
 				if (status === 1) {
-					return 'Đã hoàn thành';
-				} else if (status === 2) {
 					return 'Chờ xác nhận';
+				} else if (status === 2) {
+					return 'Đủ';
 				}
 			},
 		},
@@ -105,8 +126,9 @@ const ConfirmIngredient = () => {
 			key: 'action',
 			render: (text: any, record: any) => (
 				<Space size='middle'>
-					<Button icon={<CheckCircleOutlined style={{ color: '#52c41a', fontSize: '24px' }} />} />
-					<Button icon={<CloseCircleOutlined style={{ color: '#f5222d', fontSize: '24px' }} />} />
+					<Button onClick={() => handleConfirm()}
+					icon={<CheckCircleOutlined style={{ color: '#52c41a', fontSize: '24px' }} />} />
+					{/* <Button icon={<CloseCircleOutlined style={{ color: '#f5222d', fontSize: '24px' }} />} /> */}
 				</Space>
 			),
 		},
