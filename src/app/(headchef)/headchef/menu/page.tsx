@@ -6,7 +6,6 @@ import { useRouter } from 'next/navigation';
 import axiosInstance from '@/api/axiosInstance';
 import dayjs from 'dayjs';
 import ContractMealModal from './components/AddContractMeal';
-import { render } from 'sass';
 
 const Menu = () => {
 	const [data, setData] = useState({} as any);
@@ -30,6 +29,7 @@ const Menu = () => {
 			console.error('Error fetching data:', error);
 		}
 	};
+
 	useEffect(() => {
 		setLoading(true);
 		fetchData();
@@ -132,14 +132,7 @@ const Menu = () => {
 								)
 							}
 							onClick={() => {
-								router.push(
-									`/headchef/menu/${btoa(
-										JSON.stringify({
-											customerID: record.customerID,
-											date: record.fromDate,
-										}),
-									)}`,
-								);
+								router.push(`/headchef/menu/${record.customerID}`);
 							}}
 							type='primary'
 						>

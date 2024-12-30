@@ -256,7 +256,7 @@ const Customers = () => {
 
 						</Tooltip>
 
-						{record.contractStatus === 3 && (
+						{record.contractStatus === 1 || record.contractStatus === 7 && (
 							<Tooltip title='Chỉnh sửa ca ăn'>
 								<Button
 									icon={<EditOutlined />}
@@ -269,7 +269,7 @@ const Customers = () => {
 							</Tooltip>
 						)}
 
-						{record.contractStatus === 7 && (
+						{record.contractStatus === -1 && (
 							<Tooltip title='Thêm ca ăn mới'>
 								<Button
 									icon={<PlusOutlined />}
