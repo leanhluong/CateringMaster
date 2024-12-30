@@ -1,11 +1,13 @@
 'use client';
 import React, { useState, useEffect } from 'react';
-import { Table, Form, Space, Button, Pagination, DatePicker } from 'antd';
+import { Table, Form, Space, Button, Pagination, DatePicker, Modal, InputNumber, Input, message } from 'antd';
 import { CheckCircleOutlined, CloseCircleOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import axiosInstance from '@/api/axiosInstance';
+import fetcher from '@/api/fetcher';
 
 interface IngredientItem {
+	ingredientOrderID: string
 	key: number;
 	name: string;
 	quantity: number;
@@ -17,6 +19,7 @@ interface IngredientItem {
 	status: number;
 	dateReceived: string;
 }
+
 const ConfirmIngredient = () => {
 	const [data, setData] = useState<IngredientItem[]>([]);
 	const [total, setTotal] = useState<number>(0);
@@ -27,24 +30,74 @@ const ConfirmIngredient = () => {
 		CurrentPage: 1,
 	});
 	const [loading, setLoading] = useState<boolean>(false);
+	const [isModalVisible, setIsModalVisible] = useState(false);
+	const [selectedIngredient, setSelectedIngredient] = useState<IngredientItem | null>(null);
+	const [modalForm] = Form.useForm();
 
-	const handleConfirm = async () => {
+	const handleNo = (ingredient: IngredientItem) => {
+		setSelectedIngredient(ingredient);
+		setIsModalVisible(true);
+	};
+
+	const handleConfirm = async (ingredientOrderID : any) => {
 		try {
-			setLoading(true);
-			const res = await axiosInstance.get<any, any>('/Ingredient/ConfirmListIngredient', {
-				params: {
-					PageSize: params.PageSize,
-					CurrentPage: params.CurrentPage,
-					RequireDate: date,
-				},
+			const payload = {
+				ingredientOrderID: ingredientOrderID,
+				isEnough: true,
+			};
+
+			const response = await fetcher('/api/Ingredient/ConfirmListIngredient', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify(payload),
 			});
-			if (!!res?.isError) return;
-			setData(res?.data?.object?.Ingredients);
-			setTotal(res?.data?.object?.Total);
+
+			if (response.ok) {
+				message.success('Xác nhận nguyên liệu thành công');
+				getAllIngredientList();
+			} else {
+				message.error('xác nhận thất bại');
+			}
+		} catch (error) {
+			console.error('Error', error);
+		} 
+	};
+
+	const handleModalOk = async () => {
+		try {
+			const values = await modalForm.validateFields();
+			const payload = {
+				ingredientOrderID: selectedIngredient?.key,
+				isEnough: false,
+				notes: values.notes,
+				quantityMissing: values.quantityMissing,
+			};
+
+			const response = await fetcher('/api/Ingredient/ConfirmListIngredient', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify(payload),
+			});
+
+			if (response.ok) {
+				message.success('từ chối xác nhận nguyên liệu thành công');
+				getAllIngredientList();
+			} else {
+				message.error('từ chối thất bại');
+			}
+		} catch (error) {
+			console.error('Error', error);
 		} finally {
-			setLoading(false);
+			setIsModalVisible(false);
+			modalForm.resetFields();
 		}
-	}
+	};
+
+	const handleModalCancel = () => {
+		setIsModalVisible(false);
+		modalForm.resetFields();
+	};
+
 	const getAllIngredientList = async () => {
 		try {
 			setLoading(true);
@@ -62,6 +115,7 @@ const ConfirmIngredient = () => {
 			setLoading(false);
 		}
 	};
+
 	useEffect(() => {
 		getAllIngredientList();
 	}, [params, date]);
@@ -73,7 +127,7 @@ const ConfirmIngredient = () => {
 			key: 'index',
 			width: 50,
 			render: (_: any, record: IngredientItem, index: number) => (
-				<div className='text-center'>{params?.PageSize * (params?.CurrentPage - 1) + index + 1}</div>
+				<div className='text-center'>{params.PageSize * (params.CurrentPage - 1) + index + 1}</div>
 			),
 		},
 		{
@@ -86,7 +140,9 @@ const ConfirmIngredient = () => {
 			dataIndex: 'quantity',
 			key: 'quantity',
 			render: (quantity: any, record: IngredientItem) => (
-				<div>{quantity} {record?.unit}</div>
+				<div>
+					{quantity} {record.unit}
+				</div>
 			),
 		},
 		{
@@ -124,11 +180,16 @@ const ConfirmIngredient = () => {
 		{
 			title: 'Action',
 			key: 'action',
-			render: (text: any, record: any) => (
+			render: (_: any, record: IngredientItem) => (
 				<Space size='middle'>
-					<Button onClick={() => handleConfirm()}
-					icon={<CheckCircleOutlined style={{ color: '#52c41a', fontSize: '24px' }} />} />
-					{/* <Button icon={<CloseCircleOutlined style={{ color: '#f5222d', fontSize: '24px' }} />} /> */}
+					<Button
+						onClick={() => handleConfirm(record?.ingredientOrderID)}
+						icon={<CheckCircleOutlined style={{ color: '#52c41a', fontSize: '24px' }} />}
+					/>
+					<Button
+						onClick={() => handleNo(record)}
+						icon={<CloseCircleOutlined style={{ color: '#f5222d', fontSize: '24px' }} />}
+					/>
 				</Space>
 			),
 		},
@@ -168,6 +229,36 @@ const ConfirmIngredient = () => {
 					style={{ marginTop: '16px' }}
 				/>
 			</div>
+
+			<Modal
+				title='Xác nhận nguyên liệu'
+				open={isModalVisible}
+				onOk={handleModalOk}
+				onCancel={handleModalCancel}
+			>
+				<Form
+					form={modalForm}
+					layout='vertical'
+				>
+					<Form.Item
+						label='Ghi chú'
+						name='notes'
+						rules={[{ required: true, message: 'Vui lòng nhập ghi chú!' }]}
+					>
+						<Input.TextArea rows={4} />
+					</Form.Item>
+					<Form.Item
+						label='Số lượng thiếu'
+						name='quantityMissing'
+						rules={[{ required: true, message: 'Vui lòng nhập số lượng thiếu!' }]}
+					>
+						<InputNumber
+							min={0}
+							className='w-full'
+						/>
+					</Form.Item>
+				</Form>
+			</Modal>
 		</Form>
 	);
 };
