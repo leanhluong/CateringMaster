@@ -1,8 +1,9 @@
+import ListOrderForDrive from '@/components/Drive/ListOrder/ListOrderForDrive'
 import React from 'react'
 
 const page = () => {
   return (
-    <div>page</div>
+    <ListOrderForDrive/>
   )
 }
 

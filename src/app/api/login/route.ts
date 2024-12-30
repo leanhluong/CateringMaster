@@ -10,6 +10,7 @@ export const POST = async (request: Request) => {
 	cookieStore.set(COOKIE_KEYS.TOKEN, body.object?.token?? '');
 	cookieStore.set(COOKIE_KEYS.CUSTOMER_ID, body.object?.customerID?.toString() ?? '');
 	cookieStore.set(COOKIE_KEYS.ROLE_TYPE, body.object?.roleType?.toString() ?? '');
+	cookieStore.set(COOKIE_KEYS.USER_ID, body.object?.userID?.toString() ?? '');
 
 	return Response.json(true);
 };

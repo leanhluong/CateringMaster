@@ -34,9 +34,9 @@ const OrderDetailsModal = ({ isVisible, onClose, orderDetailss }: OrderDetailsMo
 		},
 		progress: 3,
 		items: [
-			{ dish: 'Pizza Ý', price: '79 đô la', quantity: 'x16', subtotal: '1264 đô la' },
-			{ dish: 'Burger chay', price: '488 đô la', quantity: 'x20', subtotal: '9760 đô la' },
-			{ dish: 'Mì Ý', price: '23 đô la', quantity: 'x10', subtotal: '230 đô la' },
+			// { dish: 'Pizza Ý', price: '79 đô la', quantity: 'x16', subtotal: '1264 đô la' },
+			// { dish: 'Burger chay', price: '488 đô la', quantity: 'x20', subtotal: '9760 đô la' },
+			// { dish: 'Mì Ý', price: '23 đô la', quantity: 'x10', subtotal: '230 đô la' },
 		],
 	};
 
@@ -132,7 +132,7 @@ const OrderDetailsModal = ({ isVisible, onClose, orderDetailss }: OrderDetailsMo
 				dataSource={orderDetails.items}
 				columns={columns}
 				pagination={false}
-				rowKey={(record) => record.dish}
+				//rowKey={(record) => record.dish}
 			/>
 		</Modal>
 	);

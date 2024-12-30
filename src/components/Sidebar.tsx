@@ -130,6 +130,13 @@ const Sidebar = ({ collapsed }: { collapsed: boolean }) => {
 					label: 'Quản lý đơn hàng',
 					roles: ['3'],
 				},
+				{
+					key: 'driveOrder',
+					icon: <ShoppingOutlined />,
+					url: '/drive/list-order',
+					label: 'Quản lý đơn hàng',
+					roles: ['5'],
+				},
 			],
 		},
 		{
@@ -176,12 +183,12 @@ const Sidebar = ({ collapsed }: { collapsed: boolean }) => {
 					label: 'Thông tin cá nhân',
 					roles: ['1', '2', '3', '4', '5', '6'],
 				},
-				{ key: 'settings', icon: <SettingOutlined />, url: '/settings', label: 'Cài đặt', roles: ['1', '2', '3'] },
+				{ key: 'settings', icon: <SettingOutlined />, url: '/settings', label: 'Cài đặt', roles: ['1', '2', '3', '5'] },
 				{ key: 'logout', icon: <LogoutOutlined />, url: '/login', label: (
 					<span onClick={()=>handleLogout()}>
 						Đăng xuất
 					</span>
-				), roles: ['1', '2', '3'] },
+				), roles: ['1', '2', '3','5'] },
 			],
 		},
 	];

@@ -54,11 +54,13 @@ interface StatusOrder {
 }
 
 const statusOptions = [
-	{ value: 1, label: 'Chờ xác nhận', color: 'blue' },
-	{ value: 2, label: 'Đã xác nhận', color: 'green' },
-	{ value: 3, label: 'Đang giao', color: 'orange' },
-	{ value: 4, label: 'Đã giao', color: 'blue' },
-	{ value: 5, label: 'Đã nhận hàng', color: 'blue' },
+	{ value: 1, label: 'Mới tạo', color: 'blue' },
+	{ value: 2, label: 'Bị huỷ', color: 'green' },
+	{ value: 3, label: 'Đã xác nhận', color: 'orange' },
+	{ value: 4, label: 'Đang nấu', color: 'orange' },
+	{ value: 5, label: 'Đang giao', color: 'orange' },
+	{ value: 6, label: 'Đã giao', color: 'blue' },
+	{ value: 7, label: 'Đã nhận hàng', color: 'blue' },
 ];
 
 const ListOrderForManager = () => {
@@ -184,10 +186,10 @@ const ListOrderForManager = () => {
 				body: JSON.stringify({ orderID, driverID }),
 			});
 			if (response.ok) {
-				message.success('Driver assigned successfully');
+				message.success('Đã chọn lái xe thành công');
 				fetchData();
 			} else {
-				message.error('Failed to assign driver');
+				message.error('Chọn lái xe thất bại');
 			}
 		} catch (error) {
 			console.error('Error assigning driver:', error);
@@ -320,19 +322,17 @@ const ListOrderForManager = () => {
 			dataIndex: 'status',
 			key: 'status',
 			render: (status: number, record: ListOrderForManage) => {
-				
-					return (
-						<Button
-							type='primary'
-							onClick={() => statusChange(record.orderID)}
-						>
+				return (
+					<Button type='primary'>
 						{status === 1 && 'Xác Nhận'}
-						{status === 2 && 'Bắt Đầu Nấu'}
-						{status === 3 && 'Đang giao'}
-						{status === 4 && 'Đã giao'}
-						{status === 5 && 'Chờ xác nhận'}
-						</Button>
-					);
+						{status === 2 && 'Xác nhận lại'}
+						{status === 3 && 'Bắt đầu nấu'}
+						{status === 4 && 'Giao hàng'}
+						{status === 5 && 'Đã giao hàng'}
+						{status === 6 && 'Lái Xe đã giao hàng thành công'}
+					</Button>
+					//{status === 7 && <span>Khách hàng đã nhận</span>}
+				);
 			},
 		},
 	];
@@ -382,10 +382,12 @@ const ListOrderForManager = () => {
 							{[
 								{ label: 'Tất cả', value: '0' },
 								{ label: 'Chờ xác nhận', value: '1' },
-								{ label: 'Đã xác nhận', value: '2' },
-								{ label: 'Đang giao', value: '3' },
-								{ label: 'Đã giao', value: '4' },
-								{ label: 'Đã nhận hàng', value: '5' },
+								{ label: 'Đã xác nhận', value: '3' },
+								{ label: 'Đang chuẩn bị', value: '4' },
+								{ label: 'Chờ giao', value: '5' },
+								{ label: 'Đang giao', value: '6' },
+								{ label: 'Đã giao', value: '7' },
+								{ label: 'Đã nhận hàng', value: '8' },
 							].map((status) => (
 								<Button
 									key={status.value}
