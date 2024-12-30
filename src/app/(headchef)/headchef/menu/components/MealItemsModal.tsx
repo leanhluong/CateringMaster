@@ -168,7 +168,7 @@ const MealItemsModal = ({ mealShiftID, price, onCancel, onSelect, modalPosition 
 									<Select
 										showSearch
 										placeholder={`Chọn suất ăn ${item.menuCateName}`}
-										style={{ width: '100%' }}
+										style={{ width: '60%' }}
 										value={selectedSubMenus[item.menuCateID] || undefined}
 										onClick={() =>
 											setParams((prev) => ({

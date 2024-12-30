@@ -39,14 +39,6 @@ interface StatusOrder {
 	Status: string;
 }
 
-const statusOptions = [
-	{ value: 1, label: 'Chờ xác nhận', color: 'blue' },
-	{ value: 2, label: 'Đã xác nhận', color: 'green' },
-	{ value: 3, label: 'Đang giao', color: 'orange' },
-	{ value: 4, label: 'Đã giao', color: 'blue' },
-	{ value: 5, label: 'Đã nhận hàng', color: 'blue' },
-];
-
 const ListOrderForHeadchef = () => {
 	const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
 	const [orderDetail, setOrderDetail] = useState<ListOrderForManage | undefined>();
@@ -55,7 +47,7 @@ const ListOrderForHeadchef = () => {
 	const { RangePicker } = DatePicker;
 	const [listCustomers, setListCustomers] = useState<any>([]);
 	const [listDrivers, setListDrivers] = useState<any>([]);
-	const headchefID = getCookie('customerID')?.toString() ?? '';
+	const headchefID = getCookie('userID')?.toString() ?? '';
 
 	const [params, setParams] = useState({
 		CustomerID: '',
@@ -200,24 +192,31 @@ const ListOrderForHeadchef = () => {
 				switch (status) {
 					case 1:
 						color = 'blue';
-						text = 'Chờ xác nhận';
+						text = 'Mới tạo';
 						break;
 					case 2:
 						color = 'green';
-						text = 'Đã xác nhận';
+						text = 'Bị huỷ';
 						break;
 					case 3:
 						color = 'orange';
-						text = 'Đang giao';
+						text = 'Đã xác nhận';
 						break;
 					case 4:
 						color = 'blue';
-						text = 'Đã giao';
+						text = 'Đang nấu';
 						break;
 					case 5:
 						color = 'blue';
-						text = 'Đã nhận hàng';
+						text = 'Đang giao';
 						break;
+					case 6:
+						color = 'blue';
+						text = 'Đã giao';
+						break;
+					case 7:
+						color = 'blue';
+						text = 'Hoàn Thành';
 					default:
 						color = 'gray';
 						text = 'Không xác định';
@@ -305,10 +304,12 @@ const ListOrderForHeadchef = () => {
 							{[
 								{ label: 'Tất cả', value: '0' },
 								{ label: 'Chờ xác nhận', value: '1' },
-								{ label: 'Đã xác nhận', value: '2' },
-								{ label: 'Đang giao', value: '3' },
-								{ label: 'Đã giao', value: '4' },
-								{ label: 'Đã nhận hàng', value: '5' },
+								{ label: 'Đã xác nhận', value: '3' },
+								{ label: 'Đang chuẩn bị', value: '4' },
+								{ label: 'Chờ giao', value: '5' },
+								{ label: 'Đang giao', value: '6' },
+								{ label: 'Đã giao', value: '7' },
+								{ label: 'Đã nhận hàng', value: '8' },
 							].map((status) => (
 								<Button
 									key={status.value}

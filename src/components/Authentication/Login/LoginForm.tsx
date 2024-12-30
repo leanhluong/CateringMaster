@@ -40,13 +40,13 @@ export const LoginForm = () => {
 						router.push('/headchef/menu');
 						break;
 					case 4:
-						router.push('/customer/home');
+						router.push('/admin/customers');
 						break;
 					case 5:
-						router.push('/customer/home');
+						router.push('/drive/list-order');
 						break;
 					default:
-						router.push('/customer/home');
+						router.push('/login');
 						break;
 				}
 			} else {

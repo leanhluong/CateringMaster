@@ -10,6 +10,7 @@ export const GET = async () => {
   cookieStore.delete(COOKIE_KEYS.TOKEN);
   cookieStore.delete(COOKIE_KEYS.CUSTOMER_ID);
   cookieStore.delete(COOKIE_KEYS.ROLE_TYPE);
+  cookieStore.delete(COOKIE_KEYS.USER_ID);
 
   return Response.json({ success: true });
 };
