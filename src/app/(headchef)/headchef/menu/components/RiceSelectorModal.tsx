@@ -31,14 +31,6 @@ const RiceSelectorModal = ({
 	});
 
 	const [selectedItems, setSelectedItems] = useState<Record<string, string | null>>({});
-	const resetModal = () => {
-		setSelectedItems({});
-		setParams({
-            Name: '',
-            CategoryID: 1,
-        });
-        setData([]);
-	  };
 
 	const getMenuItems = async () => {
 		try {
@@ -61,14 +53,17 @@ const RiceSelectorModal = ({
 				{ method: 'GET' },
 			);
 			const result = await response.json();
-			setListCate(result?.object || []);
+			const _result = result?.object || []
+			setListCate(_result);
+			setSelectedItems(Object.fromEntries(_result.map((item: any) => [item.dishCategoryID, null])))
 		} catch (error) {
 			console.error('Error fetching menu items:', error);
 		}
 	};
 
 	const handleSubmit = async () => {
-		const isAllSelected = Object.values(selectedItems).every((value) => value !== null);
+		console.log('selectedItems', selectedItems)
+		const isAllSelected = Object.values(selectedItems).every((value) => !!value);
 		if (!isAllSelected) {
 			message.error('Vui lòng chọn tất cả các mục trước khi lưu.');
 			return;
@@ -98,7 +93,6 @@ const RiceSelectorModal = ({
 				body: JSON.stringify(payload),
 			});
 			message.success('Gửi thực đơn thành công!');
-			resetModal();
 			onClose();
 			onSucces();
 		} catch (error) {
@@ -110,12 +104,8 @@ const RiceSelectorModal = ({
 	};
 
 	useEffect(() => {
-		if (isVisible) {
 		  getDishCateByMenuType();
 		  getMenuItems();
-		} else {
-		  resetModal();
-		}
 	  }, [isVisible]);
 
 	useEffect(() => {
@@ -131,11 +121,11 @@ const RiceSelectorModal = ({
 			}
 			open={isVisible}
 			onCancel={()=>{
-				resetModal();
 				onClose();
 			}}
 			footer={null}
 			centered
+			destroyOnClose
 		>
 			<div className='p-6'>
 				<div className='flex flex-col gap-4'>
@@ -155,6 +145,7 @@ const RiceSelectorModal = ({
 										CategoryID: dishCategoryID,
 									}))
 								}
+								value={selectedItems[dishCategoryID]}
 								onChange={(value) =>
 									setSelectedItems((prev) => ({
 										...prev,

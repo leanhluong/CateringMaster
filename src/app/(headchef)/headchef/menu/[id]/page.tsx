@@ -353,7 +353,7 @@ const FoodSelectorTable = () => {
 				/>
 				<EditMenuModal
 					isVisible={isEditMenuModal}
-					onClose={() => {setIsRiceSelectModal(false)}}
+					onClose={() => {setIsEditMenuModal(false)}}
 					onSucces={() => {getMenuDetail()}}
 					menuGroupID={selectedMenuDetails.menuGroupID}
 					menuID={menuIDs}
