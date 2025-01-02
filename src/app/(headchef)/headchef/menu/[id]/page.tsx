@@ -327,7 +327,7 @@ const FoodSelectorTable = () => {
 						className='mb-6 w-full'
 					/>
 				</div>
-				<div className='mt-6 flex justify-between gap-10'>
+				<div className='mt-6 flex gap-10'>
 					<div className='flex items-center gap-10'>
 						<p className='text-3xl font-bold text-blue-500'>Ghi chú thực đơn tuần:</p>
 						<p className='text-xl'>{data?.notes}</p>

@@ -11,7 +11,7 @@ interface IngredientItem {
 	key: number;
 	name: string;
 	quantity: number;
-	QuantityMissing: number;
+	quantityMissing: number;
 	unit: string;
 	price: number;
 	total: number;
@@ -39,7 +39,7 @@ const ConfirmIngredient = () => {
 		setIsModalVisible(true);
 	};
 
-	const handleConfirm = async (ingredientOrderID : any) => {
+	const handleConfirm = async (ingredientOrderID: any) => {
 		try {
 			const payload = {
 				ingredientOrderID: ingredientOrderID,
@@ -60,14 +60,14 @@ const ConfirmIngredient = () => {
 			}
 		} catch (error) {
 			console.error('Error', error);
-		} 
+		}
 	};
 
 	const handleModalOk = async () => {
 		try {
 			const values = await modalForm.validateFields();
 			const payload = {
-				ingredientOrderID: selectedIngredient?.key,
+				ingredientOrderID: selectedIngredient?.ingredientOrderID,
 				isEnough: false,
 				notes: values.notes,
 				quantityMissing: values.quantityMissing,
@@ -147,8 +147,8 @@ const ConfirmIngredient = () => {
 		},
 		{
 			title: 'Thiếu',
-			dataIndex: 'QuantityMissing',
-			key: 'QuantityMissing',
+			dataIndex: 'quantityMissing',
+			key: 'quantityMissing',
 		},
 		{
 			title: 'Giá',
@@ -170,18 +170,23 @@ const ConfirmIngredient = () => {
 			dataIndex: 'status',
 			key: 'status',
 			render: (status: number) => {
-				if (status === 1) {
-					return 'Chờ xác nhận';
+				if (status === 3) {
+					return 'Thiếu';
 				} else if (status === 2) {
 					return 'Đủ';
+				} else {
+					return 'Chờ xác nhận';
 				}
 			},
 		},
 		{
 			title: 'Action',
-			key: 'action',
-			render: (_: any, record: IngredientItem) => (
+			dataIndex: 'status',
+			key: 'status',
+			render: (status: number, record: IngredientItem) => (
+				status === 1 &&
 				<Space size='middle'>
+
 					<Button
 						onClick={() => handleConfirm(record?.ingredientOrderID)}
 						icon={<CheckCircleOutlined style={{ color: '#52c41a', fontSize: '24px' }} />}
@@ -191,6 +196,7 @@ const ConfirmIngredient = () => {
 						icon={<CloseCircleOutlined style={{ color: '#f5222d', fontSize: '24px' }} />}
 					/>
 				</Space>
+
 			),
 		},
 	];
@@ -243,7 +249,6 @@ const ConfirmIngredient = () => {
 					<Form.Item
 						label='Ghi chú'
 						name='notes'
-						rules={[{ required: true, message: 'Vui lòng nhập ghi chú!' }]}
 					>
 						<Input.TextArea rows={4} />
 					</Form.Item>

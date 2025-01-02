@@ -51,9 +51,10 @@ const CustomerModal = ({ id, handleModalCancel, initialValues = {} }: any) => {
         }
     }
     useEffect(() => {
-        if (id) {
+        form.resetFields();
+        // if (id) {
             getCustomerDetail();
-        }
+        // }
     }, [id]);
 
     return (

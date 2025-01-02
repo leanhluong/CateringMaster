@@ -5,8 +5,11 @@ import { CUSTOMER_ENDPOINTS } from '@/api/constants';
 import fetcher from '@/api/fetcher';
 import dayjs from 'dayjs';
 import 'dayjs/locale/vi';
+import '@/styles/globals.css';
 import OrderDetailsModal from '@/app/(customer)/customer/order/components/OrderDetailsModal';
 import { getCookie } from 'cookies-next';
+import axiosInstance from '@/api/axiosInstance';
+import { ListKey } from '@/components/Customer/ListOrder';
 dayjs.locale('vi');
 
 export interface ListOrderForManage {
@@ -34,25 +37,13 @@ export interface OrderDetail {
 	price: number;
 }
 
-interface StatusOrder {
-	StatusId: string;
-	Status: string;
-}
-
-const statusOptions = [
-	{ value: 1, label: 'Chờ xác nhận', color: 'blue' },
-	{ value: 2, label: 'Đã xác nhận', color: 'green' },
-	{ value: 3, label: 'Đang giao', color: 'orange' },
-	{ value: 4, label: 'Đã giao', color: 'blue' },
-	{ value: 5, label: 'Đã nhận hàng', color: 'blue' },
-];
-
 const ListOrderForDrive = () => {
 	const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
-	const [orderDetail, setOrderDetail] = useState<ListOrderForManage | undefined>();
+	const [orderID, setOrderDetail] = useState<string>();
 	const [data, setData] = useState<any>();
 	const [loading, setLoading] = useState(false);
 	const { RangePicker } = DatePicker;
+	const [orderStatus, setStatus] = useState<ListKey[]>([]);
 	const [listCustomers, setListCustomers] = useState<any>([]);
 	const [headChefs, setListHeadChefs] = useState<any>([]);
 	const driveID = getCookie('userID')?.toString() ?? '';
@@ -61,19 +52,31 @@ const ListOrderForDrive = () => {
 		CustomerID: '',
 		HeadchefID: '',
 		TextSearch: '',
-		PageSize: 5,
+		PageSize: 10,
 		CurrentPage: 1,
 		StartDate: '',
 		EndDate: '',
 		status: '0',
 	});
-
+	const getSystemKey = async () => {
+		try {
+			const res = await axiosInstance.get<any, any>('Common/GetSystemKey', {
+				params: {
+					key: 'ORDER_STATUS',
+				},
+			});
+			if (!!res?.isError) return;
+			setStatus(res?.data?.object);
+		} finally {
+			setLoading(false);
+		}
+	};
 	const fetchData = async () => {
 		setLoading(true);
 		try {
 			const response = await fetcher(
-				`${CUSTOMER_ENDPOINTS.LIST_ORDER_FOR_MANAGER}?CustomerID=${params.CustomerID}&HeadChefID=${params.HeadchefID}
-				&DriverID=${driveID}&TextSearch=${params.TextSearch}&PageSize=${params.PageSize}&CurrentPage=${params.CurrentPage}
+				`${CUSTOMER_ENDPOINTS.LIST_ORDER_FOR_DRIVER}?CustomerID=${params.CustomerID}
+				&PageSize=${params.PageSize}&CurrentPage=${params.CurrentPage}
 				&StartDate=${params.StartDate}&EndDate=${params.EndDate}&status=${params.status}`,
 				{ method: 'GET' },
 				false,
@@ -101,7 +104,7 @@ const ListOrderForDrive = () => {
 				fetchData();
 			} else {
 			}
-		} catch (error) {}
+		} catch (error) { }
 	};
 
 	const fetchListCustomer = async () => {
@@ -131,6 +134,7 @@ const ListOrderForDrive = () => {
 	};
 
 	useEffect(() => {
+		getSystemKey();
 		fetchData();
 		fetchListCustomer();
 		fetchListDrive();
@@ -154,121 +158,123 @@ const ListOrderForDrive = () => {
 			status: '0',
 		});
 	};
-
 	const columns = [
 		{ title: 'STT', dataIndex: 'index', key: 'index' },
-		{ title: 'Tên Công Ty', dataIndex: 'companyName', key: 'companyName' },
-		{ title: 'Địa chỉ', dataIndex: 'customerAddress', key: 'customerAddress' },
 		{
-			title: 'Ca ăn',
-			dataIndex: 'mealCateName',
-			key: 'mealCateName',
-			width: 200,
-			render: (mealCateName: string, record: any) => (
-				<>
-					{mealCateName}
-					<span style={{ fontStyle: 'italic', color: '#888' }}>{` (${record.timeBegin} - ${record.timeEnd})`}</span>
-				</>
-			),
-		},
-		{
-			title: ' Ngày',
-			dataIndex: 'orderDate',
-			key: 'orderDate',
-			render: (orderDate: string) => {
-				const formattedDate = dayjs(orderDate).format('dddd, DD/MM/YYYY');
-				return <span>{formattedDate}</span>;
+			title: 'Mã đơn hàng',
+			dataIndex: 'orderCode',
+			key: 'orderCode',
+			render: (orderCode: string) => {
+				return <span>{orderCode}</span>;
 			},
 		},
-		// {
-		// 	title: 'Số lượng suất ăn',
-		// 	dataIndex: 'orderDetail',
-		// 	key: 'orderDetail',
-		// 	render: (orderDetail: any[]) =>
-		// 		orderDetail?.map((item, idx) => (
-		// 			<div key={idx}>
-		// 				xuất ăn: {item.price.toLocaleString()}đ - Số lượng: {item.estimatedQuantity} {`(xuất)`}
-		// 			</div>
-		// 		)),
-		// },
 		{
-			title: 'Trạng Thái',
-			dataIndex: 'status',
-			key: 'status',
-			render: (status: number) => {
-				let color = '';
-				let text = '';
-				switch (status) {
-					case 1:
-						color = 'blue';
-						text = 'Mới tạo';
-						break;
-					case 2:
-						color = 'green';
-						text = 'Bị huỷ';
-						break;
-					case 3:
-						color = 'orange';
-						text = 'Đã xác nhận';
-						break;
-					case 4:
-						color = 'blue';
-						text = 'Đang nấu';
-						break;
-					case 5:
-						color = 'blue';
-						text = 'Đang giao';
-						break;
-					case 6:
-						color = 'blue';
-						text = 'Đã giao';
-						break;
-					case 7:
-						color = 'blue';
-						text = 'Hoàn Thành';
-						break;
-					case 8:
-						color = 'blue';
-						text = 'Khách hàng đã nhận hàng';
-						break;
-					default:
-						color = 'gray';
-						text = 'Không xác định';
-				}
-				return <Tag color={color}>{text}</Tag>;
+			title: (
+				<span>
+					Tên khách hàng
+					<br />
+					<span style={{ color: '#888' }}>Địa chỉ</span>
+				</span>
+			),
+			dataIndex: 'companyName',
+			key: 'companyName',
+			render: (companyName: string, record: any) => {
+				const maxLength = 50;
+				return <span>
+					<span>{companyName.length > maxLength ? `${companyName.slice(0, maxLength)}...` : companyName}</span>
+					<br></br>
+					<span style={{ color: '#888' }}>{record?.address?.length > maxLength ? `${record?.address.slice(0, maxLength)}...` : record?.address}</span>
+				</span>
+			},
+		},
+		{
+			title: (
+				<span>
+					Ngày giao
+					<br />
+					<span style={{ color: '#888' }}>Ca ăn</span>
+				</span>
+			),
+
+			dataIndex: 'orderDate',
+			key: 'orderDate',
+			render: (orderDate: string, record: any) => {
+				const maxLength = 30;
+				const formattedDate = dayjs(orderDate).format('DD/MM/YYYY');
+				return <span>
+					<span>{formattedDate}</span>
+					<br></br>
+					<span style={{ color: '#888' }}>
+						{record?.timeOrder ? dayjs(record?.timeOrder, "HH:mm:ss").format('HH[h]mm') :
+							`${dayjs(record?.timeBegin, "HH:mm:ss").format('HH[h]mm')}-${dayjs(record?.timeEnd, "HH:mm:ss").format('HH[h]mm')}`}
+					</span>
+				</span>
 			},
 		},
 		{
 			title: 'Đầu bếp',
 			dataIndex: 'hcName',
 			key: 'hcName',
+			render: (hcName: string, record: any) => {
+				const maxLength = 13;
+				return <span>
+					<span>{hcName?.length > maxLength ? `${hcName.slice(0, maxLength)}...` : hcName}</span>
+					<br></br>
+					<span style={{ color: '#888' }}>{record?.hcPhone}</span>
+				</span>
+			},
 		},
 		{
-			title: 'Detail',
-			key: 'detail',
-			render: (text: string, record: any) => (
-				<Button
-					type='link'
-					onClick={() => handleShowDetails(record)}
-				>
-					Detail
-				</Button>
-			),
+			title: 'Số lượng suất ăn',
+			dataIndex: 'orderDetail',
+			key: 'orderDetail',
+			render: (orderDetail: any[]) =>
+				orderDetail?.map((item, idx) => (
+					<div key={idx}>
+						<span>{item?.mealName ? item?.mealName : 'Suất ăn'} {item.price?.toLocaleString()}VNĐ</span>
+						<br></br>
+						<span>Số lượng: {item.estimatedQuantity} suất</span>
+						<br></br>
+						<span>Số lượng thực tế: {item.actualQuantity ? `${item.actualQuantity} suất` : ''}</span>
+						{orderDetail?.length > 1 && idx !== orderDetail?.length - 1 && (
+							<hr className='mr-4 mt-2 border-t border-gray-300' />
+						)}
+					</div>
+				)),
 		},
 		{
-			title: '',
+			title: 'Trạng Thái',
 			dataIndex: 'status',
 			key: 'status',
-			render: (status: number, record: ListOrderForManage) => {
-				if (status === 2)
-					return (
-						<Button
-							type='primary'
-							onClick={() => statusChange(record.orderID)}
-						>
-							{status === 2 && 'Bắt Đầu Nấu'}
-						</Button>
-					);
+			render: (status: number, record: any) => {
+				const statusDescription = orderStatus.find((k) => k.codeValue === status)?.description || 'Không xác định';
+				const color = orderStatus.find((k) => k.codeValue === status)?.color || 'gray'
+				return <td>
+					<Tag color={color}>{statusDescription}</Tag>
+					<div className="float-action__wrapper">
+						<div className='float-action__button'>
+							<Button color='default'
+								onClick={() => handleShowDetails(record)}
+							>
+								Detail
+							</Button>
+						</div>
+						{record.status === 5 && (
+							<div className='float-action__button'>
+								<Button color='default' onClick={() => statusChange(record.orderID)}>
+									Đang giao
+								</Button>
+							</div>
+						)}
+						{record.status === 6 && (
+							<div className='float-action__button'>
+								<Button color='default' onClick={() => statusChange(record.orderID)}>
+									Đã giao
+								</Button>
+							</div>
+						)}
+					</div>
+				</td >;
 			},
 		},
 	];
@@ -314,7 +320,7 @@ const ListOrderForDrive = () => {
 					</Card>
 				</div>
 
-				<div className='mb-4 flex flex-col gap-4 border-b-2 pb-4 md:flex-row'>
+				<div className='mb-4 justify-between flex flex-col gap-4 border-b-2 pb-4 md:flex-row'>
 					<Space wrap>
 						{[
 							{ label: 'Tất cả', value: '0' },
@@ -425,7 +431,7 @@ const ListOrderForDrive = () => {
 					current={params.CurrentPage}
 					pageSize={params.PageSize}
 					total={data?.object?.Total}
-					pageSizeOptions={['5', '10', '15', '20']}
+					pageSizeOptions={['10', '15', '20']}
 					showSizeChanger
 					onChange={(page, pageSize) =>
 						setParams((prev) => ({
@@ -439,7 +445,7 @@ const ListOrderForDrive = () => {
 				<OrderDetailsModal
 					isVisible={isDetailModalOpen}
 					onClose={() => setIsDetailModalOpen(false)}
-					orderDetailss={orderDetail}
+					orderID={orderID}
 				/>
 			</div>
 		</>

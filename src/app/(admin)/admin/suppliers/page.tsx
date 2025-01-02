@@ -67,7 +67,7 @@ const SupplierManagement = () => {
 			title: 'Ngày tạo',
 			dataIndex: 'createdDate',
 			key: 'createdDate',
-			render: (value: any) => <div>{dayjs(value).format('YYYY/MM/DD')}</div>,
+			render: (value: any) => <div>{dayjs(value).format('DD/MM/YYYY')}</div>,
 		},
 		{
 			title: 'Hành động',

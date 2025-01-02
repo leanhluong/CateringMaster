@@ -143,7 +143,8 @@ const NotificationDropdown = () => {
               className={`p-4 hover:bg-gray-100 ${!item.isRead ? 'border-r-4 border-blue-500' : ''}`}
               onClick={() => updateRead(item?.notificationID)}
             >
-              <p className='text-base font-semibold text-gray-700'>{item?.content}</p>
+              <p className='text-base font-semibold text-blue-700'>{item?.title}</p>
+              <p className='text-base text-gray-700'>{item?.content}</p>
               <span className='mt-4 text-xs text-gray-400'>{new Date(item?.createdDate).toLocaleString()}</span>
             </Card>
           ))
