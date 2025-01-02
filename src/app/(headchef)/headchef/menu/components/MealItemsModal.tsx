@@ -32,6 +32,7 @@ const MealItemsModal = ({ mealShiftID, price, onCancel, onSelect, modalPosition 
 				});
 	
 				setCheckedItems(initialCheckedItems);
+				console.log('initialSelectedSubMenus', initialSelectedSubMenus)
 				setSelectedSubMenus(initialSelectedSubMenus);
 			}
 		} catch (error) {
@@ -45,6 +46,7 @@ const MealItemsModal = ({ mealShiftID, price, onCancel, onSelect, modalPosition 
 			setLoading(true);
 			const response = await fetcher(`/api/Menu/GetListMenuCate`, { method: 'GET' });
 			const result = await response.json();
+			console.log('result', result)
 			setMenuItems(result?.object || []);
 		} catch (error) {
 			console.error('Error fetching menu items:', error);
@@ -59,6 +61,7 @@ const MealItemsModal = ({ mealShiftID, price, onCancel, onSelect, modalPosition 
 				method: 'GET',
 			});
 			const result = await response.json();
+			console.log('meal type', result?.object)
 			setMealTypes(result?.object || []);
 		} catch (error) {
 			console.error('Error fetching sub-menu items:', error);
@@ -136,13 +139,13 @@ const MealItemsModal = ({ mealShiftID, price, onCancel, onSelect, modalPosition 
 			open={true}
 			onCancel={onCancel}
 			onOk={handleOk}
-			style={{
-				position: 'absolute',
-				top: modalPosition.top,
-				left: modalPosition.left,
-				margin: 0,
-			}}
-			width='30%'
+			// style={{
+			// 	position: 'absolute',
+			// 	top: modalPosition.top,
+			// 	left: modalPosition.left,
+			// 	margin: 0,
+			// }}
+			width={800}
 		>
 			<div className='overflow-x-auto'>
 				<table className='min-w-full table-auto border-collapse'>
@@ -182,6 +185,7 @@ const MealItemsModal = ({ mealShiftID, price, onCancel, onSelect, modalPosition 
 											value: type.subMenuCateID, 
 											label: type.subMenuCateName 
 										}))}
+										//options={[{value: selectedSubMenus[item.menuCateId], label: item.subMenuCateName}]}
 									/>
 								</td>
 							</tr>
