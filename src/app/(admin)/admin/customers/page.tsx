@@ -28,6 +28,7 @@ import axiosInstance from '@/api/axiosInstance';
 import EatModal from './components/EatModal';
 import EditCustomerModal from './components/EditCustomerModal';
 import * as signalR from '@microsoft/signalr';
+import { title } from 'process';
 
 const { Option } = Select;
 
@@ -179,7 +180,35 @@ const Customers = () => {
 
 	const columns = [
 		{ title: 'STT', dataIndex: 'index', key: 'index' },
-		{ title: 'Tên công ty', dataIndex: 'companyName', key: 'companyName' },
+		{ title: 'Mã khách hàng', dataIndex: 'customerCode', key: 'customerCode' },
+		{
+			title: (
+				<span>
+					Tên công ty
+					<br />
+					<span style={{ color: '#888' }}>Địa chỉ</span>
+				</span>),
+			dataIndex: 'companyName',
+			key: 'companyName',
+			render: (companyName: string, record: any) => {
+				const maxLength = 30;
+				return <span>
+					<span>{companyName.length > maxLength ? `${companyName.slice(0, maxLength)}...` : companyName}</span>
+					<br></br>
+					<span style={{ color: '#888' }}>{record?.address?.length > maxLength ? `${record?.address.slice(0, maxLength)}...` : record?.address}</span>
+				</span>
+			},
+		},
+		{
+			title: 'Người đại diện',
+			key: 'representFullName',
+			dataIndex: 'representFullName',
+		},
+		{
+			title: 'Email',
+			key: 'email',
+			dataIndex: 'email',
+		},
 		{
 			title: 'Bếp trưởng',
 			dataIndex: 'headChefFullName',
@@ -209,21 +238,21 @@ const Customers = () => {
 			title: 'Trạng thái',
 			dataIndex: 'contractStatus',
 			key: 'contractStatus',
-			width: 150,
+			// width: 150,
 			render: (status: string) => {
 				const statusDescription = key.find((k) => k.codeValue === status)?.description || 'Không xác định';
 				return (
-						<span
-							style={{
-								display: 'inline-block',
-								padding: '4px 8px',
-								border: '1px solid #d9d9d9',
-								borderRadius: '4px',
-								backgroundColor: '#fafafa',
-							}}
-						>
-							{statusDescription}
-						</span>
+					<span
+						style={{
+							display: 'inline-block',
+							padding: '4px 8px',
+							border: '1px solid #d9d9d9',
+							borderRadius: '4px',
+							backgroundColor: '#fafafa',
+						}}
+					>
+						{statusDescription}
+					</span>
 				);
 			},
 		},
@@ -256,8 +285,8 @@ const Customers = () => {
 
 						</Tooltip>
 
-						{record.contractStatus === 1 || record.contractStatus === 7 && (
-							<Tooltip title='Chỉnh sửa ca ăn'>
+						{record.contractStatus !== -1 && (
+							<Tooltip title='Chỉnh sửa thông tin ca ăn'>
 								<Button
 									icon={<EditOutlined />}
 									onClick={() => {
@@ -286,27 +315,6 @@ const Customers = () => {
 			},
 		},
 	];
-
-	// const handleMenuClick = ({ key }: any, record:any) => {
-    //     if (key === '1') {
-    //         setIdCustomerEdit(record.customerId);
-    //         setModalVisible(true);
-    //     } else if (key === '2') {
-    //         setIdCustomerEdit(record.customerId);
-    //         setIEat(record.eatId);
-    //         setIsEditModal(true);
-    //     } else if (key === '3') {
-    //         setIdCustomerEdit(record.customerId);
-    //         setIEat(record.eatId);
-    //         setModal(true);
-    //     }
-    // };
-
-	// const items: MenuProps['items'] = [
-	// 	{ key: '1', label: 'Sửa thông tin khách hàng', icon: <SettingOutlined /> },
-	// 	{ key: '2', label: 'Sửa ca ăn', icon: <EditOutlined /> },
-	// 	{ key: '3', label: 'Thêm mới ca ăn', icon: <PlusOutlined /> },
-	// ];
 
 	return (
 		<div className='mt-4 p-4'>

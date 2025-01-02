@@ -19,6 +19,7 @@ export interface ListDetailMealShift {
 	endDate: string;
 	customerID: string;
 	contractCode: string;
+	notes: string;
 	mealShift: MealShift[];
 }
 //mealShifts
@@ -82,7 +83,8 @@ const EditCustomerModal = ({ isVisible, onClose, idCustomerEdit, onUpdate }: any
 
 	useEffect(() => {
 		if (idCustomerEdit) {
-			getDetailMealShift();
+			setMealShifts([]);
+			getDetailMealShift()
 			getListMealCate();
 		}
 	}, [idCustomerEdit]);
@@ -238,6 +240,12 @@ const EditCustomerModal = ({ isVisible, onClose, idCustomerEdit, onUpdate }: any
 					loading={isLoading}
 					bordered
 				/>
+				{data?.reason && (
+					<div className='my-3 mx-5'> 
+						Lý do từ chối
+						<Input.TextArea placeholder='Ghi chú' value={data?.reason}/>
+					</div>
+				)}
 				<div style={{ marginTop: 16, textAlign: 'right' }}>
 					<Button
 						onClick={onClose}
