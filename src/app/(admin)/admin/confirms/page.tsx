@@ -141,7 +141,7 @@ const ConfirmIngredient = () => {
 			key: 'quantity',
 			render: (quantity: any, record: IngredientItem) => (
 				<div>
-					{quantity} {record.unit}
+					{quantity ? parseFloat(quantity).toFixed(2) : '0'} {record.unit}
 				</div>
 			),
 		},

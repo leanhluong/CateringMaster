@@ -28,7 +28,7 @@ const MealItemsModal = ({ mealShiftID, price, onCancel, onSelect, modalPosition 
 	
 				result.object.listMenuCate.forEach((item: any) => {
 					initialCheckedItems[item.menuCateID] = true;
-					initialSelectedSubMenus[item.menuCateID] = item.subMenuCateID;
+					initialSelectedSubMenus[item.menuCateID] = item.subMenuCateName;
 				});
 	
 				setCheckedItems(initialCheckedItems);

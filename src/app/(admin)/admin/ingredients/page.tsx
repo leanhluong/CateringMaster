@@ -119,7 +119,7 @@ const Ingredient = () => {
 			),
 		},
 		{ title: 'Tên nguyên liệu', dataIndex: 'ingredientName', key: 'ingredientName' },
-		{ title: 'Số lượng', dataIndex: 'quantity', key: 'quantity' },
+		{ title: 'Số lượng', dataIndex: 'quantity', key: 'quantity', render: (quantity: any) => (<> {quantity ? parseFloat(quantity).toFixed(2) : '0'}</>)},
 		{ title: 'Đơn vị', dataIndex: 'unit', key: 'unit' },
 		{
 			title: 'Giá',

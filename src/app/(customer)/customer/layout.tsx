@@ -5,14 +5,28 @@ import Footer from '../../../components/Footer';
 import clsx from 'clsx';
 import Sidebar from '@/components/Sidebar';
 import FloatingContactButtons from '@/components/FloatingContactButtons/FloatingContactButtons';
+import { getCookie } from 'cookies-next';
+import { message } from 'antd';
+import { useRouter } from 'next/navigation';
 
 const CustomerLayout = ({ children }: { children: ReactNode }) => {
 	const [collapsed, setCollapsed] = useState(false);
 	const [hydrated, setHydrated] = useState(false);
+	const router = useRouter();
 
 	useEffect(() => {
-		setHydrated(true);
-	}, []);
+		const roleType = getCookie('roleType')?.toString();
+
+		if (!roleType) {
+			message.error('Hãy đăng nhập để thực hiện các chức năng của hệ thống', 3);
+			router.push('/login');
+		} else if (roleType !== '2') {
+			message.error('Bạn không có quyền', 3);
+			router.back();
+		} else {
+			setHydrated(true);
+		}
+	}, [router]);
 
 	const toggleCollapsed = () => {
 		setCollapsed(!collapsed);

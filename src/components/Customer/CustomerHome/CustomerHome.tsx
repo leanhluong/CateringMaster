@@ -7,6 +7,7 @@ import fetcher from '@/api/fetcher';
 import axiosInstance from '@/api/axiosInstance';
 import * as signalR from '@microsoft/signalr';
 import { render } from 'sass';
+import { ListKey } from '../ListOrder';
 
 export interface MealCate {
 	contractID: string;
@@ -33,6 +34,7 @@ export interface MealShift {
 const CustomerHome = ({ handleModalCancel }: any) => {
 	const [form] = Form.useForm();
 	const { RangePicker } = DatePicker;
+	const [key, setKey] = useState<ListKey[]>([]);
 	const [data, setData] = useState<MealShift[]>([]);
 	const [contract, setContract] = useState<any>();
 	const [startDate, setStartDate] = useState<any>();
@@ -41,6 +43,21 @@ const CustomerHome = ({ handleModalCancel }: any) => {
 	const [isCancel, setIsCancel] = useState(false);
 	const [isConfirm, setIsConfirm] = useState(false);
 	const customerID = getCookie('customerID')?.toString() ?? '';
+
+	const statusDescription = key.find((k) => k.codeValue === contract?.status)?.description || 'Không xác định';
+
+	const getSystemKey = async () => {
+		try {
+			const res = await axiosInstance.get<any, any>('Common/GetSystemKey', {
+				params: {
+					key: 'CONTRACT_STATUS',
+				},
+			});
+			if (!!res?.isError) return;
+			setKey(res?.data?.object);
+		} finally {
+		}
+	};
 
 	const getDetailMealShift = async () => {
 		try {
@@ -58,6 +75,7 @@ const CustomerHome = ({ handleModalCancel }: any) => {
 			setStartDate(mealData?.startDate);
 			setEndDate(mealData?.endDate);
 			setContract(mealData);
+			console.log('sysssss', key);
 		} catch (error) {
 			console.error('Error fetching data:', error);
 		}
@@ -86,7 +104,12 @@ const CustomerHome = ({ handleModalCancel }: any) => {
 	};
 
 	useEffect(() => {
-		getDetailMealShift();
+		const fetchData = async () => {
+			await getSystemKey();
+			await getDetailMealShift();
+		};
+
+		fetchData();
 		const connection = new signalR.HubConnectionBuilder()
 			.withUrl(`${process.env.NEXT_PUBLIC_API_URL}/WebHub`)
 			.configureLogging(signalR.LogLevel.Information)
@@ -164,6 +187,8 @@ const CustomerHome = ({ handleModalCancel }: any) => {
 							<div className='py-2' style={{ display: 'flex', gap: '8px', flex: '2' }}>
 								<div style={{ width: '16%' }}>Mã hợp đồng:</div>
 								<Input style={{ width: '20%' }} value={contract?.contractCode} />
+								<div className="ml-12" style={{ width: '16%' }}>Trạng thái hợp đồng:</div>
+								<Input style={{ width: '20%' }} value={statusDescription} />
 							</div>
 							<div className='py-2' style={{ display: 'flex', gap: '8px', flex: '2' }}>
 								<div style={{ width: '16%' }}>Thời hạn hợp đồng:</div>
@@ -225,12 +250,13 @@ const CustomerHome = ({ handleModalCancel }: any) => {
 									form.submit();
 								}}
 							>
-								Xác nhận thôn tin
+								Xác nhận thông tin
 							</Button>
 							<Button
 								type='primary'
 								danger
 								onClick={() => {
+									form.resetFields(['reason']);
 									setIsCancel(true);
 								}}
 							>
@@ -245,7 +271,7 @@ const CustomerHome = ({ handleModalCancel }: any) => {
 								<Form.Item
 									name='reason'
 									label='Lý do hủy'
-									rules={[{ required: true, message: 'Vui lòng nhập lý do hủy!' }]}
+									rules={[{ required: true, message: 'Vui lòng nhập lý do hủy!', validator: () => (isCancel ? Promise.resolve() : Promise.reject()) }]}
 								>
 									<Input.TextArea placeholder='Nhập lý do hủy' />
 								</Form.Item>

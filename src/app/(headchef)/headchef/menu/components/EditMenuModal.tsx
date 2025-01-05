@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Button, Form, Modal, Select, message } from 'antd';
+import { Button, Form, Modal, Select, Tooltip, message } from 'antd';
 import fetcher from '@/api/fetcher';
 import dayjs from 'dayjs';
+import { ExclamationCircleOutlined, FileDoneOutlined } from '@ant-design/icons';
 
 interface EditMenuModalProps {
 	isVisible: boolean;
@@ -101,7 +102,7 @@ const EditMenuModal = ({ isVisible, onClose, menuGroupID, menuID, menuStatus, on
 				.filter(([_, dishID]) => dishID)
 				.map(([category, dishID]) => ({
 					menuItemID: menuDetails?.menuItems?.find((item: any) =>
-					item.dishCategoryID === cate.find((item: any) => item.category === category)?.categoryID)?.menuItemID || '',
+						item.dishCategoryID === cate.find((item: any) => item.category === category)?.categoryID)?.menuItemID || '',
 					dishID,
 					dishCategoryID: cate.find((item: any) => item.category === category)?.categoryID,
 				}));
@@ -125,7 +126,7 @@ const EditMenuModal = ({ isVisible, onClose, menuGroupID, menuID, menuStatus, on
 				} else {
 					message.error('Lỗi trong quá trình cập nhật thực đơn!');
 				}
-			}else{
+			} else {
 				const response = await fetcher('/api/Menu/UpdateMenuOrder', {
 					method: 'PUT',
 					headers: {
@@ -175,8 +176,8 @@ const EditMenuModal = ({ isVisible, onClose, menuGroupID, menuID, menuStatus, on
 		>
 			<div className='p-6'>
 				<div>
-					<h2>Ngày: {dayjs(menuDetails?.menuDate).format('DD/MM/YYYY')}</h2>
-					<h2>{menuDetails?.menuGroupName}</h2>
+					<p>Ngày: {dayjs(menuDetails?.menuDate).format('DD/MM/YYYY')}</p>
+					{/* <h4>{menuDetails?.menuGroupName}</h4> */}
 				</div>
 				<div className='flex flex-col gap-4'>
 					{cate.filter(({ categoryID }) => menuDetails?.menuItems?.some((item: any) => item.dishCategoryID === categoryID))
@@ -185,7 +186,20 @@ const EditMenuModal = ({ isVisible, onClose, menuGroupID, menuID, menuStatus, on
 								className='flex flex-col gap-2'
 								key={category}
 							>
-								<label className='font-medium text-gray-700'>{label}</label>
+								<label className='font-medium text-gray-700'>{label}<span className='px-1'></span>
+									{menuDetails?.menuItems?.find((item: any) => item.dishCategoryID === categoryID)?.notes && (
+										<Tooltip title={menuDetails?.menuItems?.find((item: any) => item.dishCategoryID === categoryID).notes}>
+											<ExclamationCircleOutlined style={{ color: 'red' }} className='mr-1' />
+										</Tooltip>
+									)}
+									{menuDetails?.menuItems?.find((item: any) => item.dishCategoryID === categoryID)?.oldDishList && (
+										<Tooltip title={menuDetails?.menuItems?.find((item: any) => item.dishCategoryID === categoryID)?.oldDishList?.split('</br>').map((line: string, index: number) => (
+											<div key={index}>{line}</div>
+										))}>
+											<FileDoneOutlined style={{ color: 'blue' }} />
+										</Tooltip>
+									)}
+								</label>
 								<Select
 									showSearch
 									value={selectedItems[category as keyof typeof selectedItems]}

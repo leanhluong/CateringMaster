@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import fetcher from '@/api/fetcher';
-import { Spin } from 'antd';
+import { Image, Spin } from 'antd';
 import { PUBLIC_ENDPOINTS } from '@/api/constants';
 import dayjs from 'dayjs';
 import { CalendarOutlined } from '@ant-design/icons';
@@ -21,6 +21,7 @@ interface BlogDetailContent {
 	publishDate: string;
 	coverImageUrl: string;
 	content: string;
+	summary: string;
 }
 
 const BlogDetail = () => {
@@ -80,18 +81,21 @@ const BlogDetail = () => {
 	}
 
 	return (
-		<div className="container mx-auto mt-10 px-4">
-			<div className="blog-detail">
-				<h1 className="mb-4 text-3xl font-bold text-gray-800">{content?.title}</h1>
-				<div className="mb-4 text-sm text-gray-500">
+		<div className="container mx-auto mt-12 px-4">
+			<div className="blog-detail mx-12 mt-12 pt-12">
+				<h1 className="mb-4 text-3xl font-bold text-gray-800 mx-12">{content?.title}</h1>
+				<div className="mb-4 text-sm text-gray-500 mx-12">
 					<span>Đăng vào: {dayjs(content?.publishDate).format('DD/MM/YYYY')}</span>
+				</div>
+				<div className="mb-4 text-sm text-gray-500 mx-12">
+					<span>{content?.summary}</span>
 				</div>
 				<img
 					src={content?.coverImageUrl}
 					alt={content?.title}
-					className="mb-6 h-auto max-h-96 w-full rounded-lg object-cover"
+					className="mb-6 h-auto max-h-96 w-full rounded-lg object-cover center"
 				/>
-				<div className="blog-content">
+				<div className='mx-12'>
 					<div dangerouslySetInnerHTML={{ __html: content?.content || '' }} />
 				</div>
 			</div>

@@ -258,7 +258,7 @@ const FoodSelectorTable = () => {
 										))}
 									</div>
 
-									<div className='ml-12'>
+									<div className='ml-2'>
 										{data?.status !== 3 && !(data?.status === 1 && data?.isDraft === false) && (
 											<Button
 												icon={<EditOutlined />}
@@ -272,7 +272,7 @@ const FoodSelectorTable = () => {
 								</div>
 							</ul>
 						) : (
-							((data === null && dayjs(day, 'DD/MM/YYYY') > dayjs()) || (data?.status === 1 && data.isDraft === true) || data?.status === 2) && (
+							((data === null ) || (data?.status === 1 && data.isDraft === true) || data?.status === 2) && dayjs(day, 'DD/MM/YYYY') > dayjs() && (
 
 								<Dropdown
 									menu={{

@@ -10,7 +10,8 @@ import '@/styles/globals.css';
 import OrderDetailsModal from '@/app/(customer)/customer/order/components/OrderDetailsModal';
 import OrderConfirmComplete from '@/app/(customer)/customer/order/components/OrderConfirmComplete';
 import * as signalR from '@microsoft/signalr';
-import { CheckCircleFilled, EyeFilled, InfoCircleFilled } from '@ant-design/icons';
+import { CheckCircleFilled, CloseCircleFilled, EyeFilled, InfoCircleFilled } from '@ant-design/icons';
+import OrderCancelModal from '@/app/(customer)/customer/order/components/OrderCancelModal';
 dayjs.locale('vi');
 
 export interface OrderListForUser {
@@ -52,6 +53,7 @@ const ListOrder = () => {
 	const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
 	const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
 	const [orderID, setOrderDetail] = useState<string>();
+	const [isCancelOrderModalOpen, setCancelOrderModalOpen] = useState(false);
 	const [order, setOrder] = useState<any>();
 	const [data, setData] = useState<any>();
 	const [loading, setLoading] = useState(false);
@@ -128,6 +130,10 @@ const ListOrder = () => {
 		setOrder(order);
 		setIsConfirmModalOpen(true);
 	}
+	const handleCancelOrder = (order: any) => {
+		setOrder(order);
+		setCancelOrderModalOpen(true);
+	};
 
 	const columns = [
 		{ title: 'STT', dataIndex: 'index', key: 'index' },
@@ -250,15 +256,15 @@ const ListOrder = () => {
 							</Button>
 						</Tooltip>
 					</div>
-					{/* {record?.status === 7 && dayjs(record?.orderDate) <= dayjs() && (
+					{(record?.status === 1 || dayjs(record?.orderDate, 'YYYY/MM/DD') > dayjs().add(1, 'day')) && (
 						<div >
-							<Tooltip title='Xác nhận' style={{ height: 100 }}>
-								<Button type='link' icon={<CheckCircleFilled style={{ fontSize: '26px', color: 'greenyellow' }} />}
-									onClick={() => handleSubmit(record)}>
+							<Tooltip title='Hủy đơn hàng' style={{ height: 100 }}>
+								<Button type='link' icon={<CloseCircleFilled style={{ fontSize: '26px', color: 'red' }} />}
+									onClick={() => handleCancelOrder(record)}>
 								</Button>
 							</Tooltip>
 						</div>
-					)} */}
+					)}
 				</div>
 			},
 		},
@@ -402,6 +408,11 @@ const ListOrder = () => {
 					}))
 				}
 				style={{ marginTop: '16px' }}
+			/>
+			<OrderCancelModal
+				open={isCancelOrderModalOpen}
+				onClose={() => { setCancelOrderModalOpen(false); fetchData(); }}
+				order={order}
 			/>
 			{
 				!!isDetailModalOpen &&

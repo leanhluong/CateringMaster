@@ -115,7 +115,15 @@ const OrderConfirmComplete = ({ open, onClose, order }: any) => {
                                     <Form.Item
                                         name={`actualQuantity_${idx}`}
                                         rules={[
-                                            { required: true, message: "Thông tin không được để trống" }
+                                            { required: true, message: "Thông tin không được để trống" },
+                                            ({ getFieldValue }) => ({
+                                                validator(_, value) {
+                                                    if (!value || value < i?.estimatedQuantity) {
+                                                        return Promise.resolve();
+                                                    }
+                                                    return Promise.reject(new Error("Số lượng thực tế không thể lớn hơn số lượng ước lượng"));
+                                                },
+                                            }),
                                         ]}
                                     >
 

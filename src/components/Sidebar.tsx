@@ -41,16 +41,16 @@ const Sidebar = ({ collapsed }: { collapsed: boolean }) => {
 					icon: <TeamOutlined />,
 					url: '/admin/customers',
 					label: 'Quản lí khách hàng',
-					roles: ['1'],
+					roles: ['1', '4'],
 				},
 				{
 					key: 'suppliers',
 					icon: <SolutionOutlined />,
 					url: '/admin/suppliers',
 					label: 'Quản lí nhà cung cấp',
-					roles: ['1'],
+					roles: ['1', '4'],
 				},
-				{ key: 'blogs', icon: <FileTextOutlined />, url: '/admin/blogs', label: 'Quản lí bài viết', roles: ['1'] },
+				{ key: 'blogs', icon: <FileTextOutlined />, url: '/admin/blogs', label: 'Quản lí bài viết', roles: ['1', '4'] },
 				{ key: 'home', icon: <HomeOutlined />, url: '/customer/home', label: 'Trang chủ', roles: ['2'] },
 				{
 					key: 'ingredients',
@@ -63,7 +63,7 @@ const Sidebar = ({ collapsed }: { collapsed: boolean }) => {
 					key: 'menu',
 					icon: <MenuOutlined />,
 					url: '/headchef/menu',
-					label: 'Danh Sách Khách hàng',
+					label: 'Danh sách khách hàng',
 					roles: ['3'],
 				},
 				{
@@ -78,9 +78,10 @@ const Sidebar = ({ collapsed }: { collapsed: boolean }) => {
 		{
 			title: 'Thực đơn và đơn hàng',
 			items: [
-				{ key: 'foods', icon: <InboxOutlined />, url: '/admin/foods', label: 'Quản lí món ăn', roles: ['1', '3'] },
+				{ key: 'foods', icon: <InboxOutlined />, url: '/admin/foods', label: 'Quản lí món ăn', roles: ['1'] },
+				{ key: 'foods', icon: <InboxOutlined />, url: '/headchef/foods', label: 'Quản lí món ăn', roles: ['3'] },
 				// { key: 'menus', icon: <ReadOutlined />, url: '/admin/menus', label: 'Quản lý thực đơn', roles: ['1'] },
-				{ key: 'orders', icon: <ShoppingOutlined />, url: '/admin/orders', label: 'Quản lý đơn hàng', roles: ['1'] },
+				{ key: 'orders', icon: <ShoppingOutlined />, url: '/admin/orders', label: 'Quản lý đơn hàng', roles: ['1', '4'] },
 				// {
 				// 	key: 'ingredient',
 				// 	icon: <InboxOutlined />,
@@ -93,22 +94,22 @@ const Sidebar = ({ collapsed }: { collapsed: boolean }) => {
 					icon: <ShoppingCartOutlined />,
 					url: '/admin/ingredients',
 					label: 'Quản lý danh sách nguyên liệu',
-					roles: ['1'],
+					roles: ['1', '4'],
 				},
 				{
 					key: 'confirms',
 					icon: <InboxOutlined />,
 					url: '/admin/confirms',
 					label: 'Xác nhận danh sách nguyên liệu',
-					roles: ['1'],
+					roles: ['1', '4'],
 				},
-				// {
-				// 	key: 'customerOrder',
-				// 	icon: <ShoppingCartOutlined />,
-				// 	url: '/customer/order',
-				// 	label: 'Đặt hàng Thêm',
-				// 	roles: ['2'],
-				// },
+				{
+					key: 'report',
+					icon: <FileTextOutlined />,
+					url: '/admin/report',
+					label: 'Báo cáo',
+					roles: ['1', '4'],
+				},
 				{
 					key: 'listOrder',
 					icon: <ShoppingOutlined />,
@@ -155,22 +156,22 @@ const Sidebar = ({ collapsed }: { collapsed: boolean }) => {
 					icon: <CommentOutlined />,
 					url: '/admin/feedbacks',
 					label: 'Quản lí phản hồi',
-					roles: ['1'],
+					roles: ['1', '4'],
 				},
 				{
 					key: 'contacts',
 					icon: <ContactsOutlined />,
 					url: '/admin/contacts',
 					label: 'Quản lí liên hệ',
-					roles: ['1'],
+					roles: ['1', '4'],
 				},
-				{
-					key: 'customerMessages',
-					icon: <MessageOutlined />,
-					url: '/customer/messenger',
-					label: 'Tin nhắn',
-					roles: ['2'],
-				},
+				// {
+				// 	key: 'customerMessages',
+				// 	icon: <MessageOutlined />,
+				// 	url: '/customer/messenger',
+				// 	label: 'Tin nhắn',
+				// 	roles: ['2'],
+				// },
 				{
 					key: 'customerFeedback',
 					icon: <CommentOutlined />,
@@ -191,23 +192,22 @@ const Sidebar = ({ collapsed }: { collapsed: boolean }) => {
 					roles: ['1', '2', '3', '4', '5', '6'],
 				},
 				// { key: 'settings', icon: <SettingOutlined />, url: '/settings', label: 'Cài đặt', roles: ['1', '2', '3', '5'] },
-				{ key: 'logout', icon: <LogoutOutlined />, url: '/login', label: (
-					<span onClick={()=>handleLogout()}>
-						Đăng xuất
-					</span>
-				), roles: ['1', '2', '3','5'] },
+				{
+					key: 'logout', icon: <LogoutOutlined />, url: '/login', onClick:() => handleLogout(),
+					label: 'Đăng xuất', roles: ['1', '2', '3', '4', '5']
+				},
 			],
 		},
 	];
 
 	const handleLogout = async () => {
 		try {
+			console.log('dawng xuatsaaaa')
 			const response = await fetcher(ENDPOINTS.LOGOUT, { method: 'GET' }).then((resp) => parseResponseBody<any>(resp));
 			if (response?.isOk) {
 				await fetch('/api/logout', {
 					method: 'GET',
 				});
-				setGetRole(undefined);
 				message.success('Đăng xuất thành công ... ');
 				router.push('/login');
 			} else {

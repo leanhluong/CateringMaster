@@ -154,6 +154,14 @@ const OrderDetailsModal = ({ isVisible, onClose, orderID }: OrderDetailsModalPro
 							<span><Tag color={color}>{statusDescription}</Tag></span>
 							<hr className='mr-4 mt-2 border-t border-gray-300' />
 						</p>
+						{data?.status === 2 && (<>
+							<p className='ml-4 text-base font-medium'>Lý do hủy</p>
+							<p className='mb-2 ml-4'>
+								<span>{data?.note}</span>
+								<hr className='mr-4 mt-2 border-t border-gray-300' />
+							</p>
+							</>
+						)}
 						{/* <p className='ml-4 text-base font-medium'>Tổng tiền</p>
 						<p className='mb-2 ml-4'>
 							<span>{data?.totalPrice?.toLocaleString("vi-VN")} VNĐ</span>

@@ -240,7 +240,7 @@ const FoodSelectorTable = () => {
 													<div className='relative flex items-center'>
 														{food.notes && (
 															<Tooltip title={food.notes}>
-																<ExclamationCircleOutlined style={{ color: 'red' }} className='mr-1'/>
+																<ExclamationCircleOutlined style={{ color: 'red' }} className='mr-1' />
 															</Tooltip>
 														)}
 														{food?.oldDishList && (
@@ -258,7 +258,7 @@ const FoodSelectorTable = () => {
 										))}
 									</div>
 
-									<div className='ml-12'>
+									<div className='ml-2'>
 										{data?.status !== 3 && !(data?.status === 1 && data?.isDraft === false) && (
 											<Button
 												icon={<EditOutlined />}
@@ -272,7 +272,7 @@ const FoodSelectorTable = () => {
 								</div>
 							</ul>
 						) : (
-							((data === null && dayjs(day, 'DD/MM/YYYY') > dayjs()) || (data?.status === 1 && data.isDraft === true) || data?.status === 2) && (
+							((data === null) || (data?.status === 1 && data.isDraft === true) || data?.status === 2) && dayjs(day, 'DD/MM/YYYY') > dayjs() && (
 
 								<Dropdown
 									menu={{
@@ -343,7 +343,7 @@ const FoodSelectorTable = () => {
 				</div>
 				<div className='mt-6 flex gap-10'>
 					<div className='flex items-center gap-10'>
-						<p className='text-3xl font-bold text-blue-500'>Ghi chú thực đơn tuần:</p>
+						{data?.notes && (<p className='text-3xl font-bold text-blue-500'>Ghi chú thực đơn tuần:</p>)}
 						<p className='text-xl'>{data?.notes}</p>
 					</div>
 					{data?.status !== 3 && !(data?.status === 1 && data.isDraft === false) && (
