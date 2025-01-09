@@ -141,15 +141,15 @@ export const Header = () => {
 					</Link>
 				</div>
 
-				<div className='flex items-center space-x-4'>
-					{/* <Link
+				<div className='flex items-center space-x-4 mr-7'>
+					<Link
 						className={isActive('/login')}
 						href='/login'
 					>
 						<UserOutlined />
-						<span className='ml-1'>Đăng ký / Đăng nhập</span>
-					</Link> */}
-					<Dropdown menu={{ items: menuNgonNguItems }}>
+						<span className='ml-1'>Đăng nhập</span>
+					</Link>
+					{/* <Dropdown menu={{ items: menuNgonNguItems }}>
 						<Button type='link'>
 							<Image
 								src={`/images/flags/${currentLanguage === 'vi' ? 'vietnam' : 'usa'}.png`}
@@ -160,7 +160,7 @@ export const Header = () => {
 							<span className='ml-2'>{currentLanguage === 'vi' ? 'Tiếng Việt' : 'English'}</span>
 							<DownOutlined />
 						</Button>
-					</Dropdown>
+					</Dropdown> */}
 				</div>
 			</div>
 		</div>

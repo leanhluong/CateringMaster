@@ -145,7 +145,7 @@ const MealItemsModal = ({ mealShiftID, price, onCancel, onSelect, modalPosition 
 			// 	left: modalPosition.left,
 			// 	margin: 0,
 			// }}
-			width={800}
+			width={600}
 		>
 			<div className='overflow-x-auto'>
 				<table className='min-w-full table-auto border-collapse'>

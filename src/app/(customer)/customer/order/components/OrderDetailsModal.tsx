@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Modal, Table, Steps, Tag } from 'antd';
+import { Modal, Table, Steps, Tag, Image } from 'antd';
 import { OrderListForUser } from '@/components/Customer/ListOrder';
 import dayjs from 'dayjs';
 import fetcher from '@/api/fetcher';
@@ -66,9 +66,7 @@ const OrderDetailsModal = ({ isVisible, onClose, orderID }: OrderDetailsModalPro
 			key: 'mealCateName',
 			render: (mealCateName: string, data: any) => {
 				return <div className='mx-5'>
-					<span>{mealCateName}</span>
-					<br></br>
-					<span className='ml-3' style={{ color: '#888' }}>{data?.price?.toLocaleString("vi-VN")} VNĐ</span>
+					{mealCateName}
 				</div>;
 			},
 		},
@@ -76,7 +74,7 @@ const OrderDetailsModal = ({ isVisible, onClose, orderID }: OrderDetailsModalPro
 			title: 'Menu',
 			dataIndex: 'menuItems',
 			key: 'menuItems',
-			width: '400px',
+			width: '300px',
 			render: (menuItems: any) => (
 				<ul className='px-4'>
 					{menuItems.map((menuItem: any) => (
@@ -88,6 +86,15 @@ const OrderDetailsModal = ({ isVisible, onClose, orderID }: OrderDetailsModalPro
 						</li>
 					))}
 				</ul>
+			),
+		},
+		{
+			title: 'Giá',
+			dataIndex: 'price',
+			key: 'price',
+			width: '150px',
+			render: (price: number) => (
+				<span className='pl-6'>{price?.toLocaleString("vi-VN")} VNĐ</span>
 			),
 		},
 		{
@@ -108,11 +115,6 @@ const OrderDetailsModal = ({ isVisible, onClose, orderID }: OrderDetailsModalPro
 				<span className='pl-6'>{actualQuantity}</span>
 			),
 		},
-		// {
-		// 	title: 'Tổng tiền',
-		// 	dataIndex: 'subtotal',
-		// 	key: 'subtotal',
-		// },
 	];
 
 	return (
@@ -125,38 +127,78 @@ const OrderDetailsModal = ({ isVisible, onClose, orderID }: OrderDetailsModalPro
 		>
 
 			<div className='grid grid-cols-1 gap-4 bg-white p-6 lg:grid-cols-3'>
-				<div className='rounded-md border shadow-sm'>
-					<h3 className='mb-3 text-pretty pl-4 pt-4 text-base font-semibold'>Chi tiết đơn hàng :</h3>
-					<hr className='mb-2 border-t border-gray-300' />
-					<p className='ml-4 text-base font-medium'>Mã đơn hàng</p>
-					<p className='mb-2 ml-4'>
-						<span>{data?.orderCode}</span>
-						<hr className='mr-4 mt-2 border-t border-gray-300' />
-					</p>
-					<p className='ml-4 text-base font-medium'>Ngày nhận hàng</p>
-					<p className='mb-2 ml-4'>
-						<span>{dayjs(data?.orderDate).format('DD/MM/YYYY')}</span>
-						<hr className='mr-4 mt-2 border-t border-gray-300' />
-					</p>
-					<p className='ml-4 text-base font-medium'>Thời gian</p>
-					<p className='mb-2 ml-4'>
-						<span>
+				{data?.status !== 8 ?
+					(<div className='rounded-md border shadow-sm'>
+						<h3 className='mb-3 text-pretty pl-4 pt-4 text-base font-semibold'>Chi tiết đơn hàng :</h3>
+						<hr className='mb-2 border-t border-gray-300' />
+						<p className='ml-4 text-base font-medium'>Mã đơn hàng</p>
+						<p className='mb-2 ml-4'>
+							<span>{data?.orderCode}</span>
+							<hr className='mr-4 mt-2 border-t border-gray-300' />
+						</p>
+						<p className='ml-4 text-base font-medium'>Ngày nhận hàng</p>
+						<p className='mb-2 ml-4'>
+							<span>{dayjs(data?.orderDate).format('DD/MM/YYYY')}</span>
+							<hr className='mr-4 mt-2 border-t border-gray-300' />
+						</p>
+						<p className='ml-4 text-base font-medium'>Thời gian</p>
+						<p className='mb-2 ml-4'>
+							<span>
+								{data?.timeOrder ? dayjs(data?.timeOrder, "HH:mm:ss").format('HH[h]mm') :
+									`${dayjs(data?.timeBegin, "HH:mm:ss").format('HH[h]mm')}-${dayjs(data?.timeEnd, "HH:mm:ss").format('HH[h]mm')}`}
+							</span>
+							<hr className='mr-4 mt-2 border-t border-gray-300' />
+						</p>
+						<p className='ml-4 text-base font-medium'>Trạng thái đơn hàng</p>
+						<p className='mb-2 ml-4'>
+							<span><Tag color={color}>{statusDescription}</Tag></span>
+							<hr className='mr-4 mt-2 border-t border-gray-300' />
+						</p>
+						{/* <p className='ml-4 text-base font-medium'>Tổng tiền</p>
+						<p className='mb-2 ml-4'>
+							<span>{data?.totalPrice?.toLocaleString("vi-VN")} VNĐ</span>
+							<hr className='mr-4 mt-2 border-t border-gray-300' />
+						</p> */}
+					</div>) :
+					(<div className='rounded-md border shadow-sm'>
+						<h3 className='mb-3 text-pretty pl-4 pt-4 text-base font-semibold'>Chi tiết đơn hàng :</h3>
+						<hr className='mb-2 border-t border-gray-300' />
+						<p className='ml-4 text-base font-medium'>Mã đơn hàng</p>
+						<p className='mb-2 ml-4'>
+							<span>{data?.orderCode}</span>
+							<hr className='mr-4 mt-2 border-t border-gray-300' />
+						</p>
+						<p className='ml-4 text-base font-medium'>Ngày nhận hàng</p>
+						<p className='mb-2 ml-4'>
+							<span>{dayjs(data?.orderDate).format('DD/MM/YYYY')}</span>
+							<hr className='mr-4 mt-2 border-t border-gray-300' />
+						</p>
+						{/* <p className='ml-4 text-base font-medium'>Thời gian</p> */}
+						<p className='mb-2 ml-4'>
+							<span className='text-base font-medium'>Thời gian: </span>
 							{data?.timeOrder ? dayjs(data?.timeOrder, "HH:mm:ss").format('HH[h]mm') :
 								`${dayjs(data?.timeBegin, "HH:mm:ss").format('HH[h]mm')}-${dayjs(data?.timeEnd, "HH:mm:ss").format('HH[h]mm')}`}
-						</span>
-						<hr className='mr-4 mt-2 border-t border-gray-300' />
-					</p>
-					<p className='ml-4 text-base font-medium'>Trạng thái đơn hàng</p>
-					<p className='mb-2 ml-4'>
-						<span><Tag color={color}>{statusDescription}</Tag></span>
-						<hr className='mr-4 mt-2 border-t border-gray-300' />
-					</p>
-					<p className='ml-4 text-base font-medium'>Tổng tiền</p>
-					<p className='mb-2 ml-4'>
-						<span>{data?.totalPrice.toLocaleString("vi-VN")} VNĐ</span>
-						<hr className='mr-4 mt-2 border-t border-gray-300' />
-					</p>
-				</div>
+
+							<hr className='mr-4 mt-2 border-t border-gray-300' />
+						</p>
+						{/* <p className='ml-4 text-base font-medium'>Trạng thái đơn hàng</p> */}
+						<p className='mb-2 ml-4'>
+							<span className='text-base font-medium'>Trạng thái đơn hàng: </span>
+							<Tag color={color}>{statusDescription}</Tag>
+							<hr className='mr-4 mt-2 border-t border-gray-300' />
+						</p>
+						{/* <p className='ml-4 text-base font-medium'>Tổng tiền</p> */}
+						{/* <p className='mb-2 ml-4'>
+							<span className='text-base font-medium'>Tổng tiền: </span>
+							{data?.totalPrice?.toLocaleString("vi-VN")} VNĐ
+							<hr className='mr-4 mt-2 border-t border-gray-300' />
+						</p> */}
+						<span className='ml-4 text-base font-medium'>Phiếu giao hàng </span>
+						<p className='my-4 ml-4'>
+							<Image src={data?.deliveryNoteImage} alt='Phiếu giao hàng' width={100} />
+						</p>
+					</div>)}
+
 				<div className='rounded-md border shadow-sm'>
 					<h3 className='mb-3 text-pretty pl-4 pt-4 text-base font-semibold'>Người nhận hàng</h3>
 					<hr className='mb-2 border-t border-gray-300' />
@@ -223,17 +265,6 @@ const OrderDetailsModal = ({ isVisible, onClose, orderID }: OrderDetailsModalPro
 					</div>
 				</div>
 			</div>
-			{/* <div className='mb-6'>
-				<Steps
-					current={2}
-					className='custom-steps'
-				>
-					<Steps.Step title='Order received' />
-					<Steps.Step title='Processing' />
-					<Steps.Step title='On the way' />
-					<Steps.Step title='Delivered' />
-				</Steps>
-			</div> */}
 			<Table
 				columns={columns}
 				dataSource={data?.menuOrders}
@@ -243,6 +274,26 @@ const OrderDetailsModal = ({ isVisible, onClose, orderID }: OrderDetailsModalPro
 				bordered
 				size='middle'
 				className='rounded-lg shadow-sm'
+				summary={(pageData) => (
+					<Table.Summary fixed>
+						<Table.Summary.Row>
+						<Table.Summary.Cell
+								index={0}
+								colSpan={2}
+							>
+							</Table.Summary.Cell>
+							<Table.Summary.Cell
+								index={1}
+								colSpan={2}
+							>
+								<b>Tổng tiền:</b>
+							</Table.Summary.Cell>
+							<Table.Summary.Cell index={22}>
+								{data?.totalPrice?.toLocaleString("vi-VN")} VNĐ
+							</Table.Summary.Cell>
+						</Table.Summary.Row>
+					</Table.Summary>
+				)}
 			/>
 		</Modal>
 	);

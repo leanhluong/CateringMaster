@@ -148,7 +148,7 @@ export const LoginForm = () => {
 						</Button>
 					</Link>
 				</p> */}
-				<div className='mt-2'>
+				{/* <div className='mt-2'>
 					<p>Đăng nhập với</p>
 					<Button
 						icon={<GoogleOutlined />}
@@ -157,7 +157,7 @@ export const LoginForm = () => {
 					>
 						Google
 					</Button>
-				</div>
+				</div> */}
 			</div>
 		</div>
 	);

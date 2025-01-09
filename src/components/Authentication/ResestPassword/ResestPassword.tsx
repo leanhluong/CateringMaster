@@ -26,16 +26,19 @@ export const ResetPassword = () => {
             const payload = {
                 email: values.email!,
                 codeVerify: values.codeVerify!,
-                newPassword: values.newPassword!,
-                rePassword: values.rePassword!,
+                Password: values.newPassword!,
+                RePassword: values.rePassword!,
             };
 
             const responseData = await resetPassword(payload);
-            console.log("API Response:", responseData);
-            messageApi.success("Password reset successfully! Redirecting to login...");
-            setTimeout(() => {
-                router.push('/login');
-            }, 1500);
+            if (responseData?.statusCode === 200) {
+                messageApi.success("Đổi mật khẩu thành công!");
+                setTimeout(() => {
+                    router.push('/login');
+                }, 1500);
+            } else {
+                messageApi.error(responseData?.object || "Có lỗi trong quá trình thực hiện. Vui lòng thử lại.");
+            }
         } catch (error) {
             messageApi.error("An error occurred. Please try again.");
             console.error("Reset Password Error:", error);
@@ -55,60 +58,61 @@ export const ResetPassword = () => {
                 <div className='relative mx-auto aspect-square w-[50%]'>
                     <Image src={'/images/logo.png'} alt='' fill />
                 </div>
-                <p className='text-center text-3xl font-bold italic my-2'>Change new password</p>
+                <p className='text-center text-3xl font-bold italic my-2'>Đổi mật khẩu</p>
             </div>
-            <Form 
+            <Form
                 layout='vertical'
-                onFinish={onFinish} 
-                onFinishFailed={onFinishFailed} 
+                onFinish={onFinish}
+                onFinishFailed={onFinishFailed}
                 className='w-[400px]'
-                >
+            >
                 <Form.Item
                     name='email'
                     label='email'
                     rules={[{ required: true, message: 'Please input your email!' }]}
+                // hidden
                 >
                     <Input placeholder='Email' />
                 </Form.Item>
 
                 <Form.Item
                     name='codeVerify'
-                    label='CodeVerify'
-                    rules={[{ required: true, message: 'Please input the verification code!' }]}
+                    label='Mã xác minh'
+                    rules={[{ required: true, message: 'Mã xác minh không được bỏ trống!' }]}
                 >
-                    <Input placeholder='Verification Code' />
+                    <Input placeholder='Nhập mã xác minh' />
                 </Form.Item>
 
                 <Form.Item
                     name='newPassword'
-                    label='NewPassword'
+                    label='Mật khẩu mới'
                     rules={[
-                        { required: true, message: 'Please input your new password!' },
+                        { required: true, message: 'Mật khẩu mới không được bỏ trống!' },
                         {
                             pattern: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/,
-                            message: 'Password must be at least 8 characters, including uppercase, lowercase, number, and special character',
+                            message: 'Mật khẩu phải chứa ít nhất 8 kí tự, bao gồm viết hoa, viết thường, số, và ký tự đặc biệt',
                         },
                     ]}
                 >
-                    <Input.Password placeholder='New Password' />
+                    <Input.Password placeholder='Nhập mật khẩu mới' />
                 </Form.Item>
 
                 <Form.Item
                     name='rePassword'
-                    label='rePassword'
+                    label='Nhập lại mật khẩu mới'
                     rules={[
-                        { required: true, message: 'Please confirm your new password!' },
+                        { required: true, message: 'Hãy xác nhận lại mật khẩu mới!' },
                         ({ getFieldValue }) => ({
                             validator(_, value) {
                                 if (!value || getFieldValue('newPassword') === value) {
                                     return Promise.resolve();
                                 }
-                                return Promise.reject(new Error('The two passwords do not match!'));
+                                return Promise.reject(new Error('Mật khẩu không trùng khớp!'));
                             },
                         }),
                     ]}
                 >
-                    <Input.Password placeholder='Confirm New Password' />
+                    <Input.Password placeholder='' />
                 </Form.Item>
 
                 <Button
@@ -117,24 +121,24 @@ export const ResetPassword = () => {
                     className='w-full uppercase text-link'
                     loading={isLoading}
                 >
-                    Reset Password
+                    Đặt lại mật khẩu
                 </Button>
             </Form>
             <div className='mt-8 text-center'>
-				<p>
+                {/* <p>
 					Not a member ?{' '}
 					<Link href={'/register'} className='ml-5'>
                     <Button icon={<LoginOutlined />} className="my-2" >Register</Button>
 					</Link>
 				</p>
-				<p> OR </p>
-				<p>
-					Already a member ?{' '}
-					<Link href={'/login'} className='ml-5'>
-					<Button icon={<LoginOutlined />} className="my-2" >Login</Button>
-					</Link>
-				</p>
-			</div>
+				<p> OR </p> */}
+                <p>
+                    Đã có tài khoản ?{' '}
+                    <Link href={'/login'} className='ml-5'>
+                        <Button icon={<LoginOutlined />} className="my-2" >Đăng nhập</Button>
+                    </Link>
+                </p>
+            </div>
         </div>
     );
 };

@@ -243,7 +243,7 @@ const MenuConfigurationPage = () => {
 	return (
 		<div className='min-h-screen bg-gray-100 p-6'>
 			<div className='rounded-lg bg-white p-6 shadow-md'>
-				<h1 className='mb-6 text-2xl font-bold text-gray-700'>Cấu hình thực đơn</h1>
+				<h1 className='mb-6 text-2xl font-bold text-gray-700'>Quản lý loại thực đơn</h1>
 				<div className='mb-4 flex flex-wrap gap-2'>
 					{listMenuCate.map((obj: any) => (
 						<div

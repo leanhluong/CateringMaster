@@ -51,10 +51,9 @@ const CustomerModal = ({ id, handleModalCancel, initialValues = {} }: any) => {
         }
     }
     useEffect(() => {
-        form.resetFields();
-        // if (id) {
+        if (id) {
             getCustomerDetail();
-        // }
+        }
     }, [id]);
 
     return (
@@ -86,7 +85,7 @@ const CustomerModal = ({ id, handleModalCancel, initialValues = {} }: any) => {
                 <Form.Item label="Địa chỉ" name="address" rules={[{ required: true, message: 'Vui lòng nhập địa chỉ!' }]}>
                     <Input placeholder="Nhập địa chỉ" />
                 </Form.Item>
-                <Form.Item label="Mã số thuế" name="taxcode" rules={[{ required: true, message: 'Vui lòng nhập mã số thuếthuế!' }]}>
+                <Form.Item label="Mã số thuế" name="taxcode" rules={[{ required: true, message: 'Vui lòng nhập mã số thuế!' }]}>
                     <Input placeholder="Nhập mã số thuế" />
                 </Form.Item>
                 <div className="flex gap-6 justify-end">

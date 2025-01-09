@@ -1,7 +1,7 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import { Table, Button, Form, DatePicker, message, Dropdown, Tooltip } from 'antd';
-import { EditOutlined, ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons';
+import { EditOutlined, ExclamationCircleOutlined, FileDoneOutlined, PlusOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import isoWeek from 'dayjs/plugin/isoWeek';
 import type { DatePickerProps, MenuProps } from 'antd';
@@ -17,6 +17,7 @@ export interface FoodItem {
 	name: string;
 	menuItemID: string;
 	notes?: string;
+	oldDishList?: string;
 }
 
 export interface GroupMenu {
@@ -34,7 +35,7 @@ const convertDataDetail = (rawData: any) => {
 	// Duyệt qua từng thực đơn trong dữ liệu API trả về
 	rawData?.ListMenu?.forEach((menu: any) => {
 		// Chuyển đổi `menuDate` sang định dạng ngày/tháng
-		const menuDate = dayjs(menu.menuDate).format('DD/MM');
+		const menuDate = dayjs(menu.menuDate).format('DD/MM/YYYY');
 		const shift = menu.menuGroupID; // Sử dụng `menuGroupID` làm ca ăn
 		// Tạo key duy nhất cho từng ô: `shift-day`
 		const key = `${shift}-${menuDate}`;
@@ -49,6 +50,7 @@ const convertDataDetail = (rawData: any) => {
 				name: food.dishName,
 				menuItemID: food.menuItemID,
 				notes: food.notes,
+				oldDishList: food.oldDishList,
 			});
 		});
 	});
@@ -59,6 +61,7 @@ const convertDataDetail = (rawData: any) => {
 const FoodSelectorTable = () => {
 	const router = useRouter();
 	const { id } = useParams();
+	const { date } = useParams<{ date: string }>();
 
 	const [selectedMenu, setSelectedMenu] = useState<any>({});
 	const [selectedMenuID, setSelectedMenuID] = useState<any>({});
@@ -66,7 +69,11 @@ const FoodSelectorTable = () => {
 	const [isEditMenuModal, setIsEditMenuModal] = useState(false);
 	const [groupMenu, setGroupMenu] = useState<GroupMenu[]>();
 	const [data, setData] = useState<any>();
-	const [weekStart, setWeekStart] = useState(dayjs().startOf('isoWeek'));
+
+	const [weekStart, setWeekStart] = useState(() => {
+		const defaultDate = dayjs();
+		return dayjs(date, 'DDMMYY').isValid() ? dayjs(date, 'DDMMYY').startOf('isoWeek') : defaultDate.startOf('isoWeek');
+	});
 
 	const [selectedMenuDetails, setSelectedMenuDetails] = useState({
 		menuGroupID: '',
@@ -76,7 +83,7 @@ const FoodSelectorTable = () => {
 	const [menuIDs, setMenuIDs] = useState<any>({});
 	const [menuItems, setMenuItems] = useState<MenuProps['items']>([]);
 
-	const days = Array.from({ length: 6 }, (_, i) => weekStart.add(i, 'day').format('DD/MM'));
+	const days = Array.from({ length: 6 }, (_, i) => weekStart.add(i, 'day').format('DD/MM/YYYY'));
 
 	const customWeekStartEndFormat: DatePickerProps['format'] = (value) =>
 		`${dayjs(value).startOf('isoWeek').format('DD-MM-YYYY')} ~ ${dayjs(value).endOf('isoWeek').format('DD-MM-YYYY')}`;
@@ -210,75 +217,82 @@ const FoodSelectorTable = () => {
 			width: 200,
 		},
 		...days.map((day, index) => ({
-			title: `${dayNames[index]} (${day})`,
+			title: `${dayNames[index]} (${dayjs(day, 'DD/MM/YYYY').format('DD/MM')})`,
 			key: day,
 			render: (_: any, record: any) => {
 				const cellKey = `${record.menuGroupID}-${day}`;
 				const foods = selectedMenu[cellKey] || [];
 				const menuID = Array.isArray(selectedMenuID)
 					? selectedMenuID.find(
-						(m: any) => m.menuGroupID === record.menuGroupID && dayjs(m.menuDate).format('DD/MM') === day,
+						(m: any) => m.menuGroupID === record.menuGroupID && dayjs(m.menuDate).format('DD/MM/YYYY') === day,
 					)?.menuID
 					: null;
-					return (
-						<div>
-							{foods.length > 0 ? (
-								<ul>
-									<div className='flex items-center justify-center'>
-										<div>
-											{foods.map((food: FoodItem) => (
-												<div key={food.foodId} className='group mb-2 flex flex-col'>
-													<Tooltip title={food.notes}>
-														<div className='group flex items-center space-x-2'>
-															<span className='font-semibold'>{food.name}</span>
-															{food.notes && (
-																<div className='relative flex items-center'>
-																	<ExclamationCircleOutlined style={{ color: 'red' }} />
-																</div>
-															)}
-														</div>
-													</Tooltip>
-													<hr className='mt-1 border-t border-gray-300' />
+				return (
+					<div>
+						{foods.length > 0 ? (
+							<ul>
+								<div className='flex items-center justify-center'>
+									<div>
+										{foods.map((food: FoodItem) => (
+											<div key={food.foodId} className='group mb-2 flex flex-col'>
+												<div className='group flex items-center space-x-2'>
+													<span className='font-semibold'>{food.name}</span>
+													<div className='relative flex items-center'>
+														{food.notes && (
+															<Tooltip title={food.notes}>
+																<ExclamationCircleOutlined style={{ color: 'red' }} className='mr-1'/>
+															</Tooltip>
+														)}
+														{food?.oldDishList && (
+															<Tooltip title={(<>
+																{food?.oldDishList?.split('</br>').map((line, index) => (
+																	<div key={index}>{line}</div>
+																))} </>)}>
+																<FileDoneOutlined style={{ color: 'blue' }} />
+															</Tooltip>
+														)}
+													</div>
 												</div>
-											))}
-										</div>
-					
-										<div className='ml-12'>
-											{data?.status !== 2 && !(data?.status === 1 && data?.isDraft === false) && (
-												<Button
-													icon={<EditOutlined />}
-													onClick={() => {
-														setIsEditMenuModal(true);
-														setMenuIDs(menuID);
-													}}
-												></Button>
-											)}
-										</div>
+												<hr className='mt-1 border-t border-gray-300' />
+											</div>
+										))}
 									</div>
-								</ul>
-							) : (
-								(data===null || (data?.status === 1 && data.isDraft === true))&& (
-									// data?.status === 2 && (
 
-									<Dropdown
-										menu={{
-											items: menuItems,
-											onClick: (menu) => {
-												handleMenuClick(menu, record.menuGroupID, dayjs(day, 'DD/MM').add(12, 'hour').toISOString());
-											},
-										}}
-										trigger={['click']}
-										onOpenChange={() => GetListMenuCateByCustomer(record.menuGroupID)}
-									>
-										<a>
-											<PlusOutlined /> Tạo thực đơn
-										</a>
-									</Dropdown>
-								)
-							)}
-						</div>
-					);
-					
+									<div className='ml-12'>
+										{data?.status !== 3 && !(data?.status === 1 && data?.isDraft === false) && (
+											<Button
+												icon={<EditOutlined />}
+												onClick={() => {
+													setIsEditMenuModal(true);
+													setMenuIDs(menuID);
+												}}
+											></Button>
+										)}
+									</div>
+								</div>
+							</ul>
+						) : (
+							((data === null && dayjs(day, 'DD/MM/YYYY') > dayjs()) || (data?.status === 1 && data.isDraft === true) || data?.status === 2) && (
+
+								<Dropdown
+									menu={{
+										items: menuItems,
+										onClick: (menu) => {
+											handleMenuClick(menu, record.menuGroupID, dayjs(day, 'DD/MM/YYYY').add(12, 'hour').toISOString());
+										},
+									}}
+									trigger={['click']}
+									onOpenChange={() => GetListMenuCateByCustomer(record.menuGroupID)}
+								>
+									<a>
+										<PlusOutlined /> Tạo thực đơn
+									</a>
+								</Dropdown>
+							)
+						)}
+					</div>
+				);
+
 			},
 			width: 200,
 		})),
@@ -303,15 +317,15 @@ const FoodSelectorTable = () => {
 							<>
 								{data.status === 1 && data.isDraft === true && <span className='text-blue-500'>Đang tạo</span>}
 								{data.status === 1 && data.isDraft === false && <span className='text-blue-500'>Đang chờ xác nhận</span>}
-								{data.status === 2 && <span className='text-green-500'>Đã xác nhận</span>}
-								{data.status === 3 && <span className='text-red-500'>Từ chối</span>}
+								{data.status === 3 && <span className='text-green-500'>Đã xác nhận</span>}
+								{data.status === 2 && <span className='text-red-500'>Từ chối</span>}
 							</>
 						) : (
 							<span className='text-red-500'>Menu này chưa được tạo</span>
 						)}
 					</p>
 					<DatePicker
-						defaultValue={dayjs()}
+						defaultValue={dayjs(weekStart)}
 						format={customWeekStartEndFormat}
 						picker='week'
 						onChange={handleWeekChange}
@@ -332,7 +346,7 @@ const FoodSelectorTable = () => {
 						<p className='text-3xl font-bold text-blue-500'>Ghi chú thực đơn tuần:</p>
 						<p className='text-xl'>{data?.notes}</p>
 					</div>
-					{data?.status !== 2 && (
+					{data?.status !== 3 && !(data?.status === 1 && data.isDraft === false) && (
 						<Button
 							type='primary'
 							htmlType='submit'
@@ -344,8 +358,8 @@ const FoodSelectorTable = () => {
 				</div>
 				<RiceSelectorModal
 					isVisible={isRiceSelectModal}
-					onClose={() => {setIsRiceSelectModal(false)}}
-					onSucces={() => {getMenuDetail()}}
+					onClose={() => { setIsRiceSelectModal(false) }}
+					onSucces={() => { getMenuDetail() }}
 					customerID={id}
 					menuGroupID={selectedMenuDetails.menuGroupID}
 					menuDate={selectedMenuDetails.menuDate}
@@ -353,11 +367,11 @@ const FoodSelectorTable = () => {
 				/>
 				<EditMenuModal
 					isVisible={isEditMenuModal}
-					onClose={() => {setIsEditMenuModal(false)}}
-					onSucces={() => {getMenuDetail()}}
+					onClose={() => { setIsEditMenuModal(false) }}
+					onSucces={() => { getMenuDetail() }}
 					menuGroupID={selectedMenuDetails.menuGroupID}
 					menuID={menuIDs}
-					menuDate={selectedMenuDetails.menuDate}
+					menuStatus={data?.status}
 				/>
 			</Form>
 		</div>

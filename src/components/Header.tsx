@@ -65,7 +65,7 @@ const Header = ({ toggleCollapsed, collapsed }: any) => {
 		{ type: 'divider' },
 		{ key: '2', label: 'Thông tin cá nhân', icon: <UserOutlined /> },
 		{ key: '3', label: 'Đổi mật khẩu', icon: <LockOutlined /> },
-		...(getRole === '2' ? [{ key: '4', label: 'Xác nhận ca ăn', icon: <CheckCircleOutlined /> }] : []),
+		// ...(getRole === '2' ? [{ key: '4', label: 'Xác nhận ca ăn', icon: <CheckCircleOutlined /> }] : []),
 		{ type: 'divider' },
 		{ key: '5', label: 'Đăng xuất', icon: <LogoutOutlined /> },
 	];
@@ -87,17 +87,17 @@ const Header = ({ toggleCollapsed, collapsed }: any) => {
 	return (
 		<header className='sticky top-0 z-50 flex items-center justify-between bg-white px-8 shadow-md'>
 			<div className='flex items-center gap-6'>
-				<div className='flex items-center gap-4'>
-					<span className='h-20 w-20 rounded-full'>
+				<div className='flex items-center'>
+					<div className='flex items-center h-20 w-20 rounded-full'>
 						<Image
 							src='/images/logo.png'
 							alt='Logo'
-							width={80}
-							height={80}
+							width={60}
+							height={60}
 							className='mr-2'
 							priority
 						/>
-					</span>
+					</div>
 					{!collapsed && <h1 className='text-2xl font-semibold text-gray-800'>An Anh Catering</h1>}
 				</div>
 				<div

@@ -1,6 +1,6 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { Table, Button, Space, Tag, Pagination, DatePicker, Card, Tooltip } from 'antd';
+import { Table, Button, Space, Tag, Pagination, DatePicker, Card, Tooltip, Input } from 'antd';
 import { CUSTOMER_ENDPOINTS } from '@/api/constants';
 import fetcher from '@/api/fetcher';
 import axiosInstance from '@/api/axiosInstance';
@@ -9,6 +9,7 @@ import 'dayjs/locale/vi';
 import '@/styles/globals.css';
 import OrderDetailsModal from '@/app/(customer)/customer/order/components/OrderDetailsModal';
 import OrderConfirmComplete from '@/app/(customer)/customer/order/components/OrderConfirmComplete';
+import * as signalR from '@microsoft/signalr';
 import { CheckCircleFilled, EyeFilled, InfoCircleFilled } from '@ant-design/icons';
 dayjs.locale('vi');
 
@@ -56,6 +57,7 @@ const ListOrder = () => {
 	const [loading, setLoading] = useState(false);
 	const [orderStatus, setStatus] = useState<ListKey[]>([]);
 	const [params, setParams] = useState({
+		TextSearch: '',
 		PageSize: 10,
 		CurrentPage: 1,
 		StartDate: '',
@@ -82,7 +84,7 @@ const ListOrder = () => {
 		try {
 			const response = await fetcher(
 				`${CUSTOMER_ENDPOINTS.LIST_ORDER_FOR_CUSTOMER}?PageSize=${params.PageSize}&CurrentPage=${params.CurrentPage}
-					&StartDate=${params.StartDate}&EndDate=${params.EndDate}&status=${params.status}`,
+					&StartDate=${params.StartDate}&EndDate=${params.EndDate}&TextSearch=${params.TextSearch}&status=${params.status}`,
 				{ method: 'GET' },
 				false,
 			);
@@ -97,6 +99,25 @@ const ListOrder = () => {
 	useEffect(() => {
 		getSystemKey();
 		fetchData();
+		const connection = new signalR.HubConnectionBuilder()
+			.withUrl(`${process.env.NEXT_PUBLIC_API_URL}/WebHub`)
+			.configureLogging(signalR.LogLevel.Information)
+			.build();
+
+		const startConnection = async () => {
+			try {
+				await connection.start();
+			} catch (err) {
+				setTimeout(startConnection, 5000);
+			}
+		};
+		connection.on('UpdateListOrder', (userID) => {
+			fetchData();
+		});
+		startConnection();
+		return () => {
+			connection.stop().then().catch();
+		};
 	}, [params]);
 
 	const handleShowDetails = (order: any) => {
@@ -130,11 +151,11 @@ const ListOrder = () => {
 			key: 'companyName',
 			render: (companyName: string, record: any) => {
 				const maxLength = 30;
-				return <span>
+				return <Tooltip title={(<><div>{companyName}</div><div>{record?.address}</div></>)} placement="right">
 					<span>{companyName.length > maxLength ? `${companyName.slice(0, maxLength)}...` : companyName}</span>
 					<br></br>
 					<span style={{ color: '#888' }}>{record?.address?.length > maxLength ? `${record?.address.slice(0, maxLength)}...` : record?.address}</span>
-				</span>
+				</Tooltip>
 			},
 		},
 		{
@@ -175,6 +196,19 @@ const ListOrder = () => {
 			},
 		},
 		{
+			title: 'Tài xế',
+			dataIndex: 'driverName',
+			key: 'driverName',
+			render: (driverName: string, record: any) => {
+				const maxLength = 13;
+				return <span>
+					<span>{driverName?.length > maxLength ? `${driverName.slice(0, maxLength)}...` : driverName}</span>
+					<br></br>
+					<span style={{ color: '#888' }}>{record?.driverPhone}</span>
+				</span>
+			},
+		},
+		{
 			title: 'Số lượng suất ăn',
 			dataIndex: 'orderDetail',
 			key: 'orderDetail',
@@ -199,30 +233,33 @@ const ListOrder = () => {
 			render: (status: number, record: any) => {
 				const statusDescription = orderStatus.find((k) => k.codeValue === status)?.description || 'Không xác định';
 				const color = orderStatus.find((k) => k.codeValue === status)?.color || 'gray'
-				return <td>
-					<Tag color={color}>{statusDescription}</Tag>
-					<div className="float-action__wrapper">
-						<div className='float-action__button'>
-							<Tooltip title='Detail' placement="bottomLeft" style={{ height: 100 }}>
-								<Button type='link'
-									onClick={() => handleShowDetails(record)}
-								>
-									<InfoCircleFilled style={{ fontSize: '26px' }} />
+				return <Tag color={color}>{statusDescription}</Tag>
+			},
+		},
+		{
+			title: '',
+			dataIndex: 'status',
+			width: 96,
+			key: 'status',
+			render: (_: number, record: any) => {
+				return <div className='flex'>
+					<div className='mr-2'>
+						<Tooltip title='Chi tiết đơn hàng' style={{ height: 100 }}>
+							<Button type='link' icon={<InfoCircleFilled style={{ fontSize: '26px' }} />}
+								onClick={() => handleShowDetails(record)}>
+							</Button>
+						</Tooltip>
+					</div>
+					{/* {record?.status === 7 && dayjs(record?.orderDate) <= dayjs() && (
+						<div >
+							<Tooltip title='Xác nhận' style={{ height: 100 }}>
+								<Button type='link' icon={<CheckCircleFilled style={{ fontSize: '26px', color: 'greenyellow' }} />}
+									onClick={() => handleSubmit(record)}>
 								</Button>
 							</Tooltip>
 						</div>
-						{record.status === 7 && (
-							<div className='float-action__button'>
-								<Tooltip title='Xác nhận' placement="bottomLeft" style={{ height: 100 }}>
-									<Button type='link'
-										onClick={() => handleSubmit(record)}>
-										<CheckCircleFilled style={{ fontSize: '26px', color: 'greenyellow' }} />
-									</Button>
-								</Tooltip>
-							</div>
-						)}
-					</div>
-				</td >;
+					)} */}
+				</div>
 			},
 		},
 	];
@@ -265,7 +302,7 @@ const ListOrder = () => {
 					</div>
 				</Card>
 			</div> */}
-			<div className='mb-6 flex flex-col gap-4 border-b-2 pb-4'>
+			<div className='flex flex-col gap-4 border-b-2 pb-4'>
 				<div className='flex items-center justify-between gap-4 pr-20'>
 					<Space>
 						{[
@@ -292,28 +329,46 @@ const ListOrder = () => {
 							</Button>
 						))}
 					</Space>
-					<RangePicker
-						onChange={(dates) => {
-							if (dates) {
-								const [start, end] = dates;
-								setParams((prev) => ({
-									...prev,
-									StartDate: start ? dayjs(start).format('YYYY-MM-DD') : '',
-									EndDate: end ? dayjs(end).format('YYYY-MM-DD') : '',
-								}));
-							} else {
-								setParams((prev) => ({
-									...prev,
-									StartDate: '',
-									EndDate: '',
-								}));
-							}
-						}}
-						value={[params.StartDate ? dayjs(params.StartDate) : null, params.EndDate ? dayjs(params.EndDate) : null]}
-						format='DD/MM/YYYY'
+
+
+				</div>
+			</div>
+			<div className='mb-6 flex flex-wrap gap-4 border-b-2 p-4'>
+				<div className='ml-auto flex items-center gap-2'>
+					<Input.Search
+						placeholder='Tìm kiếm đơn hàng'
+						enterButton
+						onChange={(value) =>
+							setParams((prev) => ({
+								...prev,
+								TextSearch: value.target.value,
+							}))
+						}
 						className='w-72'
 					/>
 				</div>
+
+				<RangePicker
+					onChange={(dates) => {
+						if (dates) {
+							const [start, end] = dates;
+							setParams((prev) => ({
+								...prev,
+								StartDate: start ? dayjs(start).format('YYYY-MM-DD') : '',
+								EndDate: end ? dayjs(end).format('YYYY-MM-DD') : '',
+							}));
+						} else {
+							setParams((prev) => ({
+								...prev,
+								StartDate: '',
+								EndDate: '',
+							}));
+						}
+					}}
+					value={[params.StartDate ? dayjs(params.StartDate) : null, params.EndDate ? dayjs(params.EndDate) : null]}
+					format='DD/MM/YYYY'
+					className='w-72'
+				/>
 			</div>
 			<Table
 				columns={columns}
@@ -325,6 +380,7 @@ const ListOrder = () => {
 				rowKey={(record) => record.orderID}
 				pagination={false}
 				bordered
+				scroll={{ x: 'max-content' }}
 				size='middle'
 				className='rounded-lg shadow-sm'
 				onRow={(record) => ({
@@ -336,7 +392,7 @@ const ListOrder = () => {
 				current={params.CurrentPage}
 				pageSize={params.PageSize}
 				total={data?.object?.Total}
-				pageSizeOptions={['5', '10', '15', '20']}
+				pageSizeOptions={['10', '15', '20']}
 				showSizeChanger
 				onChange={(page, pageSize) =>
 					setParams((prev) => ({
@@ -359,7 +415,7 @@ const ListOrder = () => {
 				!!isConfirmModalOpen &&
 				<OrderConfirmComplete
 					open={isConfirmModalOpen}
-					onClose={() => setIsConfirmModalOpen(false)}
+					onClose={() => { setIsConfirmModalOpen(false); fetchData(); }}
 					order={order}
 				/>
 			}

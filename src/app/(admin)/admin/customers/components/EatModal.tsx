@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Modal, Form, Input, Button, Checkbox, Table, message, DatePicker } from 'antd';
+import { Modal, Form, Input, Button, Checkbox, Table, message, DatePicker, InputNumber } from 'antd';
 import axiosInstance from '@/api/axiosInstance';
 
 interface MealCate {
@@ -102,9 +102,9 @@ const EatModal = ({ open, handleModalCancel, idCustomerEdit, onFinish }: any) =>
 							name={[record.mealCateID, 'quantity']}
 							rules={[{ required: true, message: 'Nhập số lượng' }]}
 						>
-							<Input
-								type='number'
+							<InputNumber
 								placeholder='Số lượng'
+								formatter={(value) => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
 							/>
 						</Form.Item>
 					)}
@@ -122,9 +122,9 @@ const EatModal = ({ open, handleModalCancel, idCustomerEdit, onFinish }: any) =>
 							name={[record.mealCateID, 'price']}
 							rules={[{ required: true, message: 'Nhập giá' }]}
 						>
-							<Input
-								type='number'
+							<InputNumber
 								placeholder='Giá'
+								formatter={(value) => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
 							/>
 						</Form.Item>
 					)}

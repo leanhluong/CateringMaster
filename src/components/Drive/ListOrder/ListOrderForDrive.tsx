@@ -1,6 +1,6 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { Table, Input, Button, Space, Select, Tag, Pagination, DatePicker, Card } from 'antd';
+import { Table, Input, Button, Space, Select, Tag, Pagination, DatePicker, Card, Tooltip } from 'antd';
 import { CUSTOMER_ENDPOINTS } from '@/api/constants';
 import fetcher from '@/api/fetcher';
 import dayjs from 'dayjs';
@@ -9,7 +9,9 @@ import '@/styles/globals.css';
 import OrderDetailsModal from '@/app/(customer)/customer/order/components/OrderDetailsModal';
 import { getCookie } from 'cookies-next';
 import axiosInstance from '@/api/axiosInstance';
+import * as signalR from '@microsoft/signalr';
 import { ListKey } from '@/components/Customer/ListOrder';
+import { CheckCircleFilled, ClockCircleFilled, InfoCircleFilled } from '@ant-design/icons';
 dayjs.locale('vi');
 
 export interface ListOrderForManage {
@@ -138,10 +140,29 @@ const ListOrderForDrive = () => {
 		fetchData();
 		fetchListCustomer();
 		fetchListDrive();
+		const connection = new signalR.HubConnectionBuilder()
+					.withUrl(`${process.env.NEXT_PUBLIC_API_URL}/WebHub`)
+					.configureLogging(signalR.LogLevel.Information)
+					.build();
+		
+				const startConnection = async () => {
+					try {
+						await connection.start();
+					} catch (err) {
+						setTimeout(startConnection, 5000);
+					}
+				};
+				connection.on('UpdateListOrder', (userID) => {
+						fetchData();
+				});
+				startConnection();
+				return () => {
+					connection.stop().then().catch();
+				};
 	}, [params, driveID]);
 
 	const handleShowDetails = (order: any) => {
-		setOrderDetail(order);
+		setOrderDetail(order?.orderID);
 		setIsDetailModalOpen(true);
 	};
 
@@ -180,11 +201,11 @@ const ListOrderForDrive = () => {
 			key: 'companyName',
 			render: (companyName: string, record: any) => {
 				const maxLength = 50;
-				return <span>
+				return <Tooltip title={(<><div>{companyName}</div><div>{record?.address}</div></>)} placement="right">
 					<span>{companyName.length > maxLength ? `${companyName.slice(0, maxLength)}...` : companyName}</span>
 					<br></br>
 					<span style={{ color: '#888' }}>{record?.address?.length > maxLength ? `${record?.address.slice(0, maxLength)}...` : record?.address}</span>
-				</span>
+				</Tooltip>
 			},
 		},
 		{
@@ -231,7 +252,7 @@ const ListOrderForDrive = () => {
 			render: (orderDetail: any[]) =>
 				orderDetail?.map((item, idx) => (
 					<div key={idx}>
-						<span>{item?.mealName ? item?.mealName : 'Suất ăn'} {item.price?.toLocaleString()}VNĐ</span>
+						<span>{item?.mealName ? item?.mealName : 'Suất ăn'} {item?.price?.toLocaleString()}VNĐ</span>
 						<br></br>
 						<span>Số lượng: {item.estimatedQuantity} suất</span>
 						<br></br>
@@ -249,32 +270,41 @@ const ListOrderForDrive = () => {
 			render: (status: number, record: any) => {
 				const statusDescription = orderStatus.find((k) => k.codeValue === status)?.description || 'Không xác định';
 				const color = orderStatus.find((k) => k.codeValue === status)?.color || 'gray'
-				return <td>
-					<Tag color={color}>{statusDescription}</Tag>
-					<div className="float-action__wrapper">
-						<div className='float-action__button'>
-							<Button color='default'
-								onClick={() => handleShowDetails(record)}
-							>
-								Detail
+				return <Tag color={color}>{statusDescription}</Tag>
+			},
+		},
+		{
+			title: '',
+			dataIndex: 'status',
+			key: 'status',
+			render: (_: number, record: any) => {
+				return <div className='flex'>
+					<div className='mr-2'>
+						<Tooltip title='Chi tiết đơn hàng' style={{ height: 100 }}>
+							<Button type='link' icon={<InfoCircleFilled style={{ fontSize: '26px' }} />}
+								onClick={() => handleShowDetails(record)}>
 							</Button>
-						</div>
-						{record.status === 5 && (
-							<div className='float-action__button'>
-								<Button color='default' onClick={() => statusChange(record.orderID)}>
-									Đang giao
-								</Button>
-							</div>
-						)}
-						{record.status === 6 && (
-							<div className='float-action__button'>
-								<Button color='default' onClick={() => statusChange(record.orderID)}>
-									Đã giao
-								</Button>
-							</div>
-						)}
+						</Tooltip>
 					</div>
-				</td >;
+					{record.status === 5 && dayjs(record?.orderDate) <= dayjs() && (
+						<div>
+							<Tooltip title='Đang giao' style={{ height: 100 }}>
+								<Button type='link' icon={<ClockCircleFilled style={{ fontSize: '26px', color: '#ff7f27' }} />}
+									onClick={() => statusChange(record.orderID)}>
+								</Button>
+							</Tooltip>
+						</div>
+					)} 
+					{record.status === 6 && dayjs(record?.orderDate) <= dayjs() && (
+						<div>
+							<Tooltip title='Đã giao' style={{ height: 100 }}>
+								<Button type='link' icon={<CheckCircleFilled style={{ fontSize: '26px', color: '#00FF00' }} />}
+									onClick={() => statusChange(record.orderID)}>
+								</Button>
+							</Tooltip>
+						</div>
+					)}
+				</div>
 			},
 		},
 	];

@@ -70,7 +70,7 @@ const Sidebar = ({ collapsed }: { collapsed: boolean }) => {
 					key: 'menuConfig',
 					icon: <ShoppingCartOutlined />,
 					url: '/headchef/menuConfiguration',
-					label: 'Cấu hình menu',
+					label: 'Quản lý loại thực đơn',
 					roles: ['3'],
 				},
 			],
@@ -127,7 +127,7 @@ const Sidebar = ({ collapsed }: { collapsed: boolean }) => {
 					key: 'addMenu',
 					icon: <ProfileOutlined />,
 					url: '/customer/add-menu',
-					label: 'Thêm thực đơn',
+					label: 'Thêm đơn hàng cơm đặc biệt',
 					roles: ['2'],
 				},
 				{
@@ -149,7 +149,7 @@ const Sidebar = ({ collapsed }: { collapsed: boolean }) => {
 		{
 			title: 'Hỗ trợ',
 			items: [
-				{ key: 'messages', icon: <MessageOutlined />, url: '/admin/messages', label: 'Tin nhắn', roles: ['1'] },
+				// { key: 'messages', icon: <MessageOutlined />, url: '/admin/messages', label: 'Tin nhắn', roles: ['1'] },
 				{
 					key: 'feedbacks',
 					icon: <CommentOutlined />,
@@ -190,7 +190,7 @@ const Sidebar = ({ collapsed }: { collapsed: boolean }) => {
 					label: 'Thông tin cá nhân',
 					roles: ['1', '2', '3', '4', '5', '6'],
 				},
-				{ key: 'settings', icon: <SettingOutlined />, url: '/settings', label: 'Cài đặt', roles: ['1', '2', '3', '5'] },
+				// { key: 'settings', icon: <SettingOutlined />, url: '/settings', label: 'Cài đặt', roles: ['1', '2', '3', '5'] },
 				{ key: 'logout', icon: <LogoutOutlined />, url: '/login', label: (
 					<span onClick={()=>handleLogout()}>
 						Đăng xuất
@@ -244,7 +244,9 @@ const Sidebar = ({ collapsed }: { collapsed: boolean }) => {
 							theme='light'
 							mode='inline'
 							defaultSelectedKeys={['dashboard']}
-							selectedKeys={group.items.filter((item) => pathName.startsWith(item.url)).map((item) => item.key)}
+							selectedKeys={group.items
+								.filter((item) => pathName === item.url)
+								.map((item) => item.key)}
 							items={group.items.map((item) => ({
 								key: item.key,
 								icon: item.icon,
