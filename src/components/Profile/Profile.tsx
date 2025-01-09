@@ -1,6 +1,6 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { Avatar, Button, Form, Input, Select, Upload, message } from 'antd';
+import { Avatar, Button, DatePicker, Form, Input, Select, Upload, message } from 'antd';
 import { UploadOutlined, EditOutlined, SaveOutlined, CloseOutlined } from '@ant-design/icons';
 import axiosInstance from '@/api/axiosInstance';
 import ChangePasswordModal from '../Authentication/ChangePassword/ChangePasswordModel';
@@ -87,7 +87,7 @@ const ProfilePage = () => {
 		<div className='m-6 rounded-lg bg-white p-6 shadow-lg'>
 			<div className='flex'>
 				<div className='flex w-1/3 flex-col items-center'>
-					<h2 className='mb-4 text-2xl font-semibold'>Personal Details</h2>
+					<h2 className='mb-4 text-2xl font-semibold'>Thông tin cá nhân</h2>
 					<Avatar
 						size={200}
 						src={avatar}
@@ -122,9 +122,9 @@ const ProfilePage = () => {
 						className='grid grid-cols-2 gap-4'
 					>
 						<Form.Item
-							name='userID'
-							label='User ID'
-							rules={[{ required: true, message: 'Vui lòng nhập ID!' }]}
+							name='fullName'
+							label='Họ Tên'
+							rules={[{ required: true, message: 'Vui lòng nhập tên đầy đủ!' }]}
 						>
 							<Input />
 						</Form.Item>
@@ -135,25 +135,17 @@ const ProfilePage = () => {
 						>
 							<Input disabled />
 						</Form.Item>
-
-						<Form.Item
-							name='fullName'
-							label='Full Name'
-							rules={[{ required: true, message: 'Vui lòng nhập tên đầy đủ!' }]}
-						>
-							<Input />
-						</Form.Item>
 						<Form.Item
 							name='birthday'
 							label='Ngày sinh'
 							rules={[{ required: true, message: 'Vui lòng nhập ngày sinh!' }]}
 						>
-							<Input />
+							<DatePicker format={'DD/MM/YYYY'}/>
 						</Form.Item>
 
 						<Form.Item
 							name='phoneNumber'
-							label='Phone Number'
+							label='Số điện thoại'
 							rules={[{ required: true, message: 'Vui lòng nhập số điện thoại!' }]}
 						>
 							<Input />

@@ -27,6 +27,7 @@ import CustomerModal from './components/CustomerModal';
 import axiosInstance from '@/api/axiosInstance';
 import EatModal from './components/EatModal';
 import EditCustomerModal from './components/EditCustomerModal';
+import ViewCustomerModal from './components/ViewCustomerModal';
 import * as signalR from '@microsoft/signalr';
 import { title } from 'process';
 
@@ -61,6 +62,7 @@ const Customers = () => {
 
 	const [isConfirmModalVisible, setConfirmModalVisible] = useState(false);
 	const [isEditModal, setIsEditModal] = useState(false);
+	const [isViewModal, setIsViewModal] = useState(false);
 
 	const [selectedHeadChef, setSelectedHeadChef] = useState<{ record: ListHeadChef; value: string } | null>(null);
 
@@ -276,7 +278,7 @@ const Customers = () => {
 					<Space size='middle'>
 						<Tooltip title='Chỉnh sửa thông tin khách hàng'>
 							<Button
-								icon={<EllipsisOutlined />}
+								icon={<EditOutlined />}
 								onClick={() => {
 									setIdCustomerEdit(record.customerId);
 									setModalVisible(true);
@@ -285,14 +287,27 @@ const Customers = () => {
 
 						</Tooltip>
 
-						{record.contractStatus !== -1 && (
+						{record.contractStatus === 1 || record.contractStatus === 7 && (
 							<Tooltip title='Chỉnh sửa thông tin ca ăn'>
 								<Button
-									icon={<EditOutlined />}
+									icon={<EllipsisOutlined />}
 									onClick={() => {
 										setIEat(record.eatId);
 										setIdCustomerEdit(record.customerId);
 										setIsEditModal(true);
+									}}
+								/>
+							</Tooltip>
+						)}
+
+						{record.contractStatus !== 1 && record.contractStatus !== -1 && record.contractStatus !== 7 && (
+							<Tooltip title='Thông tin ca ăn'>
+								<Button
+									icon={<EllipsisOutlined />}
+									onClick={() => {
+										setIEat(record.eatId);
+										setIdCustomerEdit(record.customerId);
+										setIsViewModal(true);
 									}}
 								/>
 							</Tooltip>
@@ -377,7 +392,7 @@ const Customers = () => {
 				pageSize={params.PageSize}
 				total={data?.Total}
 				showSizeChanger
-				pageSizeOptions={['5', '10', '15', '20']}
+				pageSizeOptions={['10', '15', '20']}
 				onChange={(page, pageSize) =>
 					setParams((prev) => ({
 						...prev,
@@ -416,13 +431,21 @@ const Customers = () => {
 					id={idEat}
 					onFinish={() => {
 						getListCustomer();
+						setIdCustomerEdit(idCustomerEdit);
 					}}
 				/>
 			)}
 
 			<EditCustomerModal
 				isVisible={isEditModal}
-				onClose={() => setIsEditModal(false)}
+				onClose={() => {setIsEditModal(false); setIdCustomerEdit(undefined);}}
+				onUpdate={() => getListCustomer()}
+				idCustomerEdit={idCustomerEdit}
+			/>
+
+			<ViewCustomerModal
+				isVisible={isViewModal}
+				onClose={() => {setIsViewModal(false); setIdCustomerEdit(undefined);}}
 				onUpdate={() => getListCustomer()}
 				idCustomerEdit={idCustomerEdit}
 			/>

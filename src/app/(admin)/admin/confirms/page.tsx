@@ -23,10 +23,10 @@ interface IngredientItem {
 const ConfirmIngredient = () => {
 	const [data, setData] = useState<IngredientItem[]>([]);
 	const [total, setTotal] = useState<number>(0);
-	const [date, setDate] = useState(dayjs());
+	const [date, setDate] = useState(dayjs().add(7,'hour'));
 	const [params, setParams] = useState({
 		TextSearch: '',
-		PageSize: 5,
+		PageSize: 10,
 		CurrentPage: 1,
 	});
 	const [loading, setLoading] = useState<boolean>(false);
@@ -208,7 +208,7 @@ const ConfirmIngredient = () => {
 					<h1 className='mb-4 font-semibold uppercase'>Xác nhận nguyên liệu</h1>
 					<DatePicker
 						value={date}
-						onChange={(newDate) => setDate(newDate)}
+						onChange={(newDate) => setDate(newDate.add(7,'hour'))}
 						className='w-48'
 					/>
 				</div>
@@ -223,7 +223,7 @@ const ConfirmIngredient = () => {
 					current={params.CurrentPage}
 					pageSize={params.PageSize}
 					total={total}
-					pageSizeOptions={['5', '10', '15', '20']}
+					pageSizeOptions={['10', '15', '20']}
 					showSizeChanger
 					onChange={(page, pageSize) =>
 						setParams((prev) => ({

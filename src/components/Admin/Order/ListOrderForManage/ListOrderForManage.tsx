@@ -13,6 +13,7 @@ import {
 	Popconfirm,
 	message,
 	Card,
+	Tooltip,
 } from 'antd';
 import { CUSTOMER_ENDPOINTS } from '@/api/constants';
 import fetcher from '@/api/fetcher';
@@ -23,7 +24,10 @@ import axiosInstance from '@/api/axiosInstance';
 import { Span } from 'next/dist/trace';
 import { ListKey } from '@/components/Customer/ListOrder';
 import '@/styles/globals.css';
+import * as signalR from '@microsoft/signalr';
 import OrderDetailsModal from '@/app/(customer)/customer/order/components/OrderDetailsModal';
+import { CheckCircleFilled, InfoCircleFilled, PrinterFilled, ScheduleFilled } from '@ant-design/icons';
+import OrderConfirmComplete from '@/app/(customer)/customer/order/components/OrderConfirmComplete';
 dayjs.locale('vi');
 
 export interface ListOrderForManage {
@@ -56,6 +60,8 @@ const ListOrderForManager = () => {
 	const [orderID, setOrderDetail] = useState<string>();
 	const [orderStatus, setStatus] = useState<ListKey[]>([]);
 	const [data, setData] = useState<any>();
+	const [order, setOrder] = useState<any>();
+	const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
 	const [loading, setLoading] = useState(false);
 	const { RangePicker } = DatePicker;
 	const [headChefs, setListHeadChefs] = useState<any>([]);
@@ -92,6 +98,11 @@ const ListOrderForManager = () => {
 			setLoading(false);
 		}
 	};
+
+	const handleSubmit = (order: any) => {
+		setOrder(order);
+		setIsConfirmModalOpen(true);
+	}
 
 	const getSystemKey = async () => {
 		try {
@@ -200,32 +211,78 @@ const ListOrderForManager = () => {
 		}
 	};
 
+	const handlePrint = async (orderID: string) => {
+		try {
+			// Gọi API để lấy nội dung HTML
+			const response = await fetcher(`/api/Order/PrintDeliveryNote?OrderID=${orderID}`, { method: 'GET' });
+			const result = await response.json();
+
+			if (!result.isOk) {
+				message.error(result?.object);
+			}
+
+			const htmlContent = await result?.object;
+			const printFrame = document.createElement("iframe");
+			printFrame.style.position = "absolute";
+			printFrame.style.top = "-10000px"; // Ẩn iframe khỏi giao diện
+			printFrame.style.left = "-10000px";
+
+			// Gắn iframe vào DOM
+			document.body.appendChild(printFrame);
+
+			// Chèn nội dung vào iframe
+			const doc = printFrame?.contentWindow?.document;
+			doc?.open();
+			doc?.write(`
+            ${htmlContent}
+      `);
+			doc?.close();
+
+			// Đợi nội dung iframe được tải xong và thực hiện lệnh in
+			printFrame?.contentWindow?.focus();
+			printFrame?.contentWindow?.print();
+
+			// Xóa iframe sau khi in
+			setTimeout(() => {
+				document.body.removeChild(printFrame);
+			}, 1000);
+
+		} catch (error) {
+			console.error("Lỗi khi lấy và in nội dung HTML:", error);
+		}
+	};
+
 	useEffect(() => {
 		getSystemKey();
 		fetchData();
 		fetchListHeadChef();
 		fetchListCustomer();
 		fetchListDrive();
+		const connection = new signalR.HubConnectionBuilder()
+			.withUrl(`${process.env.NEXT_PUBLIC_API_URL}/WebHub`)
+			.configureLogging(signalR.LogLevel.Information)
+			.build();
+
+		const startConnection = async () => {
+			try {
+				await connection.start();
+			} catch (err) {
+				setTimeout(startConnection, 5000);
+			}
+		};
+		connection.on('UpdateListOrder', () => {
+			fetchData();
+		});
+		startConnection();
+		return () => {
+			connection.stop().then().catch();
+		};
+
 	}, [params]);
 
 	const handleShowDetails = (order: any) => {
 		setOrderDetail(order.orderID);
 		setIsDetailModalOpen(true);
-	};
-
-	const resetFilters = () => {
-		setParams({
-			...params,
-			CustomerID: '',
-			HeadChefID: '',
-			DriverID: '',
-			TextSearch: '',
-			PageSize: 5,
-			CurrentPage: 1,
-			StartDate: '',
-			EndDate: '',
-			status: '0',
-		});
 	};
 
 	const columns = [
@@ -250,11 +307,11 @@ const ListOrderForManager = () => {
 			key: 'companyName',
 			render: (companyName: string, record: any) => {
 				const maxLength = 30;
-				return <span>
+				return <Tooltip title={(<><div>{companyName}</div><div>{record?.address}</div></>)} placement="right">
 					<span>{companyName.length > maxLength ? `${companyName.slice(0, maxLength)}...` : companyName}</span>
 					<br></br>
 					<span style={{ color: '#888' }}>{record?.address?.length > maxLength ? `${record?.address.slice(0, maxLength)}...` : record?.address}</span>
-				</span>
+				</Tooltip>
 			},
 		},
 		{
@@ -334,25 +391,50 @@ const ListOrderForManager = () => {
 			render: (status: number, record: any) => {
 				const statusDescription = orderStatus.find((k) => k.codeValue === status)?.description || 'Không xác định';
 				const color = orderStatus.find((k) => k.codeValue === status)?.color || 'gray'
-				return <>
-					<Tag color={color}>{statusDescription}</Tag>
-					<div className="float-action__wrapper">
-						<div className='float-action__button'>
-							<Button color='default'
-								onClick={() => handleShowDetails(record)}
-							>
-								Detail
+				return <Tag color={color}>{statusDescription}</Tag>
+			},
+		},
+		{
+			title: '',
+			dataIndex: 'status',
+			key: 'status',
+			render: (_: number, record: any) => {
+				return <div className='flex'>
+					<div className='mr-2'>
+						<Tooltip title='Chi tiết đơn hàng' style={{ height: 100 }}>
+							<Button type='link' icon={<InfoCircleFilled style={{ fontSize: '26px' }} />}
+								onClick={() => handleShowDetails(record)}>
 							</Button>
-						</div>
-						{record.status === 1 && (
-							<div className='float-action__button'>
-								<Button color='default' onClick={() => statusChange(record.orderID)}>
-									Xác nhận
-								</Button>
-							</div>
-						)}
+						</Tooltip>
 					</div>
-				</>;
+					{record.status === 1 && (
+						<div >
+							<Tooltip title='Xác nhận đơn hàng' style={{ height: 100 }}>
+								<Button type='link' icon={<CheckCircleFilled style={{ fontSize: '26px', color: '#00FF00' }} />}
+									onClick={() => statusChange(record.orderID)}>
+								</Button>
+							</Tooltip>
+						</div>
+					)}
+					{record?.status === 7 && dayjs(record?.orderDate) <= dayjs() && (
+						<div >
+							<Tooltip title='Xác nhận hoàn thành đơn hàng' style={{ height: 100 }}>
+								<Button type='link' icon={<ScheduleFilled style={{ fontSize: '26px', color: '#ff7f27' }} />}
+									onClick={() => handleSubmit(record)}>
+								</Button>
+							</Tooltip>
+						</div>
+					)}
+					{record?.status !== 8 && (
+						<div >
+							<Tooltip title='In Phiếu giao hàng' style={{ height: 100 }}>
+								<Button type='link' icon={<PrinterFilled style={{ fontSize: '26px', color: '#000' }} />}
+									onClick={() => handlePrint(record.orderID)}>
+								</Button>
+							</Tooltip>
+						</div>
+					)}
+				</div>
 			},
 		},
 	];
@@ -456,7 +538,7 @@ const ListOrderForManager = () => {
 							label: listCustomers.companyName,
 							value: listCustomers.customerId,
 						}))}
-						onChange={(value) => setParams({ ...params, CustomerID: value })}
+						onChange={(value) => setParams({ ...params, CustomerID: value ? value : '' })}
 					/>
 					<Select
 						showSearch
@@ -464,7 +546,7 @@ const ListOrderForManager = () => {
 						placeholder='Lọc Theo Đầu Bếp'
 						className='w-64'
 						options={headChefs.map((headChefs: any) => ({ label: headChefs.fullName, value: headChefs.userID }))}
-						onChange={(value) => setParams({ ...params, HeadChefID: value })}
+						onChange={(value) => setParams({ ...params, HeadChefID: value ? value : '' })}
 					/>
 					<Select
 						showSearch
@@ -472,15 +554,8 @@ const ListOrderForManager = () => {
 						placeholder='Lọc Theo Lái Xe'
 						className='w-64'
 						options={listDrivers.map((listDrive: any) => ({ label: listDrive.fullName, value: listDrive.userID }))}
-						onChange={(value) => setParams({ ...params, DriverID: value })}
+						onChange={(value) => setParams({ ...params, DriverID: value ? value : '' })}
 					/>
-					<Button
-						onClick={resetFilters}
-						type='default'
-						className='rounded-md'
-					>
-						Đặt lại
-					</Button>
 					<div className='ml-auto flex items-center gap-2'>
 						<Input.Search
 							placeholder='Tìm kiếm đơn hàng'
@@ -535,6 +610,14 @@ const ListOrderForManager = () => {
 				onClose={() => setIsDetailModalOpen(false)}
 				orderID={orderID}
 			/>
+			{
+				!!isConfirmModalOpen &&
+				<OrderConfirmComplete
+					open={isConfirmModalOpen}
+					onClose={() => { setIsConfirmModalOpen(false); fetchData(); }}
+					order={order}
+				/>
+			}
 		</>
 	);
 };

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Modal, Form, Input, Button, Checkbox, Table, message, DatePicker } from 'antd';
+import { Modal, Form, Input, Button, Checkbox, Table, message, DatePicker, InputNumber } from 'antd';
 import axiosInstance from '@/api/axiosInstance';
 import dayjs from 'dayjs';
 
@@ -83,8 +83,14 @@ const EditCustomerModal = ({ isVisible, onClose, idCustomerEdit, onUpdate }: any
 
 	useEffect(() => {
 		if (idCustomerEdit) {
-			setMealShifts([]);
-			getDetailMealShift()
+			// Reset trạng thái
+			form.resetFields(); // Reset form về trạng thái ban đầu
+			setMealShifts([]); // Clear meal shifts cũ
+			setSelectedShifts({}); // Reset trạng thái checkbox
+			setListMealCate([]); // Clear danh sách các mealCate
+	
+			// Lấy dữ liệu mới
+			getDetailMealShift();
 			getListMealCate();
 		}
 	}, [idCustomerEdit]);
@@ -140,24 +146,13 @@ const EditCustomerModal = ({ isVisible, onClose, idCustomerEdit, onUpdate }: any
 					</div>
 				);
 			},
-
-			// 	(
-			// 	<div>
-			// 		<Checkbox
-			// 			checked={selectedShifts[record.mealCateID] || false}
-			// 			onChange={(e) => handleCheckboxChange(record.mealCateID, e.target.checked)}
-			// 		>
-			// 			{record.mealCateName}
-			// 		</Checkbox>
-			// 	</div>
-			// ),
 		},
 		{
 			title: 'Số lượng',
 			dataIndex: 'quantity',
 			key: 'quantity',
 			render: (_: any, record: MealCate) => {
-				const mealShift = mealShifts.find((shift) => shift.mealCateName === record.mealCateName);
+				const mealShift = mealShifts.find((shift) => shift.mealCateID === record.mealCateID);
 				return (
 					<div>
 						{selectedShifts[record.mealCateID] && (
@@ -166,9 +161,9 @@ const EditCustomerModal = ({ isVisible, onClose, idCustomerEdit, onUpdate }: any
 								initialValue={mealShift?.estimatedQuantity || 0}
 								rules={[{ required: true, message: 'Nhập số lượng' }]}
 							>
-								<Input
-									type='number'
+								<InputNumber
 									placeholder='Số lượng'
+									formatter={(value) => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
 								/>
 							</Form.Item>
 						)}
@@ -190,9 +185,9 @@ const EditCustomerModal = ({ isVisible, onClose, idCustomerEdit, onUpdate }: any
 								initialValue={mealShift?.price || 0}
 								rules={[{ required: true, message: 'Nhập giá' }]}
 							>
-								<Input
-									type='number'
+								<InputNumber
 									placeholder='Giá'
+									formatter={(value) => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
 								/>
 							</Form.Item>
 						)}
@@ -209,6 +204,7 @@ const EditCustomerModal = ({ isVisible, onClose, idCustomerEdit, onUpdate }: any
 			onCancel={onClose}
 			width={800}
 			footer={null}
+			destroyOnClose
 		>
 			<Form
 				form={form}

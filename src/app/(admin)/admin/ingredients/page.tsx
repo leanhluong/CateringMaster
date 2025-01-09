@@ -30,7 +30,7 @@ const Ingredient = () => {
 	const [date, setDate] = useState(dayjs());
 	const [params, setParams] = useState({
 		TextSearch: "",
-		PageSize: 5,
+		PageSize: 10,
 		CurrentPage: 1,
 	})
 	const [loading, setLoading] = useState<boolean>(false)
@@ -193,7 +193,7 @@ const Ingredient = () => {
 						current={params.CurrentPage}
 						pageSize={params.PageSize}
 						total={total}
-						pageSizeOptions={['5', '10', '15', '20']}
+						pageSizeOptions={['10', '15', '20']}
 						showSizeChanger
 						onChange={(page, pageSize) =>
 							setParams((prev) => ({

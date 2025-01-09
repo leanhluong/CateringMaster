@@ -137,18 +137,22 @@ const IngredientOfCustomer = () => {
 				<Space className='flex-wrap'>
 					<Select
 						placeholder='Chọn Khách Hàng'
+						mode="multiple"
+						allowClear
 						className='w-64'
 						options={customers.map((customer) => ({ label: customer.companyName, value: customer.customerID }))}
-						onChange={(value) => setParams({ ...params, CustomerID: value })}
+						onChange={(value) => setParams({ ...params, CustomerID: value ? value : '' })}
 					/>
 					<Select
 						placeholder='Chọn Nguyên Liệu'
+						allowClear
+						mode="multiple"
 						className='w-64'
 						options={ingredients.map((ingredient) => ({
 							label: ingredient.ingredientName,
 							value: ingredient.ingredientID,
 						}))}
-						onChange={(value) => setParams({ ...params, IngredientID: value })}
+						onChange={(value) => setParams({ ...params, IngredientID: value ? value : '' })}
 					/>
 					<DatePicker
 						onChange={handleDateChange}
@@ -156,12 +160,6 @@ const IngredientOfCustomer = () => {
 						value={params.Date ? dayjs(params.Date) : null}
 						className='rounded-md'
 					/>
-					<Button
-						onClick={() => setParams({ CustomerID: '', IngredientID: '', Date: dayjs().format('YYYY-MM-DD') })}
-						type='default'
-					>
-						Đặt lại
-					</Button>
 				</Space>
 			</div>
 

@@ -1,17 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import { Button, Form, Modal, Select, message } from 'antd';
 import fetcher from '@/api/fetcher';
+import dayjs from 'dayjs';
 
 interface EditMenuModalProps {
 	isVisible: boolean;
 	onClose: () => void;
 	onSucces: () => void;
 	menuID: string;
-	menuDate: string;
+	menuStatus: number;
 	menuGroupID: string;
 }
 
-const EditMenuModal = ({ isVisible, onClose, menuGroupID, menuID, menuDate, onSucces }: EditMenuModalProps) => {
+const EditMenuModal = ({ isVisible, onClose, menuGroupID, menuID, menuStatus, onSucces }: EditMenuModalProps) => {
 	const [isLoading, setIsLoading] = useState(false);
 	const [data, setData] = useState<any[]>([]);
 	const [menuDetails, setMenuDetails] = useState<any>([]);
@@ -19,6 +20,16 @@ const EditMenuModal = ({ isVisible, onClose, menuGroupID, menuID, menuDate, onSu
 		Name: '',
 		CategoryID: 0,
 	});
+
+	const cate = [
+		{ label: 'Món nước', category: 'soupDish', categoryID: 3 },
+		{ label: 'Món mặn chính', category: 'mainDish', categoryID: 4 },
+		{ label: 'Món mặn phụ', category: 'sideDish', categoryID: 5 },
+		{ label: 'Chọn món rau (xào/luộc)', category: 'vegetables', categoryID: 6 },
+		{ label: 'Món canh', category: 'soup', categoryID: 7 },
+		{ label: 'Cơm', category: 'rice', categoryID: 8 },
+		{ label: 'Món tráng miệng', category: 'dessert', categoryID: 9 },
+	];
 
 	const [selectedItems, setSelectedItems] = useState({
 	});
@@ -89,8 +100,10 @@ const EditMenuModal = ({ isVisible, onClose, menuGroupID, menuID, menuDate, onSu
 			const menuItems = Object.entries(selectedItems)
 				.filter(([_, dishID]) => dishID)
 				.map(([category, dishID]) => ({
-					menuItemID: menuDetails?.menuItems?.find((item: any) => item.dishId === dishID)?.menuItemID || '',
+					menuItemID: menuDetails?.menuItems?.find((item: any) =>
+					item.dishCategoryID === cate.find((item: any) => item.category === category)?.categoryID)?.menuItemID || '',
 					dishID,
+					dishCategoryID: cate.find((item: any) => item.category === category)?.categoryID,
 				}));
 
 			const payload = {
@@ -98,14 +111,37 @@ const EditMenuModal = ({ isVisible, onClose, menuGroupID, menuID, menuDate, onSu
 				menuItems,
 			};
 
-			await fetcher('/api/Menu/UpdateMenu', {
-				method: 'PUT',
-				headers: {
-					'Content-Type': 'application/json',
-				},
-				body: JSON.stringify(payload),
-			});
-			message.success('Cập nhật thực đơn thành công!');
+			if (menuStatus === 1) {
+				const response = await fetcher('/api/Menu/UpdateMenu', {
+					method: 'PUT',
+					headers: {
+						'Content-Type': 'application/json',
+					},
+					body: JSON.stringify(payload),
+				});
+				const result = await response.json();
+				if (result?.isOk) {
+					message.success('Cập nhật thực đơn thành công!');
+				} else {
+					message.error('Lỗi trong quá trình cập nhật thực đơn!');
+				}
+			}else{
+				const response = await fetcher('/api/Menu/UpdateMenuOrder', {
+					method: 'PUT',
+					headers: {
+						'Content-Type': 'application/json',
+					},
+					body: JSON.stringify(payload),
+				});
+				const result = await response.json();
+				if (result?.isOk) {
+					message.success('Cập nhật thực đơn thành công!');
+				} else {
+					message.error('Lỗi trong quá trình cập nhật thực đơn!');
+				}
+			}
+
+
 			setSelectedItems({
 
 			});
@@ -131,7 +167,7 @@ const EditMenuModal = ({ isVisible, onClose, menuGroupID, menuID, menuDate, onSu
 
 	return (
 		<Modal
-			title={<div className='text-center text-lg font-bold'>Thực đơn cơm xuất</div>}
+			title={<div className='text-center text-lg font-bold'>Thực đơn</div>}
 			open={isVisible}
 			onCancel={onClose}
 			footer={null}
@@ -139,20 +175,11 @@ const EditMenuModal = ({ isVisible, onClose, menuGroupID, menuID, menuDate, onSu
 		>
 			<div className='p-6'>
 				<div>
-					<h2>Ngày: {menuDate}</h2>
-					<h2>Ca ăn: {menuGroupID}</h2>
+					<h2>Ngày: {dayjs(menuDetails?.menuDate).format('DD/MM/YYYY')}</h2>
+					<h2>{menuDetails?.menuGroupName}</h2>
 				</div>
 				<div className='flex flex-col gap-4'>
-					{[
-						{ label: 'Món nước', category: 'soupDish', categoryID: 3 },
-						{ label: 'Món mặn chính', category: 'mainDish', categoryID: 4 },
-						{ label: 'Món mặn phụ', category: 'sideDish', categoryID: 5 },
-						{ label: 'Chọn món rau (xào/luộc)', category: 'vegetables', categoryID: 6 },
-						{ label: 'Món canh', category: 'soup', categoryID: 7 },
-						{ label: 'Cơm', category: 'rice', categoryID: 8 },
-						{ label: 'Món tráng miệng', category: 'dessert', categoryID: 9 },
-					]
-						.filter(({ categoryID }) => menuDetails?.menuItems?.some((item: any) => item.dishCategoryID === categoryID))
+					{cate.filter(({ categoryID }) => menuDetails?.menuItems?.some((item: any) => item.dishCategoryID === categoryID))
 						.map(({ label, category, categoryID }) => (
 							<div
 								className='flex flex-col gap-2'

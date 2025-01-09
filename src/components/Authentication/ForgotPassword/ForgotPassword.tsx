@@ -23,13 +23,16 @@ export const ForgotPassword = () => {
 			const payload = { email: values.email };
 
 			const responseData = await forgotPassword(payload);
-			console.log("API Response:", responseData); 
-				messageApi.success("Password reset email sent!...");
+			if (responseData?.statusCode === 200) {
+				messageApi.success("Đã gửi mã xác minh về eamil, vui lòng kiểm tra lại");
 				setTimeout(() => {
 					router.push('/resest-password');
 				}, 1500);
+			}else{
+				messageApi.error(responseData?.object || "Có lỗi trong quá trình thực hiện. Vui lòng thử lại.");
+			}
 		} catch (error) {
-			messageApi.error("An error occurred. Please try again.");
+			messageApi.error("Có lỗi trong quá trình thực hiện. Vui lòng thử lại.");
 			console.error("Forgot Password Error:", error);
 		} finally {
 			setIsLoading(false);
@@ -42,14 +45,14 @@ export const ForgotPassword = () => {
 
 	return (
 		<div className="mt-20 p-8 min-w-sm mx-auto bg-white shadow-lg rounded-lg">
-			{contextHolder} 
+			{contextHolder}
 			<Button
 				type="link"
 				icon={<ArrowLeftOutlined />}
 				onClick={() => router.push('/login')}
 				className="absolute mb-2 text-blue-500"
 			>
-				Back to Login
+				Trở về Đăng nhập
 			</Button>
 			<div className='mb-6'>
 				<div className='relative mx-auto aspect-square w-[60%]'>
@@ -59,8 +62,8 @@ export const ForgotPassword = () => {
 						fill
 					/>
 				</div>
-				<p className='text-center text-3xl font-bold italic my-2'>Resest Password</p>
-				<p className='text-center text-sm mt-4 text-gray-500 '>Enter your email address to receive a password reset link.</p>
+				<p className='text-center text-3xl font-bold italic my-2'>Quên mật khẩu</p>
+				<p className='text-center text-sm mt-4 text-gray-500 '>Nhập Email để nhận mã xác minh.</p>
 			</div>
 			<Form
 				layout='vertical'
@@ -84,7 +87,7 @@ export const ForgotPassword = () => {
 					className='w-full text-link'
 					loading={isLoading}
 				>
-					Send password resest link
+					Gửi mã xác minh
 				</Button>
 			</Form>
 			<div className='mt-8 text-center'>
@@ -96,9 +99,9 @@ export const ForgotPassword = () => {
 				</p>
 				<p> OR </p> */}
 				<p>
-					Already a member ?{' '}
+					Đã có tài khoản ?{' '}
 					<Link href={'/login'} className='ml-5'>
-					<Button icon={<LoginOutlined />} className="my-2" >Login</Button>
+						<Button icon={<LoginOutlined />} className="my-2" >Đăng nhập</Button>
 					</Link>
 				</p>
 			</div>

@@ -9,7 +9,8 @@ import axiosInstance from '@/api/axiosInstance';
 import { getCookie } from 'cookies-next';
 import fetcher from '@/api/fetcher';
 import NoteModal from './components/NoteModal';
-import { ExclamationCircleOutlined } from '@ant-design/icons';
+import * as signalR from '@microsoft/signalr';
+import { ExclamationCircleOutlined, FileDoneOutlined } from '@ant-design/icons';
 dayjs.extend(isoWeek);
 
 export interface FoodItem {
@@ -17,6 +18,7 @@ export interface FoodItem {
 	name: string;
 	menuItemID: string;
 	notes?: string;
+	oldDishList?: string;
 }
 
 export interface GroupMenu {
@@ -44,6 +46,7 @@ const convertDataDetail = (rawData: any) => {
 				name: food.dishName,
 				menuItemID: food.menuItemID,
 				notes: food.notes,
+				oldDishList: food.oldDishList,
 			});
 		});
 	});
@@ -56,6 +59,8 @@ const FoodSelectorTable = () => {
 
 	const [selectedMenu, setSelectedMenu] = useState<any>({});
 	const [data, setData] = useState<any>();
+	const [isWarming, setIsWarming] = useState(false);
+	const [isWarmingCancel, setIsWarmingCancel] = useState(false);
 	const [groupMenu, setGroupMenu] = useState<GroupMenu[]>();
 	const [startDate, setstartDate] = useState(dayjs().startOf('isoWeek'));
 	const days = Array.from({ length: 6 }, (_, i) => startDate.add(i, 'day').format('DD/MM'));
@@ -98,7 +103,7 @@ const FoodSelectorTable = () => {
 			// );
 			// const result = await response.json();
 			setGroupMenu(response?.data?.object);
-		} catch (error) {}
+		} catch (error) { }
 	};
 
 	const confirmMenu = async () => {
@@ -119,7 +124,7 @@ const FoodSelectorTable = () => {
 			} else {
 				message.error('Xác nhận thất bại');
 			}
-		} catch (error) {}
+		} catch (error) { }
 	};
 	const cancelMenu = async () => {
 		try {
@@ -139,6 +144,27 @@ const FoodSelectorTable = () => {
 	useEffect(() => {
 		getMenuDetail();
 		getGroupMenu();
+		const connection = new signalR.HubConnectionBuilder()
+			.withUrl(`${process.env.NEXT_PUBLIC_API_URL}/WebHub`)
+			.configureLogging(signalR.LogLevel.Information)
+			.build();
+
+		const startConnection = async () => {
+			try {
+				await connection.start();
+			} catch (err) {
+				setTimeout(startConnection, 5000);
+			}
+		};
+		connection.on('SaveWeekMenu', (userID) => {
+			if (getCookie('userID')?.toString() === userID)
+				getMenuDetail();
+		});
+		startConnection();
+		return () => {
+			connection.stop().then().catch();
+		};
+
 	}, [startDate, customerId]);
 
 	const handleWeekChange: DatePickerProps['onChange'] = (date) => {
@@ -153,7 +179,7 @@ const FoodSelectorTable = () => {
 		setIsModalVisible(true);
 	};
 
-	const handleSubmit = () => {};
+	const handleSubmit = () => { };
 
 	const dayNames = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
 	const columns = [
@@ -174,24 +200,29 @@ const FoodSelectorTable = () => {
 						{foods.length > 0 ? (
 							<ul>
 								{foods.map((food: FoodItem) => (
-									<li
-										key={food.foodId}
-										onClick={() => handleFoodClick(food)}
-										style={{ cursor: 'pointer' }}
-									>
-										<Tooltip title= {food.notes} >
-											<div className='group flex items-center space-x-2'>
-												<span className='font-semibold'>{food.name}</span>
+									<div key={food.foodId} className='group mb-2 flex flex-col'
+										onClick={() => data.status === 1 ? handleFoodClick(food) : null}
+										style={{ cursor: 'pointer' }}>
+										<div className='group flex items-center space-x-2'>
+											<span className='font-semibold'>{food.name}</span>
+											<div className='relative flex items-center'>
 												{food.notes && (
-													<div className='relative flex items-center'>
-														<ExclamationCircleOutlined style={{ color: 'red' }} />
-													</div>
+													<Tooltip title={food.notes}>
+														<ExclamationCircleOutlined style={{ color: 'red' }} className='mr-1' />
+													</Tooltip>
+												)}
+												{food?.oldDishList && (
+													<Tooltip title={(<>
+														{food?.oldDishList?.split('</br>').map((line, index) => (
+															<div key={index}>{line}</div>
+														))} </>)}>
+														<FileDoneOutlined style={{ color: 'blue' }} />
+													</Tooltip>
 												)}
 											</div>
-										</Tooltip>
+										</div>
 										<hr className='mt-1 border-t border-gray-300' />
-
-									</li>
+									</div>
 								))}
 							</ul>
 						) : (
@@ -215,8 +246,8 @@ const FoodSelectorTable = () => {
 							{data ? (
 								<>
 									{data.status === 1 && <span className='text-blue-500'>Đang chờ xác nhận</span>}
-									{data.status === 2 && <span className='text-green-500'>Đã xác nhận</span>}
-									{data.status === 3 && <span className='text-red-500'>Từ chối</span>}
+									{data.status === 3 && <span className='text-green-500'>Đã xác nhận</span>}
+									{data.status === 2 && <span className='text-red-500'>Từ chối</span>}
 								</>
 							) : (
 								<span className='text-red-500'>Menu này chưa được tạo</span>
@@ -256,16 +287,16 @@ const FoodSelectorTable = () => {
 									<Button
 										type='primary'
 										htmlType='submit'
-										onClick={() => confirmMenu()}
+										onClick={() => !data?.ExistNotes ? confirmMenu() : setIsWarming(true)}
 									>
 										Đồng ý Menu
 									</Button>
 								</div>
 								<div className='m-8 rounded-md text-white'>
 									<Button
-										type='primary'
+										type="primary" danger
 										htmlType='submit'
-										onClick={() => cancelMenu()}
+										onClick={() => !data?.ExistNote && (!note || note.trim() === '') ? setIsWarmingCancel(true) : cancelMenu()}
 									>
 										Từ chối Menu
 									</Button>
@@ -283,6 +314,27 @@ const FoodSelectorTable = () => {
 						getMenuDetail();
 					}}
 				/>
+				<Modal title={`Cảnh báo`}
+					open={isWarming}
+					onClose={() => setIsWarming(false)}
+					onOk={() => { setIsWarming(false); confirmMenu() }}
+					onCancel={() => setIsWarming(false)}
+				>
+					<p>Có món ăn bạn đã thêm ghi chú những chưa được sửa đổi</p>
+					<p>Nếu bạn đồng ý thì ghi chú sẽ bị xóa</p>
+					<p>Bạn có muốn xác nhận không?</p>
+				</Modal>
+				<Modal title={`Cảnh báo`}
+					open={isWarmingCancel}
+					onClose={() => setIsWarmingCancel(false)}
+					footer={
+						<Button type="primary" onClick={() => { setIsWarmingCancel(false) }}>
+							OK
+						</Button>
+					}
+				>
+					<p>Hãy để lại ghi chú để đầu bếp có thể chỉnh sửa thực đơn cho hợp lý</p>
+				</Modal>
 			</Form>
 		</div>
 	);

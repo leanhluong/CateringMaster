@@ -10,7 +10,7 @@ const { Title, Text } = Typography;
 const { TextArea } = Input;
 
 const IngredientSummary = () => {
-	const [data, setData] = useState<any>({ ListIngredientGenerate: [], total: 0 });
+	const [data, setData] = useState<any>({ ListIngredientGenerate: [], Total: 0, Status:0 });
 	const [loading, setLoading] = useState(false);
 	const [modalVisible, setModalVisible] = useState(false);
 	const [selectedIngredientId, setSelectedIngredientId] = useState<string | null>(null);
@@ -19,7 +19,7 @@ const IngredientSummary = () => {
 	const [groupMenu, setGroupMenu] = useState<any[]>([]);
 	const router = useRouter();
 	const [params, setParams] = useState({
-		PageSize: 5,
+		PageSize: 10,
 		CurrentPage: 1,
 		Date: dayjs().format('YYYY-MM-DD'),
 		mealCateID: 0,
@@ -33,7 +33,7 @@ const IngredientSummary = () => {
 				{ method: 'GET' },
 			);
 			const result = await response.json();
-			setData(result?.object || { ListIngredientGenerate: [], total: 0 });
+			setData(result?.object || { ListIngredientGenerate: [], Total: 0, Status:0 });
 		} catch (error) {
 			console.error('Error fetching data:', error);
 		} finally {
@@ -55,12 +55,11 @@ const IngredientSummary = () => {
 
 	const handelConfirm = async () => {
 		try {
-			const response = await fetcher('/api/Ingredient/CreateListIngredient', {
+			const response = await fetcher(`/api/Ingredient/CreateListIngredient?date=${params.Date}`, {
 				method: 'POST',
 				headers: {
 					'Content-Type': 'application/json',
 				},
-				body: JSON.stringify({Date: params.Date} ),
 			});
 			const result = await response.json();
 			if (result.status === 0) {
@@ -68,6 +67,7 @@ const IngredientSummary = () => {
 			} else {
 				message.error('Xác nhận thất bại');
 			}
+			fetchListIngredientGenerate();
 		} catch (error) {
 			console.error('Error fetching customers:', error);
 		}
@@ -126,14 +126,6 @@ const IngredientSummary = () => {
 		setParams({ ...params, Date: dateString });
 	};
 
-	const resetFilters = () => {
-		setParams({
-			...params,
-			Date: dayjs().format('YYYY-MM-DD'),
-			mealCateID: 0,
-		});
-	};
-
 	return (
 		<div className='rounded-lg bg-white p-6 shadow-md'>
 			<div className='mb-6 flex flex-col items-center justify-between md:flex-row'>
@@ -149,21 +141,14 @@ const IngredientSummary = () => {
 						placeholder='Chọn Suất Ăn'
 						className='w-64'
 						options={groupMenu.map((groupMenu) => ({ label: groupMenu.mealCateName, value: groupMenu.mealCateID }))}
-						onChange={(value) => setParams({ ...params, mealCateID: value })}
+						onChange={(value) => setParams({ ...params, mealCateID: value ? value : 0 })}
 					/>
 					<DatePicker
 						onChange={handleDateChange}
 						placeholder='Chọn ngày'
-						value={params.Date ? dayjs(params.Date) : null}
+						value={params.Date ? dayjs(params.Date).add(7,'hour') : null}
 						className='rounded-md'
 					/>
-					<Button
-						onClick={resetFilters}
-						type='default'
-						className='rounded-md'
-					>
-						Đặt lại
-					</Button>
 				</Space>
 			</div>
 			<div className='mb-4 flex'>
@@ -171,7 +156,7 @@ const IngredientSummary = () => {
 					onClick={() => router.push('/headchef/list-demo')}
 					className='w-full'
 				>
-					Tổng hợp nguyên liệu theo từng khách hàng
+					Tổng hợp nguyên liệu theo khách hàng
 				</Button>
 			</div>
 
@@ -192,7 +177,7 @@ const IngredientSummary = () => {
 				current={params.CurrentPage}
 				pageSize={params.PageSize}
 				total={data?.Total}
-				pageSizeOptions={['5', '10', '15', '20']}
+				pageSizeOptions={['10', '15', '20']}
 				showSizeChanger
 				onChange={(page, pageSize) =>
 					setParams((prev) => ({
@@ -211,7 +196,7 @@ const IngredientSummary = () => {
 					rows={3}
 					className='mb-4 rounded-md'
 				/>
-				<div className='mt-2 flex justify-end'>
+				{ data?.Status === 1 && <div className='mt-2 flex justify-end'>
 					<Button
             			onClick = {() => handelConfirm()}
 						type='primary'
@@ -219,7 +204,7 @@ const IngredientSummary = () => {
 					>
 						Xác Nhận Tổng Hợp
 					</Button>
-				</div>
+				</div>}
 			</div>
 
 			{modalVisible && (
