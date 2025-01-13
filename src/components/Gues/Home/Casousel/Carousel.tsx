@@ -3,9 +3,9 @@ import { Carousel } from 'antd';
 import Image from 'next/image';
 
 const IMAGES = [
-	'/images/user/contact/nencontact.jpg',
-	'/images/user/contact/nencontact.jpg',
-	'/images/user/contact/nencontact.jpg',
+	'/images/user/contact/1.png',
+	'/images/user/contact/2.png',
+	'/images/user/contact/3.png',
 ];
 
 export const ImageCarousel = () => {
@@ -22,8 +22,8 @@ export const ImageCarousel = () => {
 					<Image
 						src={item}
 						alt={`carousel-image-${index}`}
-						fill 
-						style={{ objectFit: 'cover' }} 
+						fill
+						style={{ objectFit: 'cover' }}
 					/>
 				</div>
 			))}
