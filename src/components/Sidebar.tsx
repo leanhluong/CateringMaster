@@ -184,13 +184,10 @@ const Sidebar = ({ collapsed }: { collapsed: boolean }) => {
 		{
 			title: 'Tài Khoản',
 			items: [
-				{
-					key: 'profile',
-					icon: <UserOutlined />,
-					url: '/customer/profile',
-					label: 'Thông tin cá nhân',
-					roles: ['1', '2', '3', '4', '5', '6'],
-				},
+				{ key: 'profile1', icon: <UserOutlined />, url: '/admin/profile', label: 'Thông tin cá nhân', roles: ['1','4'],},
+				{ key: 'profile2', icon: <UserOutlined />, url: '/customer/profile', label: 'Thông tin cá nhân', roles: ['2'],},
+				{ key: 'profile3', icon: <UserOutlined />, url: '/headchef/profile', label: 'Thông tin cá nhân', roles: ['3'],},
+				{ key: 'profile5', icon: <UserOutlined />, url: '/drive/profile', label: 'Thông tin cá nhân', roles: ['5'],},
 				// { key: 'settings', icon: <SettingOutlined />, url: '/settings', label: 'Cài đặt', roles: ['1', '2', '3', '5'] },
 				{
 					key: 'logout', icon: <LogoutOutlined />, url: '/login', onClick:() => handleLogout(),
