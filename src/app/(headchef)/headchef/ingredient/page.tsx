@@ -101,7 +101,7 @@ const IngredientSummary = () => {
 		{ title: 'Nguyên Liệu', dataIndex: 'ingredientName', key: 'ingredientName' },
 		{ title: 'Tổng Số Lượng', dataIndex: 'quantity', key: 'quantity',
 			render: (quantity: any, record: any) => (
-				<span> {quantity}{record.unit}</span>
+				<span> {quantity ? parseFloat(quantity).toFixed(2) : '0'}{record.unit}</span>
 			)
 			},
 		{ title: 'Món Ăn Liên Quan', dataIndex: 'dishes', key: 'dishes' },

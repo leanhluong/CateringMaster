@@ -20,7 +20,11 @@ const BlogModal = ({ id, open, handleModalCancel, initialValues = {}, isView }: 
                     PostID: id,
                 },
             });
-            setDetail(response.data.object);
+            if (response.data.isOk){
+                setDetail(response.data.object);
+            }else{
+                message.error(response.data.object);
+            }
         } catch (error) {
             console.error('Error fetching data:', error);
         }
@@ -233,7 +237,7 @@ const BlogModal = ({ id, open, handleModalCancel, initialValues = {}, isView }: 
                                 ],
                             },
                             ckfinder: {
-                                uploadUrl: 'http://localhost:6322/api/File/UploadImagePost',
+                                uploadUrl: `http://103.179.185.154:6322/api/File/UploadImagePost`,
                             },
                         }}
                     />

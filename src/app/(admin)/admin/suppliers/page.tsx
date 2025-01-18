@@ -49,6 +49,26 @@ const SupplierManagement = () => {
 			key: 'fullname',
 		},
 		{
+			title: 'Nguyên liệu cung cấp',
+			dataIndex: 'ingredientNames',
+			key: 'ingredientNames',
+			width: 300,
+			render: (ingredientName: string) => {
+				return (
+					<div className='flex flex-wrap gap-2'>
+						{ingredientName?.split(';').map((ingredient, index) => (
+							index <= 4 && <div
+								key={index}
+								className='rounded-full bg-gray-200 px-3 py-1 text-gray-700 shadow-sm'
+							>
+								{ingredient.trim()}
+							</div>
+						))}
+					</div>
+				)
+			}
+		},
+		{
 			title: 'Số điện thoại',
 			dataIndex: 'phoneNumber',
 			key: 'phoneNumber',
@@ -62,12 +82,9 @@ const SupplierManagement = () => {
 			title: 'Địa chỉ',
 			dataIndex: 'address',
 			key: 'address',
-		},
-		{
-			title: 'Ngày tạo',
-			dataIndex: 'createdDate',
-			key: 'createdDate',
-			render: (value: any) => <div>{dayjs(value).format('DD/MM/YYYY')}</div>,
+			render: (address: string) => {
+				return <>{address?.length > 30 ? `${address.slice(0, 30)}...` : address}</>
+			}
 		},
 		{
 			title: 'Hành động',
@@ -105,7 +122,7 @@ const SupplierManagement = () => {
 		<div className='p-4'>
 			<div className='mb-4 flex items-center justify-between'>
 				<Input.Search
-					placeholder='Tìm kiếm bài viết'
+					placeholder='Tìm kiếm nhà cung cấp'
 					enterButton
 					onChange={(value) => {
 						setParams((pre) => ({

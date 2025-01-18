@@ -84,7 +84,7 @@ const ListOrderForHeadchef = () => {
 		try {
 			const response = await fetcher(
 				`${CUSTOMER_ENDPOINTS.LIST_ORDER_FOR_HEADCHEF}?CustomerID=${params.CustomerID}
-				&PageSize=${params.PageSize}&CurrentPage=${params.CurrentPage}
+				&PageSize=${params.PageSize}&CurrentPage=${params.CurrentPage}&TextSearch=${params.TextSearch}
 				&StartDate=${params.StartDate}&EndDate=${params.EndDate}&status=${params.status}`,
 				{ method: 'GET' },
 				false,
@@ -164,7 +164,7 @@ const ListOrderForHeadchef = () => {
 			...params,
 			CustomerID: '',
 			TextSearch: '',
-			PageSize: 5,
+			PageSize: 10,
 			CurrentPage: 1,
 			StartDate: '',
 			EndDate: '',
@@ -261,7 +261,7 @@ const ListOrderForHeadchef = () => {
 				<div>
 					{orderDetail?.map((item: OrderDetail) => (
 						<ul key={item.orderID}>
-							{item.listDish.map((dish, idx) => (
+							{item?.listDish?.map((dish, idx) => (
 								<div key={idx}>{dish}</div>
 							))}
 							<hr className='mr-4 mt-2 border-t border-gray-300' />
@@ -320,7 +320,7 @@ const ListOrderForHeadchef = () => {
 			<div className='z-0 flex min-h-screen flex-col p-4'>
 				<h2 className='my-5 text-center text-2xl font-semibold text-primary'>Danh sách đơn hàng</h2>
 				<div className='mb-6 grid grid-cols-1 gap-4 md:grid-cols-3'>
-					<Card className='shadow-lg'>
+					{/* <Card className='shadow-lg'>
 						<div className='flex items-center gap-4'>
 							<div className='flex h-12 w-12 items-center justify-center rounded-full bg-yellow-100'>
 								<i className='text-2xl text-yellow-500'>&#x1F6CD;</i>
@@ -352,7 +352,7 @@ const ListOrderForHeadchef = () => {
 								<p className='text-gray-500'>Total Dispatch</p>
 							</div>
 						</div>
-					</Card>
+					</Card> */}
 				</div>
 				<div className='mb-2 flex flex-col gap-4 border-b-2 pb-4'>
 					<div className='flex items-center justify-between gap-4 pr-20'>
@@ -414,15 +414,8 @@ const ListOrderForHeadchef = () => {
 							label: listCustomers.companyName,
 							value: listCustomers.customerId,
 						}))}
-						onChange={(value) => setParams({ ...params, CustomerID: value })}
+						onChange={(value) => setParams({ ...params, CustomerID: value ? value : ''})}
 					/>
-					<Button
-						onClick={resetFilters}
-						type='default'
-						className='rounded-md'
-					>
-						Đặt lại
-					</Button>
 					<div className='ml-auto flex items-center gap-2'>
 						<Input.Search
 							placeholder='Tìm kiếm đơn hàng'
@@ -457,7 +450,7 @@ const ListOrderForHeadchef = () => {
 						current={params.CurrentPage}
 						pageSize={params.PageSize}
 						total={data?.object?.Total}
-						pageSizeOptions={['5', '10', '15', '20']}
+						pageSizeOptions={['10', '15', '20']}
 						showSizeChanger
 						onChange={(page, pageSize) =>
 							setParams((prev) => ({

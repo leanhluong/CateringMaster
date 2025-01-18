@@ -170,7 +170,17 @@ const AddMenu = () => {
                                     <Form.Item
                                         label="Số lượng"
                                         name="quantity"
-                                        rules={[{ required: true, message: "Vui lòng nhập số lượng" }]}
+                                        rules={[
+                                            { required: true, message: "Vui lòng nhập số lượng" },
+                                            ({ getFieldValue }) => ({
+                                                validator(_, value) {
+                                                  if (!value || value >= 10) {
+                                                    return Promise.resolve();
+                                                  }
+                                                  return Promise.reject(new Error("Số lượng phải lớn hơn 10"));
+                                                },
+                                            }),
+                                        ]}
                                         style={{ flex: 1 }}
                                     >
                                         <Input

@@ -18,7 +18,7 @@ const ProfilePage = () => {
 			const response = await axiosInstance.get('/User/ViewProfile');
 			const profileData = response.data.object;
 			setOriginalData(profileData);
-			const formattedBirthday = profileData.birthday ? dayjs(profileData.birthday).format('DD/MM/YYYY') : '';
+			const formattedBirthday = profileData.birthday ? dayjs(profileData.birthday) : null;
 			form.setFieldsValue({
 				...profileData,
 				birthday: formattedBirthday,

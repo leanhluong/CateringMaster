@@ -1,4 +1,5 @@
 import axiosInstance from "@/api/axiosInstance";
+import { ListKey } from "@/components/Customer/ListOrder";
 import { DatePicker, Modal, Table, Input } from "antd"
 import { getCookie } from "cookies-next";
 import dayjs from "dayjs";
@@ -22,6 +23,8 @@ const ViewCustomerModal = ({ isVisible, onClose, idCustomerEdit, onUpdate }: any
   const [startDate, setStartDate] = useState<any>();
   const [endDate, setEndDate] = useState<any>();
   const [contractID, setContractID] = useState<string | undefined>();
+  const [key, setKey] = useState<ListKey[]>([]);
+  const [statusDescription, setStatusDescription] = useState<string>();
 
   const getDetailMealShift = async () => {
     try {
@@ -37,14 +40,28 @@ const ViewCustomerModal = ({ isVisible, onClose, idCustomerEdit, onUpdate }: any
       setData(mealShifts);
       setContractID(mealData?.contractID);
       setStartDate(mealData?.startDate);
-			setEndDate(mealData?.endDate);
+      setEndDate(mealData?.endDate);
       setContract(mealData);
+      setStatusDescription(key.find((k) => k.codeValue === mealData?.status)?.description || 'Không xác định')
     } catch (error) {
       console.error('Error fetching data:', error);
     }
   };
+  const getSystemKey = async () => {
+		try {
+			const res = await axiosInstance.get<any, any>('Common/GetSystemKey', {
+				params: {
+					key: 'CONTRACT_STATUS',
+				},
+			});
+			if (!!res?.isError) return;
+			setKey(res?.data?.object);
+		} finally {
+		}
+	};
 
   useEffect(() => {
+    getSystemKey();
     if (idCustomerEdit) {
       getDetailMealShift();
     }
@@ -99,6 +116,8 @@ const ViewCustomerModal = ({ isVisible, onClose, idCustomerEdit, onUpdate }: any
         <div className='py-2' style={{ display: 'flex', gap: '8px', flex: '2' }}>
           <div style={{ width: '16%' }}>Mã hợp đồng:</div>
           <Input style={{ width: '20%' }} value={contract?.contractCode} />
+          <div className="ml-12" style={{ width: '20%' }}>Trạng thái hợp đồng:</div>
+          <Input style={{ width: '20%' }} value={statusDescription} />
         </div>
         <div className='py-2' style={{ display: 'flex', gap: '8px', flex: '2' }}>
           <div style={{ width: '16%' }}>Thời hạn hợp đồng:</div>

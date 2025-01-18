@@ -78,7 +78,7 @@ const ListOrderForDrive = () => {
 		try {
 			const response = await fetcher(
 				`${CUSTOMER_ENDPOINTS.LIST_ORDER_FOR_DRIVER}?CustomerID=${params.CustomerID}
-				&PageSize=${params.PageSize}&CurrentPage=${params.CurrentPage}
+				&PageSize=${params.PageSize}&CurrentPage=${params.CurrentPage}&TextSearch=${params.TextSearch}
 				&StartDate=${params.StartDate}&EndDate=${params.EndDate}&status=${params.status}`,
 				{ method: 'GET' },
 				false,
@@ -315,7 +315,7 @@ const ListOrderForDrive = () => {
 				<h2 className='my-5 text-center text-2xl font-semibold text-primary'>Danh sách đơn hàng</h2>
 
 				<div className='mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3'>
-					<Card className='shadow-lg'>
+					{/* <Card className='shadow-lg'>
 						<div className='flex items-center gap-4'>
 							<div className='flex h-12 w-12 items-center justify-center rounded-full bg-yellow-100'>
 								<i className='text-2xl text-yellow-500'>&#x1F6CD;</i>
@@ -347,7 +347,7 @@ const ListOrderForDrive = () => {
 								<p className='text-gray-500'>Total Dispatch</p>
 							</div>
 						</div>
-					</Card>
+					</Card> */}
 				</div>
 
 				<div className='mb-4 justify-between flex flex-col gap-4 border-b-2 pb-4 md:flex-row'>

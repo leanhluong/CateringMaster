@@ -85,7 +85,7 @@ const DishIngredientModal = ({ isVisible, onClose, IngredientId, IngredientDate,
 							className='border-b-2'
 							key={customer.quantitative}
 						>
-							{customer.quantitative}
+							{customer.quantitative ? parseFloat(customer.quantitative).toFixed(2) : '0'}g
 						</li>
 					))}
 				</ul>
@@ -102,7 +102,7 @@ const DishIngredientModal = ({ isVisible, onClose, IngredientId, IngredientDate,
 							className='border-b-2'
 							key={customer.quantity}
 						>
-							{customer.quantity}
+							{customer.quantity ? parseFloat(customer.quantity).toFixed(2) : '0'}kg
 						</li>
 					))}
 				</ul>
@@ -112,6 +112,9 @@ const DishIngredientModal = ({ isVisible, onClose, IngredientId, IngredientDate,
 			title: 'Tổng khối lượng',
 			dataIndex: 'quantitySynthetic',
 			key: 'quantitySynthetic',
+			render: (quantitySynthetic: any) => (
+				<>{quantitySynthetic ? parseFloat(quantitySynthetic).toFixed(2) : '0'}kg</>
+			)
 		},
 	];
 

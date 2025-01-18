@@ -59,6 +59,7 @@ const FoodSelectorTable = () => {
 
 	const [selectedMenu, setSelectedMenu] = useState<any>({});
 	const [data, setData] = useState<any>();
+	const [ExistNotes, setExistNotes] = useState(false);
 	const [isWarming, setIsWarming] = useState(false);
 	const [isWarmingCancel, setIsWarmingCancel] = useState(false);
 	const [groupMenu, setGroupMenu] = useState<GroupMenu[]>();
@@ -81,6 +82,7 @@ const FoodSelectorTable = () => {
 			});
 			const menuData = response?.data?.object?.WeeklyMenu;
 			setData(menuData || null);
+			setExistNotes(response?.data?.object?.ExistNotes);
 			setSelectedMenu(convertDataDetail(response?.data?.object));
 		} catch (error) {
 			console.error('Error fetching data:', error);
@@ -287,7 +289,7 @@ const FoodSelectorTable = () => {
 									<Button
 										type='primary'
 										htmlType='submit'
-										onClick={() => !data?.ExistNotes ? confirmMenu() : setIsWarming(true)}
+										onClick={() => !ExistNotes ? confirmMenu() : setIsWarming(true)}
 									>
 										Đồng ý Menu
 									</Button>
@@ -296,7 +298,7 @@ const FoodSelectorTable = () => {
 									<Button
 										type="primary" danger
 										htmlType='submit'
-										onClick={() => !data?.ExistNote && (!note || note.trim() === '') ? setIsWarmingCancel(true) : cancelMenu()}
+										onClick={() => !ExistNotes && (!note || note.trim() === '') ? setIsWarmingCancel(true) : cancelMenu()}
 									>
 										Từ chối Menu
 									</Button>

@@ -14,6 +14,7 @@ import {
 	message,
 	Card,
 	Tooltip,
+	Form,
 } from 'antd';
 import { CUSTOMER_ENDPOINTS } from '@/api/constants';
 import fetcher from '@/api/fetcher';
@@ -26,8 +27,10 @@ import { ListKey } from '@/components/Customer/ListOrder';
 import '@/styles/globals.css';
 import * as signalR from '@microsoft/signalr';
 import OrderDetailsModal from '@/app/(customer)/customer/order/components/OrderDetailsModal';
-import { CheckCircleFilled, InfoCircleFilled, PrinterFilled, ScheduleFilled } from '@ant-design/icons';
+import { CheckCircleFilled, CloseCircleFilled, InfoCircleFilled, PrinterFilled, ScheduleFilled } from '@ant-design/icons';
 import OrderConfirmComplete from '@/app/(customer)/customer/order/components/OrderConfirmComplete';
+import OrderCancelModal from '@/app/(customer)/customer/order/components/OrderCancelModal';
+import { color } from 'chart.js/helpers';
 dayjs.locale('vi');
 
 export interface ListOrderForManage {
@@ -57,6 +60,7 @@ export interface OrderDetail {
 
 const ListOrderForManager = () => {
 	const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
+	const [isCancelOrderModalOpen, setCancelOrderModalOpen] = useState(false);
 	const [orderID, setOrderDetail] = useState<string>();
 	const [orderStatus, setStatus] = useState<ListKey[]>([]);
 	const [data, setData] = useState<any>();
@@ -78,6 +82,7 @@ const ListOrderForManager = () => {
 		StartDate: '',
 		EndDate: '',
 		status: '0',
+		Type: '0',
 	});
 
 	const fetchData = async () => {
@@ -85,7 +90,7 @@ const ListOrderForManager = () => {
 		try {
 			const response = await fetcher(
 				`${CUSTOMER_ENDPOINTS.LIST_ORDER_FOR_MANAGER}?CustomerID=${params.CustomerID}&HeadChefID=${params.HeadChefID}
-				&DriverID=${params.DriverID}&TextSearch=${params.TextSearch}&PageSize=${params.PageSize}&CurrentPage=${params.CurrentPage}
+				&DriverID=${params.DriverID}&TextSearch=${params.TextSearch}&Type=${params.Type}&PageSize=${params.PageSize}&CurrentPage=${params.CurrentPage}
 				&StartDate=${params.StartDate}&EndDate=${params.EndDate}&status=${params.status}`,
 				{ method: 'GET' },
 				false,
@@ -285,14 +290,19 @@ const ListOrderForManager = () => {
 		setIsDetailModalOpen(true);
 	};
 
+	const handleCancelOrder = (order: any) => {
+		setOrder(order);
+		setCancelOrderModalOpen(true);
+	};
+
 	const columns = [
 		{ title: 'STT', dataIndex: 'index', key: 'index' },
 		{
 			title: 'Mã đơn hàng',
 			dataIndex: 'orderCode',
 			key: 'orderCode',
-			render: (orderCode: string) => {
-				return <span>{orderCode}</span>;
+			render: (orderCode: string, record: any) => {
+				return <span>{orderCode}{record?.type === 2 ? <Tooltip title='Đơn hàng đặc biệt'><InfoCircleFilled style={{color:'blue'}}/></Tooltip> : <></>}</span>;
 			},
 		},
 		{
@@ -342,16 +352,23 @@ const ListOrderForManager = () => {
 			title: 'Lái xe',
 			dataIndex: 'driverName',
 			key: 'driverName',
-			render: (driverName: any, record: any) => (
-				<Select
-					allowClear
-					placeholder='Chọn lái xe'
-					className='w-full'
-					value={driverName}
-					options={listDrivers.map((listDrive: any) => ({ label: listDrive.fullName, value: listDrive.userID }))}
-					onChange={(driverID) => handleDriverSelection(record.orderID, driverID)}
-				/>
-			),
+			render: (driverName: any, record: any) => {
+				const maxLength = 13;
+				return record?.status !== 2 && record?.status !== 8 && record?.status !== 7 && record?.status !== 6 ?
+					<Select
+						allowClear
+						placeholder='Chọn lái xe'
+						className='w-full'
+						value={driverName}
+						options={listDrivers.map((listDrive: any) => ({ label: listDrive.fullName, value: listDrive.userID }))}
+						onChange={(driverID) => handleDriverSelection(record.orderID, driverID)}
+					/> :
+					<span>
+						<span>{driverName?.length > maxLength ? `${driverName.slice(0, maxLength)}...` : driverName}</span>
+						<br></br>
+						<span style={{ color: '#888' }}>{record?.driverPhone}</span>
+					</span>
+			},
 		},
 		{
 			title: 'Đầu bếp',
@@ -400,7 +417,7 @@ const ListOrderForManager = () => {
 			key: 'status',
 			render: (_: number, record: any) => {
 				return <div className='flex'>
-					<div className='mr-2'>
+					<div>
 						<Tooltip title='Chi tiết đơn hàng' style={{ height: 100 }}>
 							<Button type='link' icon={<InfoCircleFilled style={{ fontSize: '26px' }} />}
 								onClick={() => handleShowDetails(record)}>
@@ -408,15 +425,30 @@ const ListOrderForManager = () => {
 						</Tooltip>
 					</div>
 					{record.status === 1 && (
-						<div >
-							<Tooltip title='Xác nhận đơn hàng' style={{ height: 100 }}>
-								<Button type='link' icon={<CheckCircleFilled style={{ fontSize: '26px', color: '#00FF00' }} />}
-									onClick={() => statusChange(record.orderID)}>
-								</Button>
-							</Tooltip>
-						</div>
+						<>
+							<Popconfirm
+								title='Xác nhận đơn hàng'
+								description='Bạn có chắc chắn muốn xác nhận đơn hàng'
+								onConfirm={() => {
+									statusChange(record.orderID);
+								}}
+								okText='Có'
+								cancelText='Không'
+							>
+								<Tooltip title='Xác nhận đơn hàng' style={{ height: 100 }}>
+									<CheckCircleFilled style={{ fontSize: '26px', color: '#00FF00' }} />
+								</Tooltip>
+							</Popconfirm>
+							<div >
+								<Tooltip title='Hủy đơn hàng' style={{ height: 100 }}>
+									<Button type='link' icon={<CloseCircleFilled style={{ fontSize: '26px', color: 'red' }} />}
+										onClick={() => handleCancelOrder(record)}>
+									</Button>
+								</Tooltip>
+							</div>
+						</>
 					)}
-					{record?.status === 7 && dayjs(record?.orderDate) <= dayjs() && (
+					{record?.status === 7 && (
 						<div >
 							<Tooltip title='Xác nhận hoàn thành đơn hàng' style={{ height: 100 }}>
 								<Button type='link' icon={<ScheduleFilled style={{ fontSize: '26px', color: '#ff7f27' }} />}
@@ -425,7 +457,7 @@ const ListOrderForManager = () => {
 							</Tooltip>
 						</div>
 					)}
-					{record?.status !== 8 && (
+					{record?.status !== 8 && record?.status !== 2 && (
 						<div >
 							<Tooltip title='In Phiếu giao hàng' style={{ height: 100 }}>
 								<Button type='link' icon={<PrinterFilled style={{ fontSize: '26px', color: '#000' }} />}
@@ -444,7 +476,7 @@ const ListOrderForManager = () => {
 			<div className='z-0 flex min-h-screen flex-col p-4'>
 				<h2 className='my-5 text-center text-2xl font-semibold text-primary'>Danh sách đơn hàng</h2>
 				<div className='mb-6 grid grid-cols-1 gap-4 md:grid-cols-3'>
-					<Card className='shadow-lg'>
+					{/* <Card className='shadow-lg'>
 						<div className='flex items-center gap-4'>
 							<div className='flex h-12 w-12 items-center justify-center rounded-full bg-yellow-100'>
 								<i className='text-2xl text-yellow-500'>&#x1F6CD;</i>
@@ -454,8 +486,8 @@ const ListOrderForManager = () => {
 								<p className='text-gray-500'>Orders</p>
 							</div>
 						</div>
-					</Card>
-					<Card className='shadow-lg'>
+					</Card> */}
+					{/* <Card className='shadow-lg'>
 						<div className='flex items-center gap-4'>
 							<div className='flex h-12 w-12 items-center justify-center rounded-full bg-blue-100'>
 								<i className='text-2xl text-blue-500'>&#x1F4E6;</i>
@@ -476,7 +508,7 @@ const ListOrderForManager = () => {
 								<p className='text-gray-500'>Total Dispatch</p>
 							</div>
 						</div>
-					</Card>
+					</Card> */}
 				</div>
 				<div className='mb-2 flex flex-col gap-4 border-b-2 pb-4'>
 					<div className='flex items-center justify-between gap-4 pr-20'>
@@ -544,7 +576,7 @@ const ListOrderForManager = () => {
 						showSearch
 						allowClear
 						placeholder='Lọc Theo Đầu Bếp'
-						className='w-64'
+						className='w-60'
 						options={headChefs.map((headChefs: any) => ({ label: headChefs.fullName, value: headChefs.userID }))}
 						onChange={(value) => setParams({ ...params, HeadChefID: value ? value : '' })}
 					/>
@@ -552,9 +584,17 @@ const ListOrderForManager = () => {
 						showSearch
 						allowClear
 						placeholder='Lọc Theo Lái Xe'
-						className='w-64'
+						className='w-60'
 						options={listDrivers.map((listDrive: any) => ({ label: listDrive.fullName, value: listDrive.userID }))}
 						onChange={(value) => setParams({ ...params, DriverID: value ? value : '' })}
+					/>
+					<Select
+						showSearch
+						allowClear
+						placeholder='Lọc Theo Loại Đơn Hàng'
+						className='w-30'
+						options={[{value: 1, label: 'Đơn hàng mặc định'}, {value: 2, label: 'Đơn hàng đặc biệt'}]}
+						onChange={(value) => setParams({ ...params, Type: value ? value : 0 })}
 					/>
 					<div className='ml-auto flex items-center gap-2'>
 						<Input.Search
@@ -609,6 +649,11 @@ const ListOrderForManager = () => {
 				isVisible={isDetailModalOpen}
 				onClose={() => setIsDetailModalOpen(false)}
 				orderID={orderID}
+			/>
+			<OrderCancelModal
+				open={isCancelOrderModalOpen}
+				onClose={() => { setCancelOrderModalOpen(false); fetchData(); }}
+				order={order}
 			/>
 			{
 				!!isConfirmModalOpen &&

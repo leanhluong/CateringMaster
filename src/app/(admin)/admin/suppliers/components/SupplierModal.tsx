@@ -1,13 +1,30 @@
 import React, { useEffect, useState } from 'react';
-import { Modal, Form, Input, DatePicker, Upload, Button, message, Image } from 'antd';
+import { Modal, Form, Input, DatePicker, Upload, Button, message, Image, Select } from 'antd';
 import { CameraOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import axiosInstance from '@/api/axiosInstance';
+import { error } from 'console';
 
 const SupplierModal = ({ id, open, handleModalCancel }: any) => {
     const [form] = Form.useForm();
+    const [ingredientList, setIngredientList] = useState<any[]>([]);
+
+    const getListIngredient = async () => {
+        try{
+            const response = await axiosInstance.get('Ingredient/GetIngredients',
+            );
+            if (response?.data?.statusCode === 200) {
+                setIngredientList(response?.data?.object);
+            }else{
+                message.error(response?.data?.object);
+            }
+        } catch (error){
+            console.error('Error fetching data:', error);
+        } 
+    }
 
     useEffect(() => {
+        getListIngredient();
         if (id) {
             form.setFieldsValue({
                 ...open,
@@ -23,6 +40,8 @@ const SupplierModal = ({ id, open, handleModalCancel }: any) => {
         }
     }
 
+    
+
     const createSupplier = async (data: any) => {
         try {
             const response = await axiosInstance.post('Supplier/CreateSupllier',
@@ -31,6 +50,7 @@ const SupplierModal = ({ id, open, handleModalCancel }: any) => {
                     phoneNumber: data.phoneNumber,
                     email: data.email,
                     address: data.address,
+                    ingredientList: data.ingredientList,
                 }
             );
             if (response?.data?.statusCode === 200) {
@@ -94,6 +114,18 @@ const SupplierModal = ({ id, open, handleModalCancel }: any) => {
                     rules={[{ required: true, message: 'Vui lòng nhập địa chỉ' }]}
                 >
                     <Input placeholder="Nhập địa chỉ" />
+                </Form.Item>
+                <Form.Item
+                    label="Nguyên liệu cung cấp"
+                    name="ingredientList"
+                    rules={[{ required: true, message: 'Vui lòng nhập địa chỉ' }]}
+                >
+                    <Select
+                        mode="multiple"
+                        style={{ width: '100%' }}
+                        placeholder="Please select"
+                        options={ingredientList.map((item) => ({ label: item?.ingredientName, value: item?.ingredientID }))}
+                    />
                 </Form.Item>
                 {
                     <div className="flex gap-6 justify-end">

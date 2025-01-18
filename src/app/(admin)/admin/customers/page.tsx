@@ -22,6 +22,9 @@ import {
 	SettingOutlined,
 	UserOutlined,
 	LockOutlined,
+	FileTextOutlined,
+	FileSyncOutlined,
+	FileExcelOutlined,
 } from '@ant-design/icons';
 import CustomerModal from './components/CustomerModal';
 import axiosInstance from '@/api/axiosInstance';
@@ -30,6 +33,7 @@ import EditCustomerModal from './components/EditCustomerModal';
 import ViewCustomerModal from './components/ViewCustomerModal';
 import * as signalR from '@microsoft/signalr';
 import { title } from 'process';
+import fetcher from '@/api/fetcher';
 
 const { Option } = Select;
 
@@ -61,6 +65,8 @@ const Customers = () => {
 	});
 
 	const [isConfirmModalVisible, setConfirmModalVisible] = useState(false);
+	const [isCancelModalVisible, setCancelModalVisible] = useState(false);
+	const [cancelCustomer, setCancelCusInfor] = useState<any>();
 	const [isEditModal, setIsEditModal] = useState(false);
 	const [isViewModal, setIsViewModal] = useState(false);
 
@@ -97,12 +103,14 @@ const Customers = () => {
 
 	const deleteCustomer = async (id: any) => {
 		try {
-			const response = await axiosInstance.delete('/Customer/DeleteCustomer', {
-				params: {
-					CustomerId: id,
+			const response = await fetcher(`/api/MealShift/CancelContract?CustomerID=${id}`, {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json',
 				},
 			});
-			if (response?.data.statusCode === 200) {
+
+			if (response?.ok) {
 				message.success('Xóa khách hàng thành công');
 				getListCustomer();
 			}
@@ -193,12 +201,12 @@ const Customers = () => {
 			dataIndex: 'companyName',
 			key: 'companyName',
 			render: (companyName: string, record: any) => {
-				const maxLength = 30;
-				return <span>
+				const maxLength = 28;
+				return <Tooltip title={(<>{companyName}<br />{record?.address}</>)} placement="right">
 					<span>{companyName.length > maxLength ? `${companyName.slice(0, maxLength)}...` : companyName}</span>
 					<br></br>
 					<span style={{ color: '#888' }}>{record?.address?.length > maxLength ? `${record?.address.slice(0, maxLength)}...` : record?.address}</span>
-				</span>
+				</Tooltip>
 			},
 		},
 		{
@@ -216,7 +224,7 @@ const Customers = () => {
 			dataIndex: 'headChefFullName',
 			key: 'headChefFullName',
 			render: (_: any, record: any) => {
-				if (record.contractStatus === 3)
+				if (record.contractStatus === 3 || record.contractStatus === 2 || record.contractStatus === 6)
 					return (
 						<Select
 							value={record?.headChefFullName}
@@ -237,7 +245,7 @@ const Customers = () => {
 			},
 		},
 		{
-			title: 'Trạng thái',
+			title: 'Trạng thái hợp đồng',
 			dataIndex: 'contractStatus',
 			key: 'contractStatus',
 			// width: 150,
@@ -275,7 +283,7 @@ const Customers = () => {
 					// </Dropdown>
 
 
-					<Space size='middle'>
+					<Space size='small'>
 						<Tooltip title='Chỉnh sửa thông tin khách hàng'>
 							<Button
 								icon={<EditOutlined />}
@@ -287,10 +295,23 @@ const Customers = () => {
 
 						</Tooltip>
 
-						{record.contractStatus === 1 || record.contractStatus === 7 && (
+						{(record.contractStatus === 3 || record.contractStatus === 2 || record.contractStatus === 6) && (
+							<Tooltip title='Chấm dứt hợp đồng'>
+								<Button
+									icon={<FileExcelOutlined />}
+									onClick={() => {
+										// deleteCustomer(record.customerId);
+										setCancelModalVisible(true);
+										setCancelCusInfor(record);
+									}}
+								/>
+							</Tooltip>
+						)}
+
+						{record.contractStatus === 7 && (
 							<Tooltip title='Chỉnh sửa thông tin ca ăn'>
 								<Button
-									icon={<EllipsisOutlined />}
+									icon={<FileSyncOutlined />}
 									onClick={() => {
 										setIEat(record.eatId);
 										setIdCustomerEdit(record.customerId);
@@ -300,10 +321,10 @@ const Customers = () => {
 							</Tooltip>
 						)}
 
-						{record.contractStatus !== 1 && record.contractStatus !== -1 && record.contractStatus !== 7 && (
+						{record.contractStatus !== -1 && record.contractStatus !== 7 && (
 							<Tooltip title='Thông tin ca ăn'>
 								<Button
-									icon={<EllipsisOutlined />}
+									icon={<FileTextOutlined />}
 									onClick={() => {
 										setIEat(record.eatId);
 										setIdCustomerEdit(record.customerId);
@@ -313,7 +334,7 @@ const Customers = () => {
 							</Tooltip>
 						)}
 
-						{record.contractStatus === -1 && (
+						{(record.contractStatus === -1 || record.contractStatus === 4) && (
 							<Tooltip title='Thêm ca ăn mới'>
 								<Button
 									icon={<PlusOutlined />}
@@ -375,6 +396,7 @@ const Customers = () => {
 				</div>
 			</div>
 			<Table
+				bordered
 				columns={columns}
 				loading={isLoading}
 				dataSource={data?.customers?.map((item: any, index: number) => {
@@ -421,6 +443,19 @@ const Customers = () => {
 			>
 				<p>Bạn có chắc chắn muốn thay đổi bếp trưởng này không?</p>
 			</Modal>
+			<Modal
+				title='Xác nhận hủy hợp đồng của khách hàng'
+				open={isCancelModalVisible}
+				onOk={() => {setCancelModalVisible(false); deleteCustomer(cancelCustomer?.customerId);}}
+				onCancel={() => {setCancelModalVisible(false); setCancelCusInfor(null)}}
+				okText='Đồng ý'
+				cancelText='Hủy'
+			>
+				<p>Bạn có chắc chắn muốn hủy hợp đồng của khách hàng:</p>
+				<p> {cancelCustomer?.customerCode}-{cancelCustomer?.companyName}</p>
+				<p>Lưu ý mọi đơn hàng của khách hàng trong những ngày kế tiếp sẽ bị hủy.</p>
+				<p>Nếu chắc chắn hãy nhấn đồng ý</p>
+			</Modal>
 			{modal && idCustomerEdit && (
 				<EatModal
 					handleModalCancel={() => {
@@ -438,14 +473,14 @@ const Customers = () => {
 
 			<EditCustomerModal
 				isVisible={isEditModal}
-				onClose={() => {setIsEditModal(false); setIdCustomerEdit(undefined);}}
+				onClose={() => { setIsEditModal(false); setIdCustomerEdit(undefined); }}
 				onUpdate={() => getListCustomer()}
 				idCustomerEdit={idCustomerEdit}
 			/>
 
 			<ViewCustomerModal
 				isVisible={isViewModal}
-				onClose={() => {setIsViewModal(false); setIdCustomerEdit(undefined);}}
+				onClose={() => { setIsViewModal(false); setIdCustomerEdit(undefined); }}
 				onUpdate={() => getListCustomer()}
 				idCustomerEdit={idCustomerEdit}
 			/>

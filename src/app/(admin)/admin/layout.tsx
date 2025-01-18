@@ -4,20 +4,34 @@ import Header from '../../../components/Header';
 import Footer from '../../../components/Footer';
 import clsx from 'clsx';
 import Sidebar from '@/components/Sidebar';
+import { getCookie } from 'cookies-next';
+import { message } from 'antd';
+import { useRouter } from 'next/navigation';
 
 const AdminLayout = ({ children }: { children: ReactNode }) => {
 	const [collapsed, setCollapsed] = useState(false);
 	const [hydrated, setHydrated] = useState(false);
+	const router = useRouter();
 
 	useEffect(() => {
-		setHydrated(true);
-	}, []);
+		const roleType = getCookie('roleType')?.toString();
+
+		if (!roleType) {
+			message.error('Hãy đăng nhập để thực hiện các chức năng của hệ thống', 3);
+			router.push('/login');
+		} else if (roleType !== '1' && roleType !== '4') {
+			message.error('Bạn không có quyền', 3);
+			router.back();
+		} else {
+			setHydrated(true);
+		}
+	}, [router]);
 
 	const toggleCollapsed = () => {
 		setCollapsed(!collapsed);
 	};
 
-	if (!hydrated) return null; 
+	if (!hydrated) return null;
 
 	return (
 		<div className='flex min-h-screen flex-col'>
