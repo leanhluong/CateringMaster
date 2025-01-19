@@ -21,7 +21,7 @@ export const Services = () => {
 				<div className='aspect-square flex-1'>
 					<div className='relative pt-[100%]'>
 						<Image
-							src={'/images/user/introduction/cty/cty5.jpg'}
+							src={'/images/user/introduction/cty/cty11.png'}
 							alt=''
 							fill
 							className='object-cover'
@@ -37,7 +37,7 @@ export const Services = () => {
 				<div className='aspect-square flex-1'>
 					<div className='relative pt-[100%]'>
 						<Image
-							src={'/images/user/introduction/com/c3.jpg'}
+							src={'/images/user/introduction/cty/cty12.png'}
 							alt=''
 							fill
 							className='object-cover'
@@ -53,7 +53,7 @@ export const Services = () => {
 				<div className='aspect-square flex-1'>
 					<div className='relative pt-[100%]'>
 						<Image
-							src={'/images/user/introduction/com/c4.jpg'}
+							src={'/images/user/introduction/cty/cty13.png'}
 							alt=''
 							fill
 							className='object-cover'

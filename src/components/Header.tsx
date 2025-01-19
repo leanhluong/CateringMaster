@@ -141,7 +141,7 @@ const Header = ({ toggleCollapsed, collapsed }: any) => {
 				isVisible={isPasswordModalVisible}
 				onClose={() => setPasswordModalVisible(false)}
 			/>
-			{isConfirmMealVisible && (
+			{/* {isConfirmMealVisible && (
 				<ConfirmMeal
 					handleModalCancel={() => {
 						setConfirmMealVisible(false);
@@ -150,7 +150,7 @@ const Header = ({ toggleCollapsed, collapsed }: any) => {
 					// idCustomerEdit={idCustomerEdit}
 					open={isConfirmMealVisible}
 				/>
-			)}
+			)} */}
 		</header>
 	);
 };
