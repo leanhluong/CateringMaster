@@ -99,7 +99,9 @@ const IngredientOfCustomer = () => {
 			key: 'ingredients',
 			render: (ingredients: any[]) => (
 				<ul className='pl-4'>
-					{ingredients?.map((ingredient) => <li key={ingredient.ingredientID}>{ingredient.quantity}</li>)}
+					{ingredients?.map((ingredient) => <li key={ingredient.ingredientID}>
+						{ingredient.quantity ? parseFloat(ingredient.quantity).toFixed(2) : '0'}Kg
+						</li>)}
 				</ul>
 			),
 		},
@@ -114,7 +116,7 @@ const IngredientOfCustomer = () => {
 			render: (_: any, __: any, index: number) => <span>{index + 1}</span>,
 		},
 		{ title: 'Nguyên Liệu', dataIndex: 'ingredientName', key: 'ingredientName' },
-		{ title: 'Số lượng', dataIndex: 'quantity', key: 'quantity' },
+		{ title: 'Số lượng', dataIndex: 'quantity', key: 'quantity', render: (quantity: any) => (<>{quantity ? parseFloat(quantity).toFixed(2) : '0'}Kg</>)},
 	];
 
 	return (

@@ -110,6 +110,9 @@ const Report = () => {
     {
       title: "Tổng tiền",
       dataIndex: "totalPrice",
+      render: (totalPrice) => (
+        <>{totalPrice?.toLocaleString()}VNĐ</>
+      ),
       onCell: () => ({
         style: { padding: "8px" },
       })
@@ -129,7 +132,7 @@ const Report = () => {
       title: "Suất ăn - Giá",
       dataIndex: "mealName",
       render: (mealName, record: RecordType) => (
-        <>{mealName} {record?.price ? `- ${record?.price}` : ``}</>
+        <>{mealName} {record?.price ? `- ${record?.price?.toLocaleString()}VNĐ` : ``}</>
       ),
       onCell: () => ({
         style: { padding: "8px" },
@@ -156,16 +159,16 @@ const Report = () => {
       dataIndex: "totalPrice",
       render: (totalPrice, record) => {
         return <Space size='large'>
-          {totalPrice}
+          <>{totalPrice?.toLocaleString()}VNĐ</>
           <Tooltip title='Phiếu giao hàng'>
             <Image
-            src={record.deliveryNote}
-            alt={''}
-            width={30}
-            height={30}
-            style={{ objectFit: 'cover', borderRadius: '4px' }} />
+              src={record.deliveryNote}
+              alt={''}
+              width={30}
+              height={30}
+              style={{ objectFit: 'cover', borderRadius: '4px' }} />
           </Tooltip>
-          
+
         </Space>
       },
       onCell: () => ({
@@ -177,7 +180,7 @@ const Report = () => {
   return (
     <>
       <div className='z-0 flex min-h-screen flex-col p-4'>
-        <h2 className='my-5 text-center text-2xl font-semibold text-primary'>Báo cáo</h2>
+        <h1 className='my-5 text-center text-2xl font-semibold text-primary'>Báo cáo</h1>
         <div className='mb-2 flex flex-col gap-4 border-b-2 pb-4'>
           <div className='flex items-center justify-between gap-4 pr-20'>
             <div style={{ width: 600 }}>
@@ -185,7 +188,7 @@ const Report = () => {
                 showSearch
                 allowClear
                 placeholder='Lọc Theo Công ty'
-                className='w-72'
+                className='w-full'
                 options={listCustomers.map((listCustomers: any) => ({
                   label: listCustomers.companyName,
                   value: listCustomers.customerId,
@@ -196,26 +199,24 @@ const Report = () => {
 
             <RangePicker
               onChange={(dates) => {
-                if (dates) {
-                  const [start, end] = dates;
-                  setParams((prev) => ({
-                    ...prev,
-                    StartDate: start ? dayjs(start).format('YYYY-MM-DD') : '',
-                    EndDate: end ? dayjs(end).format('YYYY-MM-DD') : '',
-                  }));
-                } else {
-                  setParams((prev) => ({
-                    ...prev,
-                    StartDate: '',
-                    EndDate: '',
-                  }));
-                }
+                setParams((prev) => ({
+                  ...prev,
+                  StartDate: dates && dates[0] ? dayjs(dates[0]).format('YYYY-MM-DD') : '',
+                  EndDate: dates && dates[1] ? dayjs(dates[1]).format('YYYY-MM-DD') : '',
+                }));
               }}
-              value={[params.StartDate ? dayjs(params.StartDate) : null, params.EndDate ? dayjs(params.EndDate) : null]}
+              value={[
+                params.StartDate ? dayjs(params.StartDate) : null,
+                params.EndDate ? dayjs(params.EndDate) : null,
+              ]}
               format='DD/MM/YYYY'
-              className='w-72'
             />
+
           </div>
+        </div>
+        <div className="flex flex-col ">
+          <div className="text-red-500 flex justify-end">Hãy chọn khoảng thời gian để xem báo cáo tổng hợp</div>
+          <div className="text-red-500 flex justify-end">Nếu muốn xem báo cáo theo từng khách hàng, hãy chọn 1 khách hàng</div>
         </div>
         <Table
           bordered
@@ -251,6 +252,7 @@ const Report = () => {
             }
             style={{ marginTop: '16px', alignSelf: 'center' }}
           />
+
         </div>
       </div>
     </>

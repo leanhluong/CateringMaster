@@ -118,7 +118,7 @@ const OrderConfirmComplete = ({ open, onClose, order }: any) => {
                                             { required: true, message: "Thông tin không được để trống" },
                                             ({ getFieldValue }) => ({
                                                 validator(_, value) {
-                                                    if (!value || value < i?.estimatedQuantity) {
+                                                    if (!value || value - 1 < i?.estimatedQuantity) {
                                                         return Promise.resolve();
                                                     }
                                                     return Promise.reject(new Error("Số lượng thực tế không thể lớn hơn số lượng ước lượng"));

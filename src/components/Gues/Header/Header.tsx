@@ -1,22 +1,38 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { MenuProps, Dropdown, Button } from 'antd';
-import { DownOutlined, UserOutlined, GlobalOutlined } from '@ant-design/icons';
+import { MenuProps, Dropdown, Button, Avatar, message } from 'antd';
+import { DownOutlined, UserOutlined, GlobalOutlined, SettingOutlined, LockOutlined, LogoutOutlined } from '@ant-design/icons';
 import { usePathname, useRouter } from 'next/navigation';
+import { getCookie } from 'cookies-next';
+import fetcher from '@/api/fetcher';
+import { ENDPOINTS } from '@/api/constants';
+import { parseResponseBody } from '@/api/util';
+import EditProfileModal from '@/components/Profile/EditProfileModel';
+import ChangePasswordModal from '@/components/Authentication/ChangePassword/ChangePasswordModel';
+import axiosInstance from '@/api/axiosInstance';
 
 export const Header = () => {
 	const router = useRouter();
 	const pathname = usePathname();
+	const [data, setData] = useState<any>();
+	const [isProfileModalVisible, setProfileModalVisible] = useState(false);
+	const [isPasswordModalVisible, setPasswordModalVisible] = useState(false);
+	const getRole = getCookie('roleType')?.toString();
 
-	const [currentLanguage, setCurrentLanguage] = useState<'vi' | 'en'>('vi');
+	const [avatar, setAvatar] = useState('/images/user.jpg');
 
-	const handleLanguageChange = (key: 'vi' | 'en') => {
-		setCurrentLanguage(key);
-		router.push(`?lang=${key}`);
-	};
+	const items: MenuProps['items'] = [
+		{ key: '1', label: 'My Account', icon: <SettingOutlined />, disabled: true },
+		{ type: 'divider' },
+		{ key: '2', label: 'Thông tin cá nhân', icon: <UserOutlined /> },
+		{ key: '3', label: 'Đổi mật khẩu', icon: <LockOutlined /> },
+		// ...(getRole === '2' ? [{ key: '4', label: 'Xác nhận ca ăn', icon: <CheckCircleOutlined /> }] : []),
+		{ type: 'divider' },
+		{ key: '5', label: 'Đăng xuất', icon: <LogoutOutlined /> },
+	];
 
 	const menuDichVuItems: MenuProps['items'] = [
 		{
@@ -29,43 +45,46 @@ export const Header = () => {
 		},
 	];
 
-	const menuNgonNguItems: MenuProps['items'] = [
-		{
-			key: 'vi',
-			label: (
-				<div
-					className='flex'
-					onClick={() => handleLanguageChange('vi')}
-				>
-					<Image
-						src='/images/flags/vietnam.png'
-						width={22}
-						height={12}
-						alt='Tiếng Việt'
-						className='w-min-[50]'
-					/>
-					<p className='ml-4'>Tiếng Việt</p>
-				</div>
-			),
-		},
-		{
-			key: 'en',
-			label: (
-				<div
-					className='flex'
-					onClick={() => handleLanguageChange('en')}
-				>
-					<Image
-						src='/images/flags/usa.png'
-						width={22}
-						height={12}
-						alt='English'
-					/>
-					<span className='ml-4'>English</span>
-				</div>
-			),
-		},
-	];
+	const handleMenuClick = ({ key }: any) => {
+		if (key === '2') {
+			setProfileModalVisible(true);
+		} else if (key === '3') {
+			setPasswordModalVisible(true);
+		} else if (key === '5') {
+			handleLogout();
+		}
+	};
+
+	const handleLogout = async () => {
+		try {
+			const response = await fetcher(ENDPOINTS.LOGOUT, { method: 'GET' }).then((resp) => parseResponseBody<any>(resp));
+			if (response?.isOk) {
+				await fetch('/api/logout', {
+					method: 'GET',
+				});
+				message.success('Đăng xuất thành công ... ');
+				router.push('/login');
+			} else {
+				message.error(response?.data?.object);
+			}
+		} catch (error) {
+			message.error('An error occurred while logging out');
+		}
+	};
+
+	const viewProfile = async () => {
+		try {
+			const response = await axiosInstance.get('/User/ViewProfile', {});
+			setAvatar(response.data.object.avatar || '/images/user.jpg');
+			setData(response.data.object);
+		} catch (error) {
+			console.error('Error fetching data:', error);
+		}
+	};
+
+	useEffect(() => {
+		viewProfile();
+	}, []);
 
 	const isActive = (link: string) =>
 		pathname === link ? 'text-yellow-400 font-bold' : 'text-black hover:text-yellow-400';
@@ -109,24 +128,24 @@ export const Header = () => {
 							Dịch vụ <DownOutlined />
 						</Link>
 					</Dropdown> */}
-					<Link
+					{/* <Link
 						className={isActive('/menu')}
 						href='/menu'
 					>
 						Thực đơn
-					</Link>
+					</Link> */}
 					<Link
 						className={isActive('/blogs')}
 						href='/blogs'
 					>
 						Tin tức
 					</Link>
-					<Link
+					{/* <Link
 						className={isActive('/customer')}
 						href='/customer'
 					>
 						Khách hàng
-					</Link>
+					</Link> */}
 					<Link
 						className={isActive('/recruitment')}
 						href='/recruitment'
@@ -142,25 +161,44 @@ export const Header = () => {
 				</div>
 
 				<div className='flex items-center space-x-4 mr-7'>
-					<Link
-						className={isActive('/login')}
-						href='/login'
-					>
-						<UserOutlined />
-						<span className='ml-1'>Đăng nhập</span>
-					</Link>
-					{/* <Dropdown menu={{ items: menuNgonNguItems }}>
-						<Button type='link'>
-							<Image
-								src={`/images/flags/${currentLanguage === 'vi' ? 'vietnam' : 'usa'}.png`}
-								width={24}
-								height={16}
-								alt='Ngôn ngữ'
-							/>
-							<span className='ml-2'>{currentLanguage === 'vi' ? 'Tiếng Việt' : 'English'}</span>
-							<DownOutlined />
-						</Button>
-					</Dropdown> */}
+
+					{data ?
+						(<Dropdown
+							menu={{ items: items, onClick: handleMenuClick }}
+							trigger={['click']}
+						>
+							<div className='flex items-center gap-4'>
+								<div>
+									<Avatar
+										size={50}
+										src={data?.avatar || avatar}
+										className='cursor-pointer'
+									/>
+								</div>
+								<div className='hidden text-right lg:block'>
+									<p className='block text-xl font-medium'>{data?.fullName}</p>
+								</div>
+							</div>
+						</Dropdown>)
+						: (<Link
+							className={isActive('/login')}
+							href='/login'
+						>
+							<UserOutlined />
+							<span className='ml-1'>Đăng nhập</span>
+						</Link>)}
+
+
+					<EditProfileModal
+						isVisible={isProfileModalVisible}
+						onClose={() => setProfileModalVisible(false)}
+						setData={setData}
+						SAvatar={setAvatar}
+					/>
+					<ChangePasswordModal
+						isVisible={isPasswordModalVisible}
+						onClose={() => setPasswordModalVisible(false)}
+					/>
 				</div>
 			</div>
 		</div>

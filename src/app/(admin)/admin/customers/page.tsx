@@ -34,6 +34,7 @@ import ViewCustomerModal from './components/ViewCustomerModal';
 import * as signalR from '@microsoft/signalr';
 import { title } from 'process';
 import fetcher from '@/api/fetcher';
+import { getCookie } from 'cookies-next';
 
 const { Option } = Select;
 
@@ -295,7 +296,7 @@ const Customers = () => {
 
 						</Tooltip>
 
-						{(record.contractStatus === 3 || record.contractStatus === 2 || record.contractStatus === 6) && (
+						{(record.contractStatus === 3 || record.contractStatus === 2 || record.contractStatus === 6) && getCookie('roleType')?.toString() === '1' && (
 							<Tooltip title='Chấm dứt hợp đồng'>
 								<Button
 									icon={<FileExcelOutlined />}
@@ -308,7 +309,7 @@ const Customers = () => {
 							</Tooltip>
 						)}
 
-						{record.contractStatus === 7 && (
+						{record.contractStatus === 7 && getCookie('roleType')?.toString() === '1' && (
 							<Tooltip title='Chỉnh sửa thông tin ca ăn'>
 								<Button
 									icon={<FileSyncOutlined />}
@@ -334,7 +335,7 @@ const Customers = () => {
 							</Tooltip>
 						)}
 
-						{(record.contractStatus === -1 || record.contractStatus === 4) && (
+						{(record.contractStatus === -1 || record.contractStatus === 4) && getCookie('roleType')?.toString() === '1' && (
 							<Tooltip title='Thêm ca ăn mới'>
 								<Button
 									icon={<PlusOutlined />}
@@ -384,7 +385,7 @@ const Customers = () => {
 							</Select.Option>
 						))}
 					</Select>
-					<Button
+					{getCookie('roleType')?.toString() === '1' && <Button
 						type='primary'
 						icon={<PlusOutlined />}
 						onClick={() => {
@@ -392,7 +393,7 @@ const Customers = () => {
 						}}
 					>
 						Thêm khách hàng
-					</Button>
+					</Button>}
 				</div>
 			</div>
 			<Table

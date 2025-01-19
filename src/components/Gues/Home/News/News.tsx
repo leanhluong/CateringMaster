@@ -5,7 +5,7 @@ export const News = () => {
 	return (
 		<div className='container mx-auto mt-10 px-4'>
 			<div className='flex gap-10'>
-				<div className='flex-1'>
+				{/* <div className='flex-1'>
 					<Link
 						href={'/'}
 						style={{
@@ -73,7 +73,7 @@ export const News = () => {
 						<h5 className='font-semibold'>Thưởng thức ngay khô gà sa tế tỏi – Nốt son của “làng” ăn vặt</h5>
 						<p>7 Tháng Sáu, 2021</p>
 					</Link>
-				</div>
+				</div> */}
 			</div>
 		</div>
 	);

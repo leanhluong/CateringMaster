@@ -73,7 +73,7 @@ export const WhyUs = () => {
 				</div>
 				<div className='relative flex-[3]'>
 					<Image
-						src={'/images/user/home/carousels/1.jpeg'}
+						src={'/images/user/home/carousels/4.png'}
 						alt=''
 						fill
 						className='object-left object-cover'

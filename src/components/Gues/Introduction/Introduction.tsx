@@ -15,7 +15,7 @@ const Introduction = () => {
 		<div className='w-full'>
 			<div
 				className='relative h-[700px] w-full bg-cover bg-center'
-				style={{ backgroundImage: "url('/images/user/introduction/thucdon.jpg')" }}
+				style={{ backgroundImage: "url('/images/user/introduction/thucdon.png')" }}
 			>
 				<div className='absolute inset-0 flex flex-col items-center justify-center bg-black bg-opacity-50'>
 					<h2 className='mb-4 text-center text-3xl font-semibold text-white'>
@@ -40,7 +40,7 @@ const Introduction = () => {
 				</div>
 			</div>
 			<div className='mx-auto flex w-full max-w-none flex-col items-center rounded-lg bg-white p-6 shadow-lg'>
-			<div className="max-w-4xl mx-auto text-center">
+			<div className="max-w-4xl mx-auto">
 					<h3 className="text-3xl font-bold text-gray-800 mb-6">Giới Thiệu An Anh Catering</h3>
 					<p className="text-gray-600 leading-relaxed">
 						An Anh Catering tự hào là đơn vị tiên phong trong sứ mệnh phục vụ bữa ăn chất lượng cao. Với đội ngũ nhân viên lành nghề và kinh nghiệm dày dặn, chúng tôi mang đến trải nghiệm ẩm thực hoàn hảo cho khách hàng.
@@ -81,7 +81,7 @@ const Introduction = () => {
 				</div>
 				
 				<div className='mx-auto mt-10 grid max-w-6xl grid-cols-2 gap-8 md:grid-cols-4'>
-					<Image
+					{/* <Image
 						src='/images/logo.png'
 						alt='Dịch vụ 1'
 						width={200}
@@ -109,17 +109,17 @@ const Introduction = () => {
 						width={200}
 						height={150}
 						className='rounded-lg shadow-md transition hover:scale-105'
-					/>
+					/> */}
 				</div>
 				<div className='mt-10 flex w-full justify-between rounded-lg bg-blue-50 p-6'>
 					<div className='w-1/2 p-4 text-center'>
-						<Image
+						{/* <Image
 							src='/images/logo.png'
 							alt='Tầm nhìn'
 							width={100}
 							height={100}
 							className='mx-auto mb-4 rounded-full'
-						/>
+						/> */}
 						<h4 className='text-xl font-semibold'>Tầm nhìn</h4>
 						<ul className='mx-auto mt-4 max-w-[80%] list-inside list-disc space-y-2 text-left'>
 							<li>
@@ -142,13 +142,13 @@ const Introduction = () => {
 						</ul>
 					</div>
 					<div className='w-1/2 p-4 text-center'>
-						<Image
+						{/* <Image
 							src='/images/logo.png'
 							alt='Sứ mệnh'
 							width={100}
 							height={100}
 							className='mx-auto mb-4 rounded-full'
-						/>
+						/> */}
 						<h4 className='text-xl font-semibold'>Sứ mệnh</h4>
 						<ul className='mx-auto mt-4 max-w-[80%] list-inside list-disc space-y-2 text-left'>
 							<li>
