@@ -1,0 +1,181 @@
+﻿@using CateringMaster_Web.ViewModels
+@model OrderDetailVM
+@{
+}
+
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <title></title>
+    <meta name="description" content="" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://dichvucong.ipvietnam.gov.vn/ReceiptSlip/FONT3_GOOGLE.css" rel="stylesheet" />
+    <title>Phiếu báo thu</title>
+    <style>
+        .A4 {
+            background: white;
+            width: 21cm;
+            /*height: 29.7cm;*/
+            display: block;
+            margin: 0 auto;
+            padding: 10px 25px;
+            margin-bottom: 0;
+            box-sizing: border-box;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container A4"
+         style=" font-family: 'Tinos,Source Serif 4, serif,Times New Roman, Times, serif'; font-size: 14px; line-height: 14px; padding-top: 20px; margin-bottom: 0">
+        <table style="width: 100%; padding-top: 10px">
+            <tr>
+                <td colspan="3">
+                    <h2 style="
+                text-align: center;
+                margin: 0px;
+                padding-top: 10px;
+                padding-bottom: 10px;
+                      ">
+                        PHIẾU GIAO HÀNG
+                    </h2>
+                </td>
+            </tr>
+        </table>
+        <table style="width: 100%; ">
+            <tr style="vertical-align: top">
+                <td style="width: 100%; ">
+                    <div>
+
+                        <table style="width: 100%; margin-top: 10px">
+                            <tr>
+                                <td colspan="3">
+                                    <p style="margin: 2px">
+                                        <b>Công ty:</b> @Model.CompanyName
+                                    </p>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td colspan="2">
+                                    <p style="margin: 2px">
+                                        <b>Người đại diện:</b> @Model.RepresentName
+                                    </p>
+                                </td>
+                                <td colspan="2">
+                                    <p style="margin: 2px">
+                                        <b>Số điện thoại:</b> @Model.PhoneNumber
+                                    </p>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td colspan="3">
+                                    <p style="margin: 2px">
+                                        <b>Địa chỉ:</b> @Model.Address
+                                    </p>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td colspan=" 3">
+                                    <p style="margin: 2px"><b>Mã số thuế:</b> @Model.Taxcode
+                                </td>
+                            </tr>
+                            <tr>
+                                <td colspan=" 3">
+                                    <p style="margin: 2px; font-weight: bold">
+                                        Mã đơn hàng: <span style="font-size: 16px">@Model.OrderCode</span>
+                                    </p>
+                                </td>
+                            </tr>
+                            <tr>
+                                <div>
+                                    <table border="1" cellspacing="0">
+                                        <thead>
+                                            <tr>
+                                                <td style="width: 20%;">
+                                                    <p style="margin: 2px; margin-left: 10px; margin-top: 10px;text-align: center;">
+                                                        <b>Suất ăn: </b>
+                                                    </p>
+                                                </td>
+                                                <td style="width: 40%;">
+                                                    <p style="margin: 2px; margin-top: 10px;text-align: center;"><b>Thực đơn</b></p>
+                                                </td>
+                                                <td style="width: 20%;">
+                                                    <p style="margin: 2px; margin-top: 10px;text-align: center;"><b>Số lượng dự tính</b></p>
+                                                </td>
+                                                <td style="width: 20%;">
+                                                    <p style="margin: 2px; margin-top: 10px;text-align: center;"><b>Số lượng thực tế</b></p>
+                                                </td>
+                                            </tr>
+                                        </thead>
+                                        @foreach (var item in Model.MenuOrders)
+                                        {
+                                            <tr>
+                                                <td style="width: 20%;">
+                                                    <p style="margin: 2px; margin-left: 10px; margin-top: 10px;text-align: center;">
+                                                        @item.MealCateName
+                                                    </p>
+                                                    <p style="text-align: center;">@item.Price</p>
+                                                </td>
+                                                <td style="width: 40%;">
+                                                    <ul style="list-style-type: none; padding: 15px">
+                                                        @foreach (var dish in item.MenuItems)
+                                                        {
+                                                            <li> - @dish.DishName</li>
+                                                        }
+                                                    </ul>
+                                                </td>
+                                                <td style="width: 20%;">
+                                                    <p style="margin: 2px; margin-top: 10px;text-align: center;">@item.EstimatedQuantity</p>
+                                                </td>
+                                                <td style="width: 20%;">
+                                                    <p style="margin: 2px; margin-top: 10px;"><b></b></p>
+                                                </td>
+
+
+                                            </tr>
+                                        }
+                                    </table>
+                                </div>
+                            </tr>
+
+                        </table>
+                    </div>
+                </td>
+            </tr>
+        </table>
+    </div>
+    <div class="container A4"
+         style=" font-family: 'Tinos,Source Serif 4, serif,Times New Roman, Times, serif'; font-size: 14px; line-height: 14px; padding-top: 20px; margin-bottom: 0">
+        <table class="container A4" style="width: 100%; ">
+            <tr>
+                <td style="width:60%"></td>
+                <td style="min-width: 280px; text-align: right; margin: 2px;" colspan="2">
+                    <p style="font-style: italic;">
+                        Hà Nội, ngày 09 tháng 01 năm 2025
+                    </p>
+                    </p>
+                </td>
+            </tr>
+            <tr>
+                <td style="width:60%"></td>
+                <td colspan="2">
+                    <p style="font-weight: bold; text-align: center;margin-top: 0;">Người nhận</p>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <p class="signature" style=" text-align: center; font-weight: bold;margin-top: 40px;">
+
+                    </p>
+                </td>
+            </tr>
+        </table>
+    </div>
+</body>
+
+</html>
