@@ -1,0 +1,45 @@
+{
+	"name": "catering-ananh",
+	"version": "0.1.0",
+	"private": true,
+	"scripts": {
+		"dev": "next dev",
+		"build": "next build",
+		"start": "next start",
+		"lint": "next lint"
+	},
+	"dependencies": {
+		"@ant-design/icons": "^5.5.1",
+		"@ant-design/nextjs-registry": "^1.0.1",
+		"@ckeditor/ckeditor5-build-classic": "^43.3.1",
+		"@ckeditor/ckeditor5-react": "^9.3.1",
+		"@microsoft/signalr": "^8.0.7",
+		"@tinymce/tinymce-react": "^5.1.1",
+		"antd": "^5.22.1",
+		"axios": "^1.7.7",
+		"chart.js": "^4.4.6",
+		"clsx": "^2.1.1",
+		"cookies-next": "^4.3.0",
+		"dayjs": "^1.11.13",
+		"iconoir-react": "^7.9.0",
+		"next": "14.2.16",
+		"react": "^18",
+		"react-chartjs-2": "^5.2.0",
+		"react-dom": "^18",
+		"sass": "^1.80.4",
+		"styled-components": "^6.1.13"
+	},
+	"devDependencies": {
+		"@types/node": "^20",
+		"@types/react": "^18",
+		"@types/react-dom": "^18",
+		"eslint": "^8",
+		"eslint-config-next": "14.2.16",
+		"postcss": "^8",
+		"prettier": "^3.3.3",
+		"prettier-plugin-tailwindcss": "^0.6.8",
+		"tailwind-merge": "^2.5.4",
+		"tailwindcss": "^3.4.1",
+		"typescript": "^5.6.3"
+	}
+}

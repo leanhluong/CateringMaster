@@ -1,0 +1,6 @@
+export * from './About'
+export * from './Casousel/Carousel'
+export * from './Contact/Contact'
+export * from './News/News'
+export * from './Services/Services'
+export * from './WhyUs/WhyUs'
